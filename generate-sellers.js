@@ -6,6 +6,38 @@ const regions = require('./regions.json');
 const SITE = 'https://alwairaq.com';
 const OUT = './docs/sellers'; 
 
+// ==========================================
+// 1. أتمتة نسخ الصور إلى مجلد docs (جذر الموقع)
+// ==========================================
+const imageNames = [
+    'review1.webp', 'review2.webp', 'review3.webp', 'review4.webp', 'review5.webp',
+    'review6.webp', 'review7.webp', 'review8.webp', 'review9.webp', 'review10.webp'
+];
+
+const docsDir = path.join(__dirname, 'docs');
+if (!fs.existsSync(docsDir)) {
+    fs.mkdirSync(docsDir, { recursive: true });
+}
+
+console.log('⏳ جاري التأكد من صور المراجعات ونقلها إلى مجلد docs...');
+imageNames.forEach(img => {
+    const srcPath = path.join(__dirname, img); // مسار الصورة في الجذر الرئيسي
+    const destPath = path.join(docsDir, img);  // مسار الصورة في مجلد docs
+
+    if (fs.existsSync(srcPath)) {
+        fs.copyFileSync(srcPath, destPath);
+        console.log(`✅ تم نقل ${img} إلى مجلد docs بنجاح`);
+    } else if (fs.existsSync(destPath)) {
+        console.log(`ℹ️ الصورة ${img} موجودة بالفعل في مجلد docs`);
+    } else {
+        console.log(`⚠️ تحذير: الصورة ${img} غير موجودة! يرجى التأكد من رفعها في الجذر.`);
+    }
+});
+console.log('-------------------------------------------');
+
+// ==========================================
+// 2. الإعدادات والبيانات الأساسية
+// ==========================================
 const KURDISH_GOVS = ['erbil', 'sulaymaniyah', 'duhok', 'halabja'];
 const GOV_NAMES_KU = {
   erbil: 'هەولێر',
@@ -99,122 +131,82 @@ const MARKETS_KU = {
 };
 
 // ==========================================
-// بيانات المراجعات الحقيقية (مربوطة بالصور بشكل صارم)
+// 3. بيانات المراجعات الحقيقية
 // ==========================================
 const REVIEWS_DATA = [
-  { // review1.webp
-    img: '/review1.webp',
-    texts: [
+  { img: '/review1.webp', texts: [
       "استخدمتة اول مرة ما جاني اي عرض الصراحة جيت اليوم دا احذفة جربت جاني 5 عروض وافقت ودقايق وصل الطلب عاشت ايدكم",
       "اني طالبة و اصلا ماجرة ويا طالبات اهنا فمن اطلب يخون السعر غالي بس شفت وياكم نفس السعر بل سوك عدكم",
-      "امس طلبت الصراحة بسرعة اجة الطلب",
-      "مناسب السعر كلش والله عاشت ايدكم",
-      "كل يلي يجيبون الطلبات زينين والله الف شكر"
-    ]
-  },
-  { // review2.webp
-    img: '/review2.webp',
-    texts: [
+      "امس طلبت الصراحة بسرعة اجة الطلب", "مناسب السعر كلش والله عاشت ايدكم", "كل يلي يجيبون الطلبات زينين والله الف شكر"
+  ]},
+  { img: '/review2.webp', texts: [
       "لكم انتم وين جنت عنكم عاش حبايب موفقعين",
       "سعر مرتب جودة فول توصيل دقايق بل باب شنو رايي بيكم غير تشگون شك",
       "مرات ما يجيني عروض الصراحة بس هل اسبوع لا وضعكم لوز",
       "اي يمعودين واخبرا تطبيق براسة حض",
       "نسيت اتسوك وصلت البيت بل سارة طلبت شفت ريلز على انستا لكيت الطلب وصلك لك عاش"
-    ]
-  },
-  { // review3.webp
-    img: '/review3.webp',
-    texts: [
+  ]},
+  { img: '/review3.webp', texts: [
       "طلبت اول مرة جان مو زين الصراحة يمكن اني جنت ما اعرفلة واختاريت اقل سعر اجة الطلب مو شي هسة اختار سعر زين يوصل الاوردر بيرفكت",
       "ما انصح بيكم غالين 🤣🤣 جذب والله عاشت ايدكم ذكرتوني راح اطلب هسة",
       "امي تگول جماعة علوة گطعم رزقي چنت اتسوك هسة بل شهر انزل مرة 🤣",
       "عرفتكم من خلال بنت خالتي الصراحة لا اعلان ولا شي",
       "تستاهلون كل الدعم والشغالين وياكم ذهب والله اصلا اكو ناس ما عدهم محل ودا يجهزون طلبات ويوصلوها اتوقع عموما ربي يوفقكم"
-    ]
-  },
-  { // review4.webp
-    img: '/review4.webp',
-    texts: [
+  ]},
+  { img: '/review4.webp', texts: [
       "بيني وبينك لان سريعين اطلب منكم مالة علاقة بل جودة هيا فواكه قابل بيها صبغ لو طخه 🤣",
       "اخر مرة طلبت منكم البارحة، والله ما ادري البيت استلمم الطلب",
       "زميلة بل شركة سمعتها تحجي لان سريعين وطلبت اليوم الصراحة سريعين",
       "عاشت ايدكم بس ان شاء الله ما تتغيرون مو فرة عاروس يومين وتقل الجودة",
       "حسب السعر الجودة مرة الطلب فول ومرة لا الصراحة مو كلش عموما احنا نستخدمة دائما"
-    ]
-  },
-  { // review5.webp
-    img: '/review5.webp',
-    texts: [
+  ]},
+  { img: '/review5.webp', texts: [
       "سالت امي تكول ليش الطماطة حمرة 🤣🤣جذب اشاقة عاشت ايدكم والله",
       "هوا اني اطلب كل يومين نص كيلو برتقال ونص بتيتة وكيلو طماطة شسوون برايي عموما تطبيق مرتب الصراحة وسرييييع",
       "بل بداية جنت اني اطلب هسة امي ما اعرف الصراحة غالبا زين تسلمون",
       "مرات يطلعلي بس عرض واحد وانجبر اوافق علية سوو اعلانات اصرفوا خلو المحلات تعرفة",
       "انصحكم تكملون الصراحة وان شاء الله نشوفكم بل توب فايف"
-    ]
-  },
-  { // review6.webp
-    img: '/review6.webp',
-    texts: [
+  ]},
+  { img: '/review6.webp', texts: [
       "اني ما استخدم التطبيق الصراحة بس مسجل للبيت بحسابي وزين خوش تطبيق بل توفيق",
       "ضيفوا الدفع من خلال محفظة او شي مرات ما يكون اكو كاش بل بيت خاصة الصرف",
       "سالفة حفظ بيانات اخر طلب فد شي بس العروض مرات ما يطلع ولا عرض",
       "نصيحة اصرفو على الاعلانات لان التطبيق اذا نجح راح يكتسح السوك",
       "سعر مناسب وتوصيل سريع هذا يلي تتميزون بي"
-    ]
-  },
-  { // review7.webp
-    img: '/review7.webp',
-    texts: [
-      "نصيحتي الكم ضيفوا طلبات مطاعم بنفس الطريقة والله فكرة حلوة",
-      "كلش سريعين عاشت ايدكم",
-      "امي تطلب دائما والله وتمدح بيكم",
-      "الاسعار حلو والتعامل محترم كلش",
+  ]},
+  { img: '/review7.webp', texts: [
+      "نصيحتي الكم ضيفوا طلبات مطاعم بنفس الطريقة والله فكرة حلوة", "كلش سريعين عاشت ايدكم",
+      "امي تطلب دائما والله وتمدح بيكم", "الاسعار حلو والتعامل محترم كلش",
       "والله استاذ قبل جان معقد احسة هسة صار سهل اصلا ولا نشتري من المحلات كلة منكم"
-    ]
-  },
-  { // review8.webp
-    img: '/review8.webp',
-    texts: [
+  ]},
+  { img: '/review8.webp', texts: [
       "حجي الصراحة الشي الوحيد يلي يخليني اطبخ بل بيت وما اطلب مطاعم انتم",
       "اني اصلا ما ساكن ويا اهلي جاي اهنا ادرس ف دايم اطلب ويجي الطلب بسرعة",
       "مرات تتاخرون بل طلب بس عادي احنة عشرة ايام صرنا 🤣",
       "يا اخي ليش ماكو محلات تبقى فاتحة بعد 12 الواحد من يريد يسوي اكل بليل وين ينطي وجهة",
       "سعر معدلين جودة معدلين كل شي لوز ممنونكم"
-    ]
-  },
-  { // review9.webp
-    img: '/review9.webp',
-    texts: [
+  ]},
+  { img: '/review9.webp', texts: [
       "اهلا امي والله تسلمون دايم مريحين بالي بل سعر وبل نظافة حتى ارخص من المحلات",
       "عرفتكم من زميلتي بل مدرسة اني مدرسة ونزلتلي التطبيق وسوتلي حساب",
       "كلش حبابين حتى كرامية توصيل ما يقبلون ياخذون",
       "فدوة الكم والله انتم محترمين تعاملكم حلو خلوقين و مناسبة اسعاركم",
       "اكو فواكه وخضار ما موجودة بس ضيفوها احسن حتى يصير تطبيقكم احسن"
-    ]
-  },
-  { // review10.webp
-    img: '/review10.webp',
-    texts: [
-      "اني ما استخدم التلفون بناتي هنه يطلبن",
-      "اي اي يمدحون بيكم البيت الله يبارك بيكم عمو",
+  ]},
+  { img: '/review10.webp', texts: [
+      "اني ما استخدم التلفون بناتي هنه يطلبن", "اي اي يمدحون بيكم البيت الله يبارك بيكم عمو",
       "احنا انتقلنا بيت جديد وما نعرف اهنا ف الذكاء الاصطناعي اقترح تطبيقكم",
-      "والله اسعاركم مناسبة و الخضار زوين",
-      "اهم شي ما ننزل للمحلات ونتبهذل عادي حتى لو مو سريع نستخدمة"
-    ]
-  }
+      "والله اسعاركم مناسبة و الخضار زوين", "اهم شي ما ننزل للمحلات ونتبهذل عادي حتى لو مو سريع نستخدمة"
+  ]}
 ];
 
-// أسماء عشوائية للمراجعين لإضفاء طابع واقعي
 const RANDOM_NAMES = ["أبو علي", "أم حسين", "مصطفى", "زينب", "حيدر", "أم كرار", "محمد", "نور", "أبو تراب", "سجاد"];
-
-// رسائل الندرة (Scarcity)
 const SCARCITY_MSGS = [
   (num, area) => `عزيزي البقال، حالياً اكو بس <strong>${num}</strong> بقال يخدمون بمنطقة <strong>${area}</strong>، والطلب هائل. حتى لا نضطر نلغي طلبات الزباين، <strong>سجل محلك هسة بسرعة</strong>!`,
   (num, area) => `انتبه! منطقة <strong>${area}</strong> بيها بس <strong>${num}</strong> بقال مسجل ويانا، والزباين يواجهون صعوبة بلحصول على عروض. <strong>سجل هسة</strong> لتستلم طلباتك وتجهزها قبل غيرك.`,
   (num, area) => `الطلب على <strong>${area}</strong> وايد والزحام شديد! حالياً عنا بس <strong>${num}</strong> بقال يغطون هالمنطقة. <strong>سارع بالتسجيل</strong> لتكون من الموردين الأساسيين وتستفيد من الطلبات اليومية.`,
   (num, area) => `فرصة ذهبية لأصحاب المحلات في <strong>${area}</strong>! اكو <strong>${num}</strong> بقال بس يخدمون المنطقة، والطلبات أكثر من قدراتهم. <strong>سجل محلك هسة</strong> حتى نوجه الطلبات إلك.`
 ];
-
 const SELLER_TIPS_AR = [
   "لا تقلق أبداً إذا لم يوافق العميل على سعرك. يوجد آلاف الطلبات يومياً. لا تقلل السعر من أجل أن يوافق العميل، بل بِع بسعر مناسب يضمن لك ربحك.",
   "تذكر دائماً: العميل يرى عروض جميع البقالين في منطقته. قدم سعراً عادلاً ووقت تجهيز سريعاً، ولا تحرق السوق بتخفيضات غير مجدية.",
@@ -222,7 +214,6 @@ const SELLER_TIPS_AR = [
   "جودة الخضار والفواكه التي تقدمها تصنع اسمك في التطبيق. حتى لو كان سعرك أعلى قليلاً، سيعود إليك العميل إذا كانت بضاعتك ممتازة.",
   "أنت صاحب القرار في التسعير. التطبيق لا يفرض عليك سعراً. ادرس تكلفتك وأضف هامش ربحك، واترك العميل يختار."
 ];
-
 const EXTRA_SERVICES_AR=[
   'بدون أي رسوم تسجيل أو اشتراك شهري', 'بدون أي عمولة على الطلبات — كل الأرباح لك',
   'استقبال الطلبات من زبائن منطقتك فقط', 'أنت من يحدد السعر ووقت التوصيل',
@@ -232,7 +223,6 @@ const EXTRA_SERVICES_AR=[
   'إمكانية رفض الطلب إذا لم تتوفر البضاعة دون أي عقوبات',
   'تطبيق سهل الاستخدام يعمل على أي هاتف ذكي', 'دعم فني مخصص للبائعين للإجابة على استفساراتك'
 ];
-
 const EXTRA_FAQ_AR=[
   { q:'هل التسجيل في التطبيق مجاني؟', a:'نعم، التسجيل مجاني 100% ولا توجد أي عمولات على الطلبات. أنت تحتفظ بكامل المبلغ الذي يدفعه الزبون.' },
   { q:'كيف أستلم أرباحي؟', a:'الزبون يدفع لك كاش مباشرة عند التسليم. التطبيق لا يتدخل في الأموال ولا يقتطع أي نسبة.' },
@@ -244,7 +234,9 @@ const EXTRA_FAQ_AR=[
   { q:'ماذا يحدث إذا تأخرت في تجهيز الطلب؟', a:'وقت التجهيز الذي تحدده في عرضك هو وعد للعميل. التأخير المتكرر قد يقلل من تقييمك، لذا كن واقعياً في تحديد الوقت.' }
 ];
 
-// --- دوال مساعدة ---
+// ==========================================
+// 4. الدوال المساعدة
+// ==========================================
 function hash(s){let h=0;for(let i=0;i<s.length;i++){h=((h<<5)-h+s.charCodeAt(i))|0;}return Math.abs(h);}
 function pickN(seed,n,total){const h=hash(seed);const out=new Set();let i=0;while(out.size<n&&i<total*4){out.add((h+i*7)%total);i++;}return[...out].slice(0,n);}
 function pickProducts(seed,n=9){return pickN(seed,n,PRODUCTS.length).map(i=>PRODUCTS[i]);}
@@ -252,20 +244,16 @@ function pickOne(seed,arr){return arr[hash(seed)%arr.length];}
 function nearbyAreas(gov,currentSlug,n=5){const others=gov.a.filter(a=>a.s!==currentSlug);if(!others.length)return[];return pickN(currentSlug+gov.g,n,others.length).map(i=>others[i]);}
 function getRandomInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
 
-// دالة لتوليد بلوك المراجعات
 function generateReviewsBlock(seed) {
-    // اختيار عدد عشوائي من الشخصيات (3 إلى 5)
     const numReviews = getRandomInt(3, 5);
-    // خلط المؤشرات لاختيار شخصيات مختلفة كل مرة
     const shuffledIndices = [...Array(REVIEWS_DATA.length).keys()].sort(() => 0.5 - Math.random());
     const selectedIndices = shuffledIndices.slice(0, numReviews);
     
     let html = '<div class="reviews-container">';
-    
     selectedIndices.forEach(idx => {
         const personData = REVIEWS_DATA[idx];
-        const text = pickOne(seed + idx, personData.texts); // اختيار نص عشوائي من نصوص الشخصية
-        const name = pickOne(seed + idx + 'name', RANDOM_NAMES); // اختيار اسم عشوائي
+        const text = pickOne(seed + idx, personData.texts); 
+        const name = pickOne(seed + idx + 'name', RANDOM_NAMES); 
         
         html += `
         <div class="review-card">
@@ -277,11 +265,9 @@ function generateReviewsBlock(seed) {
         </div>
         `;
     });
-    
     html += '</div>';
     return html;
 }
-
 
 const SHARED_CSS=`<style>
 *{margin:0;padding:0;box-sizing:border-box}
@@ -297,14 +283,11 @@ p{margin-bottom:14px;color:#4b5160}
 ul{margin:12px 0 20px 20px;color:#4b5160}
 li{padding:4px 0}
 a{color:#04722b}
-
-/* أزرار التحميل */
 .cta-group {display: flex; gap: 12px; margin: 20px 0; flex-wrap: wrap;}
 .cta{display:inline-flex; align-items:center; justify-content:center; background:#ff6600;color:#fff;padding:12px 24px;border-radius:6px;font-weight:700;text-decoration:none; box-shadow:0 4px 6px rgba(255,102,0,0.3); flex: 1; min-width: 200px; text-align:center;}
 .cta:hover{background:#cc5200}
 .cta.apple{background:#000;}
 .cta.apple:hover{background:#333;}
-
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin:20px 0}
 .card{background:#f6fbf7;border:1px solid #e2efe5;border-radius:10px;overflow:hidden;text-align:center;padding-bottom:12px}
 .card img{width:100%;aspect-ratio:1/1;height:auto;object-fit:contain;display:block;background:#eaf3ec;padding:6px}
@@ -323,8 +306,6 @@ footer a{color:#f1c548}
 .contact a{display:inline-block;margin:4px 10px 4px 0;font-weight:600}
 .tip-box{background:#e8f4fd;border-right:4px solid #1976d2;padding:16px;border-radius:4px;margin:20px 0;font-weight:bold;color:#0d47a1;font-size:1.05rem}
 .scarcity-box{background:#fff3f3;border:1px solid #ffcdd2; border-right:4px solid #d32f2f; padding:16px; border-radius:6px; margin:20px 0; color:#b71c1c; font-size:1.1rem;}
-
-/* تنسيق المراجعات */
 .reviews-container { display: flex; flex-direction: column; gap: 16px; margin: 20px 0; }
 .review-card { display: flex; gap: 16px; background: #f9f9f9; padding: 16px; border-radius: 12px; border: 1px solid #eee; align-items: flex-start;}
 .review-avatar { width: 60px; height: 60px; border-radius: 50%; object-fit: cover; border: 2px solid #04722b; flex-shrink: 0;}
@@ -342,6 +323,9 @@ function cardAr(p,areaName,isFirst){
 </div>`;
 }
 
+// ==========================================
+// 5. توليد الصفحات
+// ==========================================
 function makeSellerPage(gov,area){
   const seed=`seller-${gov.g}/${area.s}`;
   
@@ -351,11 +335,8 @@ function makeSellerPage(gov,area){
   const extraService=pickOne(seed+'-svc',EXTRA_SERVICES_AR);
   const extraFaq=pickOne(seed+'-faq',EXTRA_FAQ_AR);
   
-  // توليد رسالة الندرة برقم عشوائي من 3 إلى 20
   const randomNum = getRandomInt(3, 20);
   const scarcityMsg = pickOne(seed+'-scarcity', SCARCITY_MSGS)(randomNum, area.n);
-
-  // توليد بلوك المراجعات
   const reviewsHtml = generateReviewsBlock(seed);
 
   const gridHtml=products.map((p,i)=>cardAr(p,area.n,i===0)).join('\n');
@@ -381,7 +362,6 @@ function makeSellerPage(gov,area){
 <meta property="og:description" content="انضم كبائع في تطبيق علوة لاستقبال طلبات الخضار والفواكه في ${area.n} بدون عمولات.">
 <meta property="og:image" content="${SITE}/${heroProduct.f}">
 <meta name="twitter:card" content="summary_large_image">
-
 <script type="application/ld+json">
 {
   "@context":"https://schema.org",
@@ -417,7 +397,6 @@ ${SHARED_CSS}
     <span>${area.n}</span>
   </div>
 </header>
-
 <main class="wrap">
   <h1>سجل محلك في ${area.n} وابدأ البيع عبر علوة</h1>
   
@@ -438,39 +417,20 @@ ${SHARED_CSS}
 
   <h2>شوف شيقول زباين علوة في منطقتك!</h2>
   <p>هذي آراء حقيقية من زباين يستخدمون التطبيق يومياً. هم ينتظرون محلك ينضم وياهم:</p>
-  
   ${reviewsHtml}
 
   <h2>كيف يعمل التطبيق للبائع في ${area.n}؟</h2>
   <p>نظامنا يعتمد على "المزايدة" لضمان حصولك على سعر عادل يضمن ربحك. إليك كيف تسير الأمور:</p>
   <div class="steps">
-    <div class="step">
-      <div class="num">1</div>
-      <h4>العميل يطلب</h4>
-      <p>العميل في ${area.n} يختار المنتجات والأوزان ويضغط "إنشاء طلب".</p>
-    </div>
-    <div class="step">
-      <div class="num">2</div>
-      <h4>الطلب يصلك</h4>
-      <p>يصل الطلب إليك وإلى جميع البقالين في منطقتك. تفتح التطبيق وتشاهد تفاصيل الطلب.</p>
-    </div>
-    <div class="step">
-      <div class="num">3</div>
-      <h4>أنت تقدم عرضك</h4>
-      <p>تكتب السعر المناسب لك، وتحدد وقت التجهيز (مثلاً: 15 دقيقة).</p>
-    </div>
-    <div class="step">
-      <div class="num">4</div>
-      <h4>العميل يختار</h4>
-      <p>يقارن العميل العروض ويختار الأنسب له. إذا اخترك، تجهز الطلب وتستلم المبلغ كاش.</p>
-    </div>
+    <div class="step"><div class="num">1</div><h4>العميل يطلب</h4><p>العميل في ${area.n} يختار المنتجات والأوزان ويضغط "إنشاء طلب".</p></div>
+    <div class="step"><div class="num">2</div><h4>الطلب يصلك</h4><p>يصل الطلب إليك وإلى جميع البقالين في منطقتك. تفتح التطبيق وتشاهد تفاصيل الطلب.</p></div>
+    <div class="step"><div class="num">3</div><h4>أنت تقدم عرضك</h4><p>تكتب السعر المناسب لك، وتحدد وقت التجهيز (مثلاً: 15 دقيقة).</p></div>
+    <div class="step"><div class="num">4</div><h4>العميل يختار</h4><p>يقارن العميل العروض ويختار الأنسب له. إذا اخترك، تجهز الطلب وتستلم المبلغ كاش.</p></div>
   </div>
 
   <h2>ماذا يمكنك أن تبيع في ${area.n}؟</h2>
   <p>بمجرد تسجيلك، يمكنك إضافة قائمة منتجاتك وأسعارك. هذه أمثلة على المنتجات التي يبحث عنها الزبائن في منطقتك:</p>
-  <div class="grid">
-${gridHtml}
-  </div>
+  <div class="grid">${gridHtml}</div>
 
   <h2>لماذا تنضم كبائع في ${area.n}؟</h2>
   <ul>
@@ -494,20 +454,16 @@ ${gridHtml}
   </div>
 
   <h2>أسئلة شائعة لأصحاب المحلات في ${area.n}</h2>
-
   <h3>هل التسجيل مجاني لصاحب المحل في ${area.n}؟</h3>
   <p>نعم، التسجيل مجاني 100%. لا نطلب أي رسوم اشتراك أو عمولة على المبيعات.</p>
-
   <h3>كيف أستلم المبلغ من الزبون في ${area.n}؟</h3>
   <p>الزبون يدفع لك نقداً (كاش) مباشرة عند تسليم الطلب. التطبيق لا يتدخل في الأموال.</p>
-
   <h3>${extraFaq.q}</h3>
   <p>${extraFaq.a}</p>
 
   <h2>تصفح مناطق ${gov.ga} الأخرى</h2>
   <p><a href="/sellers/iraq/${gov.g}/">جميع مناطق ${gov.ga} (${gov.a.length} منطقة) ←</a></p>
 </main>
-
 <footer>
   <p>© 2026 علوة ALWA — سوق الجملة الرقمي للخضار والفواكه في العراق</p>
   <p><a href="/">الرئيسية</a></p>
@@ -536,10 +492,8 @@ ${SHARED_CSS}
 <main class="wrap">
 <h1>تسجيل محلات البقالة في ${gov.ga} — دليل البائعين</h1>
 <p>تصفح جميع مناطق ${gov.ga} (${gov.a.length} منطقة) وسجل محلك كبقال لتبدأ استقبال طلبات الزبائن عبر تطبيق علوة.</p>
-
 <h2>العلاوي المركزية التي يمكنك الشراء منها في ${gov.ga}</h2>
 <ul class="markets-list">${marketsHtml}</ul>
-
 <h2>جميع مناطق ${gov.ga}</h2>
 <ul style="columns:2;list-style:none;padding:0">${list}</ul>
 <p style="margin-top:20px"><a href="/">← الرئيسية</a></p>
@@ -548,13 +502,13 @@ ${SHARED_CSS}
 </body></html>`;
 }
 
-// ---------------------------------------------------------
-// بدء التنفيذ
-// ---------------------------------------------------------
-if(fs.existsSync(OUT+'/iraq'))fs.rmSync(OUT+'/iraq',{recursive:true});
-if(fs.existsSync(OUT+'/ckb'))fs.rmSync(OUT+'/ckb',{recursive:true});
+// ==========================================
+// 6. التنفيذ
+// ==========================================
+if(fs.existsSync(OUT))fs.rmSync(OUT,{recursive:true});
+fs.mkdirSync(OUT, { recursive: true });
 
-let arCount=0,kuCount=0;
+let arCount=0;
 
 regions.forEach(gov=>{
   const govDir=path.join(OUT,'iraq',gov.g);
