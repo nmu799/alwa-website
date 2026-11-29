@@ -29,6 +29,7 @@ jobs:
         run: |
           node generate.js
           node generate-world.js
+          node generate-sellers.js
           node sitemap.js
           node generate-news.js
 
