@@ -11,7 +11,8 @@ const OUT = './docs/sellers';
 // ==========================================
 const imageNames = [
     'review1.webp', 'review2.webp', 'review3.webp', 'review4.webp', 'review5.webp',
-    'review6.webp', 'review7.webp', 'review8.webp', 'review9.webp', 'review10.webp'
+    'review6.webp', 'review7.webp', 'review8.webp', 'review9.webp', 'review10.webp',
+    'google-play-badge.webp', 'app-store-badge.webp'
 ];
 
 const docsDir = path.join(__dirname, 'docs');
@@ -50,6 +51,16 @@ const GOV_NAMES_KU = {
 const APP_GOOGLE = "https://play.google.com/store/apps/details?id=com.alwaa.app";
 const APP_APPLE = "https://apps.apple.com/us/app/%D8%B9%D9%84%D9%88%D8%A9-%D8%AE%D8%B6%D8%A7%D8%B1-%D9%88%D9%81%D9%88%D8%A7%D9%83%D9%87-%D8%AC%D9%85%D9%84%D8%A9-%D9%88%D9%85%D9%81%D8%B1%D8%AF/id6766648439";
 const WHATSAPP = "https://wa.me/9647813130254";
+
+// شارات التحميل الرسمية (صور)
+const BADGES_HTML = `<a href="${APP_GOOGLE}" target="_blank" rel="noopener" aria-label="حمّل تطبيق علوة من جوجل بلاي"><img src="/google-play-badge.webp" alt="Get it on Google Play" width="180" height="54" loading="eager" decoding="async"></a>
+      <a href="${APP_APPLE}" target="_blank" rel="noopener" aria-label="حمّل تطبيق علوة من آب ستور"><img src="/app-store-badge.webp" alt="Download on the App Store" width="180" height="54" loading="eager" decoding="async"></a>`;
+
+// اسم إنكليزي من الـ slug (إذا كان الـ slug لاتينياً) وإلا يبقى الاسم العربي
+function enName(slug, fallback){
+  if(/^[a-z0-9-]+$/i.test(slug||'')) return slug.split('-').map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join(' ');
+  return fallback;
+}
 
 const PRODUCTS = [
   { f:'alwa-iraq-tomato-01.webp', ar:'طماطم', ku:'تەماتە' },
@@ -339,6 +350,15 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offse
 .cta.apple:hover{background:#333}
 .cta.wa{background:#fff;color:var(--green-dark);border:2px solid var(--green);box-shadow:none}
 .cta.wa:hover{background:var(--green-soft)}
+.badges{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:18px 0 8px}
+.badges a{display:inline-block;line-height:0;border-radius:10px;transition:transform .15s}
+.badges a:hover{transform:translateY(-2px)}
+.badges img{display:block;height:54px;width:auto;max-width:100%}
+.final-cta{background:linear-gradient(135deg,var(--green-dark),var(--green));color:#fff;border-radius:16px;padding:26px 22px;text-align:center;margin:30px 0 10px}
+.final-cta h2{color:#fff;margin-bottom:8px}
+.final-cta p{color:#e3f3e8;margin-bottom:6px}
+.final-cta .badges{justify-content:center}
+.final-cta .wa-link{display:inline-block;margin-top:8px;color:var(--gold);font-weight:800;text-decoration:none}
 
 /* الأقسام */
 section{padding:30px 0 6px}
@@ -451,6 +471,10 @@ function makeSellerPage(gov,area){
   const markets=CENTRAL_MARKETS[gov.g]||['العلاوي المركزية في بغداد'];
   const marketsHtml=markets.map(m=>`<li>${m}</li>`).join('');
 
+  const areaEn=enName(area.s,area.n);
+  const govEn=enName(gov.g,gov.ga);
+  const descEn=`Own a grocery shop in ${areaEn}, ${govEn}, Iraq? Join the Alwa app free: get local fruit and vegetable orders, set your own prices, get paid in cash. No commission.`;
+
   const faqList=[
     { q:`هل التسجيل مجاني لصاحب المحل في ${area.n}؟`, a:'إي، التسجيل مجاني 100%. ما نطلب أي رسوم اشتراك ولا عمولة على المبيعات.' },
     { q:`شلون أستلم المبلغ من الزبون في ${area.n}؟`, a:'الزبون يدفعلك نقداً (كاش) مباشرة عند تسليم الطلب. التطبيق ما يتدخل بالفلوس.' },
@@ -467,16 +491,20 @@ function makeSellerPage(gov,area){
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>سجل بقالتك في ${area.n} واستلم طلبات الزباين | تطبيق علوة ALWA</title>
-<meta name="description" content="صاحب بقالة في ${area.n}، ${gov.ga}؟ سجل محلك مجاناً في تطبيق علوة، واستلم طلبات زباين منطقتك على تلفونك. بدون عمولة، والدفع كاش.">
+<title>سجل بقالتك في ${area.n} | تطبيق علوة ALWA</title>
+<meta name="description" content="${descEn}">
+<meta name="theme-color" content="#04722b">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <link rel="canonical" href="${SITE}/sellers/iraq/${gov.g}/${area.s}/">
 <link rel="alternate" hreflang="ar" href="${SITE}/sellers/iraq/${gov.g}/${area.s}/">
 <link rel="alternate" hreflang="x-default" href="${SITE}/sellers/iraq/${gov.g}/${area.s}/">
 <link rel="icon" type="image/png" href="/alwa.png">
 <meta property="og:type" content="website">
+<meta property="og:locale" content="ar_IQ">
+<meta property="og:site_name" content="علوة ALWA">
+<meta property="og:url" content="${SITE}/sellers/iraq/${gov.g}/${area.s}/">
 <meta property="og:title" content="سجل بقالتك في ${area.n} — تطبيق علوة ALWA">
-<meta property="og:description" content="انضم كبائع في تطبيق علوة لاستقبال طلبات الخضار والفواكه في ${area.n} بدون عمولات.">
+<meta property="og:description" content="${descEn}">
 <meta property="og:image" content="${SITE}/${heroProduct.f}">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">
@@ -505,6 +533,19 @@ function makeSellerPage(gov,area){
 }
 </script>
 <script type="application/ld+json">${faqSchema}</script>
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@type":"MobileApplication",
+  "name":"علوة ALWA",
+  "alternateName":"Alwa Grocery Seller App",
+  "applicationCategory":"ShoppingApplication",
+  "operatingSystem":"Android, iOS",
+  "description":${JSON.stringify(descEn)},
+  "offers":{"@type":"Offer","price":"0","priceCurrency":"IQD"},
+  "url":"${SITE}/sellers/iraq/${gov.g}/${area.s}/"
+}
+</script>
 ${SHARED_CSS}
 </head>
 <body>
@@ -527,10 +568,7 @@ ${SHARED_CSS}
         <span class="pill">دفع كاش</span>
         <span class="pill">السعر سعرك</span>
       </div>
-      <div class="cta-group">
-        <a class="cta" href="${APP_GOOGLE}" target="_blank" rel="noopener">📱 حمّل من جوجل بلاي</a>
-        <a class="cta apple" href="${APP_APPLE}" target="_blank" rel="noopener">🍏 حمّل من آب ستور</a>
-      </div>
+      <div class="badges">${BADGES_HTML}</div>
     </div>
     <div class="sample" aria-label="مثال توضيحي لطلب وعرض">
       <span class="tag">مثال توضيحي</span>
@@ -609,6 +647,13 @@ ${SHARED_CSS}
     <p><a href="/sellers/iraq/${gov.g}/">كل مناطق ${gov.ga} (${gov.a.length} منطقة) ←</a></p>
   </section>
 
+  <div class="final-cta">
+    <h2>جاهز تستلم أول طلب بـ${area.n}؟</h2>
+    <p>حمّل التطبيق، سجل محلك بدقايق، وابدأ.</p>
+    <div class="badges">${BADGES_HTML}</div>
+    <a class="wa-link" href="${WHATSAPP}" target="_blank" rel="noopener">عندك سؤال؟ كلمنا واتساب 💬</a>
+  </div>
+
 </main>
 
 <footer>
@@ -633,8 +678,10 @@ function makeSellerGovPage(gov){
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>سجل بقالتك في ${gov.ga} | تطبيق علوة ALWA للبائعين</title>
-<meta name="description" content="دليل تسجيل محلات البقالة والخضار في محافظة ${gov.ga} عبر تطبيق علوة. انضم كبائع في ${gov.a.length} منطقة وابدأ استقبال الطلبات.">
+<title>سجل بقالتك في ${gov.ga} | تطبيق علوة ALWA</title>
+<meta name="description" content="Grocery shop owner in ${enName(gov.g,gov.ga)}, Iraq? Pick your area (${gov.a.length} areas) and join the Alwa app free: local orders, your own prices, cash payment, no commission.">
+<meta name="theme-color" content="#04722b">
+<meta name="robots" content="index,follow">
 <link rel="canonical" href="${SITE}/sellers/iraq/${gov.g}/">
 <link rel="alternate" hreflang="ar" href="${SITE}/sellers/iraq/${gov.g}/">
 ${SHARED_CSS}
@@ -646,10 +693,7 @@ ${SHARED_CSS}
   <div class="wrap">
     <h1>أصحاب البقالات في ${gov.ga}، سجلوا محلاتكم بعلوة</h1>
     <p class="lead">اختار منطقتك من القائمة، وسجل محلك مجاناً حتى تستلم طلبات زباين منطقتك على تلفونك. بدون عمولة والدفع كاش.</p>
-    <div class="cta-group">
-      <a class="cta" href="${APP_GOOGLE}" target="_blank" rel="noopener">📱 حمّل من جوجل بلاي</a>
-      <a class="cta apple" href="${APP_APPLE}" target="_blank" rel="noopener">🍏 حمّل من آب ستور</a>
-    </div>
+    <div class="badges">${BADGES_HTML}</div>
   </div>
 </div>
 
