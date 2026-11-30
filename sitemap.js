@@ -1,4 +1,4 @@
-// sitemap.js — يولّد sitemap.xml (عربية + كردية + مقالات + هوية علوة + تصدير)
+// sitemap.js — يولّد sitemap.xml (عربية + كردية + مقالات + هوية علوة + تصدير + صفحات البقالين)
 const fs = require('fs');
 const regions = require('./regions.json');
 const worldRegions = require('./world-regions.json'); // ملف الدول الجديدة
@@ -73,6 +73,20 @@ async function generateSitemap() {
         }
     });
 
+    // --- صفحات تسجيل البقالين (/sellers/) ---
+    regions.forEach(gov => {
+
+        // صفحة المحافظة للبقالين
+        xml += `<url><loc>${SITE}/sellers/iraq/${gov.g}/</loc><lastmod>${today}</lastmod><priority>0.8</priority></url>\n`;
+        total++;
+
+        // صفحات المناطق للبقالين
+        gov.a.forEach(area => {
+            xml += `<url><loc>${SITE}/sellers/iraq/${gov.g}/${area.s}/</loc><lastmod>${today}</lastmod><priority>0.7</priority></url>\n`;
+            total++;
+        });
+    });
+
     // --- إضافة صفحات الدول الجديدة (التصدير) ---
     worldRegions.countries.forEach(country => {
         const slug = COUNTRY_SLUG[country.code];
@@ -145,7 +159,7 @@ async function generateSitemap() {
     fs.writeFileSync('./docs/sitemap.xml', xml, 'utf8');
 
     console.log(
-        `✅ sitemap.xml يحتوي الآن على ${total} رابط (عراق + كردي + تصدير + مقالات + هوية علوة)`
+        `✅ sitemap.xml يحتوي الآن على ${total} رابط (عراق + كردي + بقالين + تصدير + مقالات + هوية علوة)`
     );
 }
 
