@@ -3,182 +3,286 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>تسجيل محلات البقالة في الانبار | تطبيق علوة ALWA للبائعين</title>
+<title>سجل بقالتك في الانبار | تطبيق علوة ALWA للبائعين</title>
 <meta name="description" content="دليل تسجيل محلات البقالة والخضار في محافظة الانبار عبر تطبيق علوة. انضم كبائع في 118 منطقة وابدأ استقبال الطلبات.">
 <link rel="canonical" href="https://alwairaq.com/sellers/iraq/anbar/">
 <link rel="alternate" hreflang="ar" href="https://alwairaq.com/sellers/iraq/anbar/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
+:root{
+  --green:#04722b; --green-dark:#035a22; --green-deep:#023d17; --green-soft:#f1f8f3; --green-line:#dcebe0;
+  --orange:#ff6600; --orange-dark:#cc5200; --gold:#f1c548;
+  --ink:#1c1f26; --muted:#4b5160; --paper:#ffffff;
+}
 *{margin:0;padding:0;box-sizing:border-box}
-body{font-family:'Cairo',system-ui,sans-serif;background:#fff;color:#1c1f26;line-height:1.75}
-.wrap{max-width:900px;margin:0 auto;padding:20px}
-header{background:#04722b;color:#fff;padding:14px 0;margin-bottom:24px}
-header .wrap{display:flex;gap:12px;align-items:center;padding:0 20px;flex-wrap:wrap}
-header a{color:#fff;text-decoration:none;font-weight:600}
-h1{color:#04722b;font-size:1.9rem;margin-bottom:12px}
-h2{color:#035a22;font-size:1.3rem;margin:28px 0 12px}
-h3{color:#035a22;font-size:1.1rem;margin:18px 0 8px}
-p{margin-bottom:14px;color:#4b5160}
-ul{margin:12px 0 20px 20px;color:#4b5160}
-li{padding:4px 0}
-a{color:#04722b}
-.cta-group {display: flex; gap: 12px; margin: 20px 0; flex-wrap: wrap;}
-.cta{display:inline-flex; align-items:center; justify-content:center; background:#ff6600;color:#fff;padding:12px 24px;border-radius:6px;font-weight:700;text-decoration:none; box-shadow:0 4px 6px rgba(255,102,0,0.3); flex: 1; min-width: 200px; text-align:center;}
-.cta:hover{background:#cc5200}
-.cta.apple{background:#000;}
-.cta.apple:hover{background:#333;}
+html{scroll-behavior:smooth}
+body{font-family:'Cairo',system-ui,sans-serif;background:var(--paper);color:var(--ink);line-height:1.8;padding-bottom:84px}
+.wrap{max-width:920px;margin:0 auto;padding:0 20px}
+a{color:var(--green)}
+a:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+/* الشريط العلوي */
+.topbar{background:var(--green);color:#fff;padding:12px 0}
+.topbar .wrap{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:.92rem}
+.topbar a{color:#fff;text-decoration:none;font-weight:700}
+.topbar span{opacity:.7}
+
+/* الواجهة الرئيسية */
+.hero{background:linear-gradient(180deg,var(--green-soft) 0%,#fff 100%);padding:34px 0 10px;border-bottom:1px solid var(--green-line)}
+.hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:28px;align-items:center}
+.hero h1{color:var(--green-dark);font-size:2.05rem;font-weight:800;line-height:1.5;margin-bottom:12px}
+.hero .lead{color:var(--muted);font-size:1.05rem;margin-bottom:18px}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.pill{background:#fff;border:1px solid var(--green-line);color:var(--green-dark);font-weight:700;font-size:.88rem;padding:5px 14px;border-radius:999px}
+
+/* بطاقة مثال توضيحي للمزايدة */
+.sample{background:#fff;border:2px dashed var(--green);border-radius:14px;padding:16px 18px;position:relative}
+.sample .tag{position:absolute;top:-13px;right:16px;background:var(--green);color:#fff;font-size:.78rem;font-weight:700;padding:2px 12px;border-radius:999px}
+.sample .row{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid #eef3ef;font-size:.95rem}
+.sample .row:last-of-type{border-bottom:0}
+.sample .row b{color:var(--green-dark)}
+.sample .offer{background:var(--green-soft);border-radius:10px;padding:10px 12px;margin-top:10px;font-size:.93rem;color:var(--green-dark);font-weight:700}
+.sample small{display:block;color:#8a8f9c;font-size:.75rem;margin-top:8px}
+
+/* الأزرار */
+.cta-group{display:flex;gap:12px;margin:18px 0 8px;flex-wrap:wrap}
+.cta{display:inline-flex;align-items:center;justify-content:center;background:var(--orange);color:#fff;padding:13px 24px;border-radius:10px;font-weight:800;text-decoration:none;box-shadow:0 4px 10px rgba(255,102,0,.28);flex:1;min-width:190px;text-align:center;transition:background .15s}
+.cta:hover{background:var(--orange-dark)}
+.cta.apple{background:#111;box-shadow:0 4px 10px rgba(0,0,0,.2)}
+.cta.apple:hover{background:#333}
+.cta.wa{background:#fff;color:var(--green-dark);border:2px solid var(--green);box-shadow:none}
+.cta.wa:hover{background:var(--green-soft)}
+
+/* الأقسام */
+section{padding:30px 0 6px}
+h2{color:var(--green-dark);font-size:1.45rem;font-weight:800;margin-bottom:6px}
+h3{color:var(--green-dark);font-size:1.05rem;margin:18px 0 6px}
+p{margin-bottom:14px;color:var(--muted)}
+.sub{color:var(--muted);margin-bottom:16px}
+
+.alert{background:#fff7ed;border:1px solid #ffd9b3;border-right:5px solid var(--orange);padding:14px 16px;border-radius:10px;margin:20px 0;color:#7a3b00}
+.alert strong{color:#b34700}
+.tip-box{background:#eaf4fd;border-right:5px solid #1976d2;padding:14px 16px;border-radius:10px;margin:18px 0;color:#0d47a1;font-weight:700}
+
+/* الخطوات */
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin:16px 0}
+.step{background:var(--green-soft);border:1px solid var(--green-line);border-radius:12px;padding:16px;text-align:right}
+.step .num{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;background:var(--green);color:#fff;border-radius:50%;font-weight:800;margin-bottom:8px}
+.step h4{color:var(--green-dark);font-size:1.02rem;margin-bottom:4px}
+.step p{font-size:.88rem;margin:0}
+
+/* مزايا */
+.benefits{list-style:none;margin:12px 0 18px;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
+.benefits li{background:#fff;border:1px solid var(--green-line);border-radius:10px;padding:12px 14px 12px 12px;color:var(--ink);font-weight:600;display:flex;gap:10px;align-items:flex-start}
+.benefits li::before{content:"✓";color:#fff;background:var(--green);border-radius:50%;width:22px;height:22px;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;font-size:.8rem;margin-top:3px}
+
+/* شبكة المنتجات (بدون تغيير) */
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin:20px 0}
 .card{background:#f6fbf7;border:1px solid #e2efe5;border-radius:10px;overflow:hidden;text-align:center;padding-bottom:12px}
 .card img{width:100%;aspect-ratio:1/1;height:auto;object-fit:contain;display:block;background:#eaf3ec;padding:6px}
 .card .name{font-weight:700;color:#04722b;margin:10px 4px 4px;font-size:.98rem}
 .card .note{font-size:.72rem;color:#888;padding:0 6px}
-.steps{background:#f6fbf7;border:1px solid #e2efe5;border-radius:10px;padding:20px;margin:20px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
-.step{text-align:center}
-.step .num{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;background:#04722b;color:#fff;border-radius:50%;font-weight:700;margin-bottom:10px}
-.step h4{color:#035a22;font-size:1rem;margin-bottom:6px}
-.step p{font-size:.87rem;color:#4b5160;margin:0}
-.markets-list{background:#fff8f0;border:1px solid #ffe2cc;border-radius:10px;padding:16px 20px;margin:16px 0}
-.markets-list li{color:#8a4a00}
-footer{background:#023d17;color:#fff;text-align:center;padding:24px;margin-top:48px}
-footer a{color:#f1c548}
-.contact{background:#f6fbf7;border:1px solid #e2efe5;border-radius:10px;padding:16px 20px;margin:20px 0}
-.contact a{display:inline-block;margin:4px 10px 4px 0;font-weight:600}
-.tip-box{background:#e8f4fd;border-right:4px solid #1976d2;padding:16px;border-radius:4px;margin:20px 0;font-weight:bold;color:#0d47a1;font-size:1.05rem}
-.scarcity-box{background:#fff3f3;border:1px solid #ffcdd2; border-right:4px solid #d32f2f; padding:16px; border-radius:6px; margin:20px 0; color:#b71c1c; font-size:1.1rem;}
-.reviews-container { display: flex; flex-direction: column; gap: 16px; margin: 20px 0; }
-.review-card { display: flex; gap: 16px; background: #f9f9f9; padding: 16px; border-radius: 12px; border: 1px solid #eee; align-items: flex-start;}
-.review-avatar { width: 60px; height: 60px; border-radius: 50%; object-fit: cover; border: 2px solid #04722b; flex-shrink: 0;}
-.review-content { flex-grow: 1; }
-.review-name { font-weight: bold; color: #04722b; margin-bottom: 4px; font-size: 0.95rem;}
-.review-text { color: #333; font-size: 0.95rem; line-height: 1.6; margin: 0;}
+
+/* العلاوي */
+.markets-list{background:#fff8f0;border:1px solid #ffe2cc;border-radius:12px;padding:14px 22px;margin:12px 0;list-style:none}
+.markets-list li{color:#8a4a00;padding:5px 0;font-weight:600}
+.markets-list li::before{content:"🏬 "}
+
+/* التعليقات — الصور أكبر */
+.reviews-container{display:flex;flex-direction:column;gap:16px;margin:20px 0}
+.review-card{display:flex;gap:18px;background:#f9f9f9;padding:18px;border-radius:14px;border:1px solid #eee;align-items:flex-start}
+.review-avatar{width:84px;height:84px;border-radius:50%;object-fit:cover;border:3px solid #04722b;flex-shrink:0}
+.review-content{flex-grow:1}
+.review-name{font-weight:800;color:#04722b;margin-bottom:4px;font-size:1rem}
+.review-text{color:#333;font-size:.98rem;line-height:1.7;margin:0}
+
+/* تواصل */
+.contact{background:var(--green-soft);border:1px solid var(--green-line);border-radius:12px;padding:16px 20px;margin:16px 0}
+.contact a{display:inline-block;margin:4px 0 4px 14px;font-weight:700}
+
+/* الأسئلة */
+.faq details{border:1px solid var(--green-line);border-radius:10px;margin:10px 0;background:#fff}
+.faq summary{cursor:pointer;padding:12px 16px;font-weight:700;color:var(--green-dark);list-style:none}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";float:left;font-size:1.3rem;line-height:1;color:var(--green)}
+.faq details[open] summary::after{content:"−"}
+.faq details p{padding:0 16px;margin:0 0 14px}
+
+/* مناطق قريبة */
+.nearby{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.nearby a{display:inline-block;background:#fff;border:1px solid var(--green-line);padding:6px 14px;border-radius:999px;text-decoration:none;font-weight:600;font-size:.92rem}
+.nearby a:hover{background:var(--green-soft)}
+
+footer{background:var(--green-deep);color:#fff;text-align:center;padding:24px;margin-top:44px}
+footer a{color:var(--gold)}
+
+/* شريط التسجيل الثابت */
+.sticky-cta{position:fixed;bottom:0;right:0;left:0;background:#fff;border-top:1px solid var(--green-line);padding:10px 14px;display:flex;gap:10px;z-index:50;box-shadow:0 -4px 14px rgba(0,0,0,.08)}
+.sticky-cta a{flex:1;text-align:center;padding:11px 8px;border-radius:10px;font-weight:800;text-decoration:none;font-size:.95rem}
+.sticky-cta .go{background:var(--orange);color:#fff}
+.sticky-cta .wa{background:#fff;color:var(--green-dark);border:2px solid var(--green)}
+
+@media (max-width:720px){
+  .hero-grid{grid-template-columns:1fr}
+  .hero h1{font-size:1.6rem}
+  .review-card{gap:14px;padding:14px}
+  .review-avatar{width:76px;height:76px}
+}
+@media (min-width:900px){
+  .sticky-cta{display:none}
+  body{padding-bottom:0}
+}
 </style>
 </head>
 <body>
-<header><div class="wrap"><a href="/">علوة ALWA</a><span>›</span><span>تسجيل البائعين - الانبار</span></div></header>
+<div class="topbar"><div class="wrap"><a href="/">علوة ALWA</a><span>›</span><span>تسجيل البائعين - الانبار</span></div></div>
+
+<div class="hero">
+  <div class="wrap">
+    <h1>أصحاب البقالات في الانبار، سجلوا محلاتكم بعلوة</h1>
+    <p class="lead">اختار منطقتك من القائمة، وسجل محلك مجاناً حتى تستلم طلبات زباين منطقتك على تلفونك. بدون عمولة والدفع كاش.</p>
+    <div class="cta-group">
+      <a class="cta" href="https://play.google.com/store/apps/details?id=com.alwaa.app" target="_blank" rel="noopener">📱 حمّل من جوجل بلاي</a>
+      <a class="cta apple" href="https://apps.apple.com/us/app/%D8%B9%D9%84%D9%88%D8%A9-%D8%AE%D8%B6%D8%A7%D8%B1-%D9%88%D9%81%D9%88%D8%A7%D9%83%D9%87-%D8%AC%D9%85%D9%84%D8%A9-%D9%88%D9%85%D9%81%D8%B1%D8%AF/id6766648439" target="_blank" rel="noopener">🍏 حمّل من آب ستور</a>
+    </div>
+  </div>
+</div>
+
 <main class="wrap">
-<h1>تسجيل محلات البقالة في الانبار — دليل البائعين</h1>
-<p>تصفح جميع مناطق الانبار (118 منطقة) وسجل محلك كبقال لتبدأ استقبال طلبات الزبائن عبر تطبيق علوة.</p>
-<h2>العلاوي المركزية التي يمكنك الشراء منها في الانبار</h2>
-<ul class="markets-list"><li>علوة بغداد المركزية (الرمل)</li></ul>
-<h2>جميع مناطق الانبار</h2>
-<ul style="columns:2;list-style:none;padding:0"><li><a href="/sellers/iraq/anbar/ramadi/">تسجيل محلات البقالة في الرمادي</a></li>
-<li><a href="/sellers/iraq/anbar/fallujah/">تسجيل محلات البقالة في الفلوجة</a></li>
-<li><a href="/sellers/iraq/anbar/khalidiya/">تسجيل محلات البقالة في الخالدية</a></li>
-<li><a href="/sellers/iraq/anbar/habbaniya/">تسجيل محلات البقالة في الحبانية</a></li>
-<li><a href="/sellers/iraq/anbar/saqlawiya/">تسجيل محلات البقالة في الصقلاوية</a></li>
-<li><a href="/sellers/iraq/anbar/karma/">تسجيل محلات البقالة في الكرمة</a></li>
-<li><a href="/sellers/iraq/anbar/amiriya/">تسجيل محلات البقالة في العامرية</a></li>
-<li><a href="/sellers/iraq/anbar/hit/">تسجيل محلات البقالة في هيت</a></li>
-<li><a href="/sellers/iraq/anbar/haditha/">تسجيل محلات البقالة في حديثة</a></li>
-<li><a href="/sellers/iraq/anbar/al-qaim/">تسجيل محلات البقالة في القائم</a></li>
-<li><a href="/sellers/iraq/anbar/anah/">تسجيل محلات البقالة في عانة</a></li>
-<li><a href="/sellers/iraq/anbar/rawa/">تسجيل محلات البقالة في راوة</a></li>
-<li><a href="/sellers/iraq/anbar/rutba/">تسجيل محلات البقالة في الرطبة</a></li>
-<li><a href="/sellers/iraq/anbar/al-baghdadi/">تسجيل محلات البقالة في البغدادي</a></li>
-<li><a href="/sellers/iraq/anbar/kubaisa/">تسجيل محلات البقالة في كبيسة</a></li>
-<li><a href="/sellers/iraq/anbar/al-muhammadi/">تسجيل محلات البقالة في المحمدي</a></li>
-<li><a href="/sellers/iraq/anbar/al-haqlaniya/">تسجيل محلات البقالة في الحقلانية</a></li>
-<li><a href="/sellers/iraq/anbar/barwana/">تسجيل محلات البقالة في بروانة</a></li>
-<li><a href="/sellers/iraq/anbar/al-obaidi/">تسجيل محلات البقالة في العبيدي</a></li>
-<li><a href="/sellers/iraq/anbar/rumana/">تسجيل محلات البقالة في الرمانة</a></li>
-<li><a href="/sellers/iraq/anbar/al-karabla/">تسجيل محلات البقالة في الكرابلة</a></li>
-<li><a href="/sellers/iraq/anbar/al-rihana/">تسجيل محلات البقالة في الريحانة</a></li>
-<li><a href="/sellers/iraq/anbar/al-abbasi/">تسجيل محلات البقالة في العباسي</a></li>
-<li><a href="/sellers/iraq/anbar/al-rashad/">تسجيل محلات البقالة في الرشاد</a></li>
-<li><a href="/sellers/iraq/anbar/al-bu-alwan/">تسجيل محلات البقالة في البوعلوان</a></li>
-<li><a href="/sellers/iraq/anbar/al-sofiya/">تسجيل محلات البقالة في الصوفية</a></li>
-<li><a href="/sellers/iraq/anbar/al-sijariya/">تسجيل محلات البقالة في السجارية</a></li>
-<li><a href="/sellers/iraq/anbar/husaiba-al-sharqiya/">تسجيل محلات البقالة في حصيبة الشرقية</a></li>
-<li><a href="/sellers/iraq/anbar/al-humaira/">تسجيل محلات البقالة في الحميرة</a></li>
-<li><a href="/sellers/iraq/anbar/al-jazira/">تسجيل محلات البقالة في الجزيرة</a></li>
-<li><a href="/sellers/iraq/anbar/al-tash/">تسجيل محلات البقالة في الطاش</a></li>
-<li><a href="/sellers/iraq/anbar/al-ankur/">تسجيل محلات البقالة في العنكور</a></li>
-<li><a href="/sellers/iraq/anbar/al-bu-faraj/">تسجيل محلات البقالة في البوفراج</a></li>
-<li><a href="/sellers/iraq/anbar/al-bu-dhiab/">تسجيل محلات البقالة في البوذياب</a></li>
-<li><a href="/sellers/iraq/anbar/al-bu-aitha/">تسجيل محلات البقالة في البوعيثة</a></li>
-<li><a href="/sellers/iraq/anbar/al-bu-assaf/">تسجيل محلات البقالة في البوعساف</a></li>
-<li><a href="/sellers/iraq/anbar/al-bu-risha/">تسجيل محلات البقالة في البوريشة</a></li>
-<li><a href="/sellers/iraq/anbar/zankura/">تسجيل محلات البقالة في زنكورة</a></li>
-<li><a href="/sellers/iraq/anbar/al-hamidhiya/">تسجيل محلات البقالة في الحامضية</a></li>
-<li><a href="/sellers/iraq/anbar/al-bu-bali/">تسجيل محلات البقالة في البوبالي</a></li>
-<li><a href="/sellers/iraq/anbar/al-bu-obaid/">تسجيل محلات البقالة في البوعبيد</a></li>
-<li><a href="/sellers/iraq/anbar/al-sharika/">تسجيل محلات البقالة في الشركة</a></li>
-<li><a href="/sellers/iraq/anbar/al-warar/">تسجيل محلات البقالة في الورار</a></li>
-<li><a href="/sellers/iraq/anbar/al-muhandisin/">تسجيل محلات البقالة في المهندسين</a></li>
-<li><a href="/sellers/iraq/anbar/al-dhubbat-al-oula/">تسجيل محلات البقالة في الضباط الأولى</a></li>
-<li><a href="/sellers/iraq/anbar/al-dhubbat-al-thaniya/">تسجيل محلات البقالة في الضباط الثانية</a></li>
-<li><a href="/sellers/iraq/anbar/7-nisan/">تسجيل محلات البقالة في 7 نيسان</a></li>
-<li><a href="/sellers/iraq/anbar/al-jamiiya/">تسجيل محلات البقالة في الجمعية</a></li>
-<li><a href="/sellers/iraq/anbar/al-hawz/">تسجيل محلات البقالة في الحوز</a></li>
-<li><a href="/sellers/iraq/anbar/al-thaila/">تسجيل محلات البقالة في الثيلة</a></li>
-<li><a href="/sellers/iraq/anbar/al-quds/">تسجيل محلات البقالة في القدس</a></li>
-<li><a href="/sellers/iraq/anbar/al-bu-jleib/">تسجيل محلات البقالة في البوجليب</a></li>
-<li><a href="/sellers/iraq/anbar/al-mukhabarat/">تسجيل محلات البقالة في المخابرات</a></li>
-<li><a href="/sellers/iraq/anbar/al-malaab/">تسجيل محلات البقالة في الملعب</a></li>
-<li><a href="/sellers/iraq/anbar/al-shorta/">تسجيل محلات البقالة في الشرطة</a></li>
-<li><a href="/sellers/iraq/anbar/al-bu-jaber/">تسجيل محلات البقالة في البوجابر</a></li>
-<li><a href="/sellers/iraq/anbar/al-jumhuri/">تسجيل محلات البقالة في الجمهوري</a></li>
-<li><a href="/sellers/iraq/anbar/al-andalus/">تسجيل محلات البقالة في الأندلس</a></li>
-<li><a href="/sellers/iraq/anbar/al-mualimin/">تسجيل محلات البقالة في المعلمين</a></li>
-<li><a href="/sellers/iraq/anbar/al-bakr/">تسجيل محلات البقالة في البكر</a></li>
-<li><a href="/sellers/iraq/anbar/al-adil/">تسجيل محلات البقالة في العادل</a></li>
-<li><a href="/sellers/iraq/anbar/al-iskan-al-oula/">تسجيل محلات البقالة في الإسكان الأولى</a></li>
-<li><a href="/sellers/iraq/anbar/al-iskan-al-thaniya/">تسجيل محلات البقالة في الإسكان الثانية</a></li>
-<li><a href="/sellers/iraq/anbar/al-aziziya/">تسجيل محلات البقالة في العزيزية</a></li>
-<li><a href="/sellers/iraq/anbar/al-qatana/">تسجيل محلات البقالة في القطانة</a></li>
-<li><a href="/sellers/iraq/anbar/al-tamim/">تسجيل محلات البقالة في التأميم</a></li>
-<li><a href="/sellers/iraq/anbar/8-shubat/">تسجيل محلات البقالة في 8 شباط</a></li>
-<li><a href="/sellers/iraq/anbar/30-tamuz/">تسجيل محلات البقالة في 30 تموز</a></li>
-<li><a href="/sellers/iraq/anbar/al-dawajin/">تسجيل محلات البقالة في الدواجن</a></li>
-<li><a href="/sellers/iraq/anbar/al-qadisiya-al-oula/">تسجيل محلات البقالة في القادسية الأولى</a></li>
-<li><a href="/sellers/iraq/anbar/al-qadisiya-al-thaniya/">تسجيل محلات البقالة في القادسية الثانية</a></li>
-<li><a href="/sellers/iraq/anbar/hayy-al-akrad/">تسجيل محلات البقالة في حي الأكراد</a></li>
-<li><a href="/sellers/iraq/anbar/hayy-jamiat-al-anbar/">تسجيل محلات البقالة في حي جامعة الأنبار</a></li>
-<li><a href="/sellers/iraq/anbar/dor-al-dhubbat/">تسجيل محلات البقالة في دور الضباط</a></li>
-<li><a href="/sellers/iraq/anbar/dor-nuwab-al-dhubbat/">تسجيل محلات البقالة في دور نواب الضباط</a></li>
-<li><a href="/sellers/iraq/anbar/dor-al-sikak/">تسجيل محلات البقالة في دور السكك</a></li>
-<li><a href="/sellers/iraq/anbar/khamsa-kilo/">تسجيل محلات البقالة في خمسة كيلو</a></li>
-<li><a href="/sellers/iraq/anbar/al-murur/">تسجيل محلات البقالة في المرور</a></li>
-<li><a href="/sellers/iraq/anbar/nazzal/">تسجيل محلات البقالة في نزال</a></li>
-<li><a href="/sellers/iraq/anbar/al-shuhada/">تسجيل محلات البقالة في الشهداء</a></li>
-<li><a href="/sellers/iraq/anbar/al-jolan/">تسجيل محلات البقالة في الجولان</a></li>
-<li><a href="/sellers/iraq/anbar/al-askari/">تسجيل محلات البقالة في العسكري</a></li>
-<li><a href="/sellers/iraq/anbar/al-sinai/">تسجيل محلات البقالة في الصناعي</a></li>
-<li><a href="/sellers/iraq/anbar/hayy-al-mualimin/">تسجيل محلات البقالة في حي المعلمين</a></li>
-<li><a href="/sellers/iraq/anbar/hayy-al-qalaa/">تسجيل محلات البقالة في حي القلعة</a></li>
-<li><a href="/sellers/iraq/anbar/hayy-al-qalqa/">تسجيل محلات البقالة في حي القلقة</a></li>
-<li><a href="/sellers/iraq/anbar/hayy-al-ummal/">تسجيل محلات البقالة في حي العمال</a></li>
-<li><a href="/sellers/iraq/anbar/hayy-al-khader/">تسجيل محلات البقالة في حي الخضر</a></li>
-<li><a href="/sellers/iraq/anbar/hayy-al-qadisiya/">تسجيل محلات البقالة في حي القادسية</a></li>
-<li><a href="/sellers/iraq/anbar/hayy-al-jamiiya/">تسجيل محلات البقالة في حي الجمعية</a></li>
-<li><a href="/sellers/iraq/anbar/hayy-al-zuhur/">تسجيل محلات البقالة في حي الزهور</a></li>
-<li><a href="/sellers/iraq/anbar/hayy-al-bakr/">تسجيل محلات البقالة في حي البكر</a></li>
-<li><a href="/sellers/iraq/anbar/hayy-fandi-wal-kabaniya/">تسجيل محلات البقالة في حي فندي والكبانية</a></li>
-<li><a href="/sellers/iraq/anbar/hayy-al-jari/">تسجيل محلات البقالة في حي الجري</a></li>
-<li><a href="/sellers/iraq/anbar/khan-al-baghdadi/">تسجيل محلات البقالة في خان البغدادي</a></li>
-<li><a href="/sellers/iraq/anbar/al-dolab/">تسجيل محلات البقالة في الدولاب</a></li>
-<li><a href="/sellers/iraq/anbar/banashir/">تسجيل محلات البقالة في بناشير</a></li>
-<li><a href="/sellers/iraq/anbar/al-khoda/">تسجيل محلات البقالة في الخوضة</a></li>
-<li><a href="/sellers/iraq/anbar/abu-taiban/">تسجيل محلات البقالة في أبو طيبان</a></li>
-<li><a href="/sellers/iraq/anbar/al-sadda/">تسجيل محلات البقالة في السدة</a></li>
-<li><a href="/sellers/iraq/anbar/al-shamiya/">تسجيل محلات البقالة في الشامية</a></li>
-<li><a href="/sellers/iraq/anbar/al-bu-jasim/">تسجيل محلات البقالة في البو جاسم</a></li>
-<li><a href="/sellers/iraq/anbar/al-bu-fahad/">تسجيل محلات البقالة في البو فهد</a></li>
-<li><a href="/sellers/iraq/anbar/al-bu-mahal/">تسجيل محلات البقالة في البو محل</a></li>
-<li><a href="/sellers/iraq/anbar/al-bu-ghanim/">تسجيل محلات البقالة في البو غانم</a></li>
-<li><a href="/sellers/iraq/anbar/al-bu-shaban/">تسجيل محلات البقالة في البو شعبان</a></li>
-<li><a href="/sellers/iraq/anbar/al-bu-kulaib/">تسجيل محلات البقالة في البو كليب</a></li>
-<li><a href="/sellers/iraq/anbar/al-bu-nimr/">تسجيل محلات البقالة في البونمر</a></li>
-<li><a href="/sellers/iraq/anbar/al-qadisiya/">تسجيل محلات البقالة في القادسية</a></li>
-<li><a href="/sellers/iraq/anbar/hayy-al-nasr/">تسجيل محلات البقالة في حي النصر</a></li>
-<li><a href="/sellers/iraq/anbar/hayy-al-taqaddum/">تسجيل محلات البقالة في حي التقدم</a></li>
-<li><a href="/sellers/iraq/anbar/hayy-al-aal/">تسجيل محلات البقالة في حي العال</a></li>
-<li><a href="/sellers/iraq/anbar/hayy-al-amjad/">تسجيل محلات البقالة في حي الأمجاد</a></li>
-<li><a href="/sellers/iraq/anbar/hayy-al-khansa/">تسجيل محلات البقالة في حي الخنساء</a></li>
-<li><a href="/sellers/iraq/anbar/hayy-al-shorta/">تسجيل محلات البقالة في حي الشرطة</a></li>
-<li><a href="/sellers/iraq/anbar/hayy-al-iskan/">تسجيل محلات البقالة في حي الإسكان</a></li>
-<li><a href="/sellers/iraq/anbar/hayy-al-tamim/">تسجيل محلات البقالة في حي التأميم</a></li>
-<li><a href="/sellers/iraq/anbar/hayy-al-andalus/">تسجيل محلات البقالة في حي الأندلس</a></li></ul>
-<p style="margin-top:20px"><a href="/">← الرئيسية</a></p>
+  <section>
+    <h2>اختار منطقتك (118 منطقة)</h2>
+    <ul class="nearby" style="gap:10px"><li><a href="/sellers/iraq/anbar/ramadi/">الرمادي</a></li>
+<li><a href="/sellers/iraq/anbar/fallujah/">الفلوجة</a></li>
+<li><a href="/sellers/iraq/anbar/khalidiya/">الخالدية</a></li>
+<li><a href="/sellers/iraq/anbar/habbaniya/">الحبانية</a></li>
+<li><a href="/sellers/iraq/anbar/saqlawiya/">الصقلاوية</a></li>
+<li><a href="/sellers/iraq/anbar/karma/">الكرمة</a></li>
+<li><a href="/sellers/iraq/anbar/amiriya/">العامرية</a></li>
+<li><a href="/sellers/iraq/anbar/hit/">هيت</a></li>
+<li><a href="/sellers/iraq/anbar/haditha/">حديثة</a></li>
+<li><a href="/sellers/iraq/anbar/al-qaim/">القائم</a></li>
+<li><a href="/sellers/iraq/anbar/anah/">عانة</a></li>
+<li><a href="/sellers/iraq/anbar/rawa/">راوة</a></li>
+<li><a href="/sellers/iraq/anbar/rutba/">الرطبة</a></li>
+<li><a href="/sellers/iraq/anbar/al-baghdadi/">البغدادي</a></li>
+<li><a href="/sellers/iraq/anbar/kubaisa/">كبيسة</a></li>
+<li><a href="/sellers/iraq/anbar/al-muhammadi/">المحمدي</a></li>
+<li><a href="/sellers/iraq/anbar/al-haqlaniya/">الحقلانية</a></li>
+<li><a href="/sellers/iraq/anbar/barwana/">بروانة</a></li>
+<li><a href="/sellers/iraq/anbar/al-obaidi/">العبيدي</a></li>
+<li><a href="/sellers/iraq/anbar/rumana/">الرمانة</a></li>
+<li><a href="/sellers/iraq/anbar/al-karabla/">الكرابلة</a></li>
+<li><a href="/sellers/iraq/anbar/al-rihana/">الريحانة</a></li>
+<li><a href="/sellers/iraq/anbar/al-abbasi/">العباسي</a></li>
+<li><a href="/sellers/iraq/anbar/al-rashad/">الرشاد</a></li>
+<li><a href="/sellers/iraq/anbar/al-bu-alwan/">البوعلوان</a></li>
+<li><a href="/sellers/iraq/anbar/al-sofiya/">الصوفية</a></li>
+<li><a href="/sellers/iraq/anbar/al-sijariya/">السجارية</a></li>
+<li><a href="/sellers/iraq/anbar/husaiba-al-sharqiya/">حصيبة الشرقية</a></li>
+<li><a href="/sellers/iraq/anbar/al-humaira/">الحميرة</a></li>
+<li><a href="/sellers/iraq/anbar/al-jazira/">الجزيرة</a></li>
+<li><a href="/sellers/iraq/anbar/al-tash/">الطاش</a></li>
+<li><a href="/sellers/iraq/anbar/al-ankur/">العنكور</a></li>
+<li><a href="/sellers/iraq/anbar/al-bu-faraj/">البوفراج</a></li>
+<li><a href="/sellers/iraq/anbar/al-bu-dhiab/">البوذياب</a></li>
+<li><a href="/sellers/iraq/anbar/al-bu-aitha/">البوعيثة</a></li>
+<li><a href="/sellers/iraq/anbar/al-bu-assaf/">البوعساف</a></li>
+<li><a href="/sellers/iraq/anbar/al-bu-risha/">البوريشة</a></li>
+<li><a href="/sellers/iraq/anbar/zankura/">زنكورة</a></li>
+<li><a href="/sellers/iraq/anbar/al-hamidhiya/">الحامضية</a></li>
+<li><a href="/sellers/iraq/anbar/al-bu-bali/">البوبالي</a></li>
+<li><a href="/sellers/iraq/anbar/al-bu-obaid/">البوعبيد</a></li>
+<li><a href="/sellers/iraq/anbar/al-sharika/">الشركة</a></li>
+<li><a href="/sellers/iraq/anbar/al-warar/">الورار</a></li>
+<li><a href="/sellers/iraq/anbar/al-muhandisin/">المهندسين</a></li>
+<li><a href="/sellers/iraq/anbar/al-dhubbat-al-oula/">الضباط الأولى</a></li>
+<li><a href="/sellers/iraq/anbar/al-dhubbat-al-thaniya/">الضباط الثانية</a></li>
+<li><a href="/sellers/iraq/anbar/7-nisan/">7 نيسان</a></li>
+<li><a href="/sellers/iraq/anbar/al-jamiiya/">الجمعية</a></li>
+<li><a href="/sellers/iraq/anbar/al-hawz/">الحوز</a></li>
+<li><a href="/sellers/iraq/anbar/al-thaila/">الثيلة</a></li>
+<li><a href="/sellers/iraq/anbar/al-quds/">القدس</a></li>
+<li><a href="/sellers/iraq/anbar/al-bu-jleib/">البوجليب</a></li>
+<li><a href="/sellers/iraq/anbar/al-mukhabarat/">المخابرات</a></li>
+<li><a href="/sellers/iraq/anbar/al-malaab/">الملعب</a></li>
+<li><a href="/sellers/iraq/anbar/al-shorta/">الشرطة</a></li>
+<li><a href="/sellers/iraq/anbar/al-bu-jaber/">البوجابر</a></li>
+<li><a href="/sellers/iraq/anbar/al-jumhuri/">الجمهوري</a></li>
+<li><a href="/sellers/iraq/anbar/al-andalus/">الأندلس</a></li>
+<li><a href="/sellers/iraq/anbar/al-mualimin/">المعلمين</a></li>
+<li><a href="/sellers/iraq/anbar/al-bakr/">البكر</a></li>
+<li><a href="/sellers/iraq/anbar/al-adil/">العادل</a></li>
+<li><a href="/sellers/iraq/anbar/al-iskan-al-oula/">الإسكان الأولى</a></li>
+<li><a href="/sellers/iraq/anbar/al-iskan-al-thaniya/">الإسكان الثانية</a></li>
+<li><a href="/sellers/iraq/anbar/al-aziziya/">العزيزية</a></li>
+<li><a href="/sellers/iraq/anbar/al-qatana/">القطانة</a></li>
+<li><a href="/sellers/iraq/anbar/al-tamim/">التأميم</a></li>
+<li><a href="/sellers/iraq/anbar/8-shubat/">8 شباط</a></li>
+<li><a href="/sellers/iraq/anbar/30-tamuz/">30 تموز</a></li>
+<li><a href="/sellers/iraq/anbar/al-dawajin/">الدواجن</a></li>
+<li><a href="/sellers/iraq/anbar/al-qadisiya-al-oula/">القادسية الأولى</a></li>
+<li><a href="/sellers/iraq/anbar/al-qadisiya-al-thaniya/">القادسية الثانية</a></li>
+<li><a href="/sellers/iraq/anbar/hayy-al-akrad/">حي الأكراد</a></li>
+<li><a href="/sellers/iraq/anbar/hayy-jamiat-al-anbar/">حي جامعة الأنبار</a></li>
+<li><a href="/sellers/iraq/anbar/dor-al-dhubbat/">دور الضباط</a></li>
+<li><a href="/sellers/iraq/anbar/dor-nuwab-al-dhubbat/">دور نواب الضباط</a></li>
+<li><a href="/sellers/iraq/anbar/dor-al-sikak/">دور السكك</a></li>
+<li><a href="/sellers/iraq/anbar/khamsa-kilo/">خمسة كيلو</a></li>
+<li><a href="/sellers/iraq/anbar/al-murur/">المرور</a></li>
+<li><a href="/sellers/iraq/anbar/nazzal/">نزال</a></li>
+<li><a href="/sellers/iraq/anbar/al-shuhada/">الشهداء</a></li>
+<li><a href="/sellers/iraq/anbar/al-jolan/">الجولان</a></li>
+<li><a href="/sellers/iraq/anbar/al-askari/">العسكري</a></li>
+<li><a href="/sellers/iraq/anbar/al-sinai/">الصناعي</a></li>
+<li><a href="/sellers/iraq/anbar/hayy-al-mualimin/">حي المعلمين</a></li>
+<li><a href="/sellers/iraq/anbar/hayy-al-qalaa/">حي القلعة</a></li>
+<li><a href="/sellers/iraq/anbar/hayy-al-qalqa/">حي القلقة</a></li>
+<li><a href="/sellers/iraq/anbar/hayy-al-ummal/">حي العمال</a></li>
+<li><a href="/sellers/iraq/anbar/hayy-al-khader/">حي الخضر</a></li>
+<li><a href="/sellers/iraq/anbar/hayy-al-qadisiya/">حي القادسية</a></li>
+<li><a href="/sellers/iraq/anbar/hayy-al-jamiiya/">حي الجمعية</a></li>
+<li><a href="/sellers/iraq/anbar/hayy-al-zuhur/">حي الزهور</a></li>
+<li><a href="/sellers/iraq/anbar/hayy-al-bakr/">حي البكر</a></li>
+<li><a href="/sellers/iraq/anbar/hayy-fandi-wal-kabaniya/">حي فندي والكبانية</a></li>
+<li><a href="/sellers/iraq/anbar/hayy-al-jari/">حي الجري</a></li>
+<li><a href="/sellers/iraq/anbar/khan-al-baghdadi/">خان البغدادي</a></li>
+<li><a href="/sellers/iraq/anbar/al-dolab/">الدولاب</a></li>
+<li><a href="/sellers/iraq/anbar/banashir/">بناشير</a></li>
+<li><a href="/sellers/iraq/anbar/al-khoda/">الخوضة</a></li>
+<li><a href="/sellers/iraq/anbar/abu-taiban/">أبو طيبان</a></li>
+<li><a href="/sellers/iraq/anbar/al-sadda/">السدة</a></li>
+<li><a href="/sellers/iraq/anbar/al-shamiya/">الشامية</a></li>
+<li><a href="/sellers/iraq/anbar/al-bu-jasim/">البو جاسم</a></li>
+<li><a href="/sellers/iraq/anbar/al-bu-fahad/">البو فهد</a></li>
+<li><a href="/sellers/iraq/anbar/al-bu-mahal/">البو محل</a></li>
+<li><a href="/sellers/iraq/anbar/al-bu-ghanim/">البو غانم</a></li>
+<li><a href="/sellers/iraq/anbar/al-bu-shaban/">البو شعبان</a></li>
+<li><a href="/sellers/iraq/anbar/al-bu-kulaib/">البو كليب</a></li>
+<li><a href="/sellers/iraq/anbar/al-bu-nimr/">البونمر</a></li>
+<li><a href="/sellers/iraq/anbar/al-qadisiya/">القادسية</a></li>
+<li><a href="/sellers/iraq/anbar/hayy-al-nasr/">حي النصر</a></li>
+<li><a href="/sellers/iraq/anbar/hayy-al-taqaddum/">حي التقدم</a></li>
+<li><a href="/sellers/iraq/anbar/hayy-al-aal/">حي العال</a></li>
+<li><a href="/sellers/iraq/anbar/hayy-al-amjad/">حي الأمجاد</a></li>
+<li><a href="/sellers/iraq/anbar/hayy-al-khansa/">حي الخنساء</a></li>
+<li><a href="/sellers/iraq/anbar/hayy-al-shorta/">حي الشرطة</a></li>
+<li><a href="/sellers/iraq/anbar/hayy-al-iskan/">حي الإسكان</a></li>
+<li><a href="/sellers/iraq/anbar/hayy-al-tamim/">حي التأميم</a></li>
+<li><a href="/sellers/iraq/anbar/hayy-al-andalus/">حي الأندلس</a></li></ul>
+  </section>
+  <section>
+    <h2>العلاوي المركزية اللي تگدر تشتري منها بـالانبار</h2>
+    <ul class="markets-list"><li>علوة بغداد المركزية (الرمل)</li></ul>
+  </section>
+  <p style="margin-top:20px"><a href="/">← الرئيسية</a></p>
 </main>
+
 <footer><p>© 2026 علوة ALWA</p></footer>
+
+<div class="sticky-cta">
+  <a class="go" href="https://play.google.com/store/apps/details?id=com.alwaa.app" target="_blank" rel="noopener">سجل محلك هسة</a>
+  <a class="wa" href="https://wa.me/9647813130254" target="_blank" rel="noopener">💬 واتساب</a>
+</div>
 </body></html>

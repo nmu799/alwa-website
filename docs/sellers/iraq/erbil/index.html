@@ -3,113 +3,217 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>تسجيل محلات البقالة في اربيل | تطبيق علوة ALWA للبائعين</title>
+<title>سجل بقالتك في اربيل | تطبيق علوة ALWA للبائعين</title>
 <meta name="description" content="دليل تسجيل محلات البقالة والخضار في محافظة اربيل عبر تطبيق علوة. انضم كبائع في 49 منطقة وابدأ استقبال الطلبات.">
 <link rel="canonical" href="https://alwairaq.com/sellers/iraq/erbil/">
 <link rel="alternate" hreflang="ar" href="https://alwairaq.com/sellers/iraq/erbil/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
+:root{
+  --green:#04722b; --green-dark:#035a22; --green-deep:#023d17; --green-soft:#f1f8f3; --green-line:#dcebe0;
+  --orange:#ff6600; --orange-dark:#cc5200; --gold:#f1c548;
+  --ink:#1c1f26; --muted:#4b5160; --paper:#ffffff;
+}
 *{margin:0;padding:0;box-sizing:border-box}
-body{font-family:'Cairo',system-ui,sans-serif;background:#fff;color:#1c1f26;line-height:1.75}
-.wrap{max-width:900px;margin:0 auto;padding:20px}
-header{background:#04722b;color:#fff;padding:14px 0;margin-bottom:24px}
-header .wrap{display:flex;gap:12px;align-items:center;padding:0 20px;flex-wrap:wrap}
-header a{color:#fff;text-decoration:none;font-weight:600}
-h1{color:#04722b;font-size:1.9rem;margin-bottom:12px}
-h2{color:#035a22;font-size:1.3rem;margin:28px 0 12px}
-h3{color:#035a22;font-size:1.1rem;margin:18px 0 8px}
-p{margin-bottom:14px;color:#4b5160}
-ul{margin:12px 0 20px 20px;color:#4b5160}
-li{padding:4px 0}
-a{color:#04722b}
-.cta-group {display: flex; gap: 12px; margin: 20px 0; flex-wrap: wrap;}
-.cta{display:inline-flex; align-items:center; justify-content:center; background:#ff6600;color:#fff;padding:12px 24px;border-radius:6px;font-weight:700;text-decoration:none; box-shadow:0 4px 6px rgba(255,102,0,0.3); flex: 1; min-width: 200px; text-align:center;}
-.cta:hover{background:#cc5200}
-.cta.apple{background:#000;}
-.cta.apple:hover{background:#333;}
+html{scroll-behavior:smooth}
+body{font-family:'Cairo',system-ui,sans-serif;background:var(--paper);color:var(--ink);line-height:1.8;padding-bottom:84px}
+.wrap{max-width:920px;margin:0 auto;padding:0 20px}
+a{color:var(--green)}
+a:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+/* الشريط العلوي */
+.topbar{background:var(--green);color:#fff;padding:12px 0}
+.topbar .wrap{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:.92rem}
+.topbar a{color:#fff;text-decoration:none;font-weight:700}
+.topbar span{opacity:.7}
+
+/* الواجهة الرئيسية */
+.hero{background:linear-gradient(180deg,var(--green-soft) 0%,#fff 100%);padding:34px 0 10px;border-bottom:1px solid var(--green-line)}
+.hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:28px;align-items:center}
+.hero h1{color:var(--green-dark);font-size:2.05rem;font-weight:800;line-height:1.5;margin-bottom:12px}
+.hero .lead{color:var(--muted);font-size:1.05rem;margin-bottom:18px}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.pill{background:#fff;border:1px solid var(--green-line);color:var(--green-dark);font-weight:700;font-size:.88rem;padding:5px 14px;border-radius:999px}
+
+/* بطاقة مثال توضيحي للمزايدة */
+.sample{background:#fff;border:2px dashed var(--green);border-radius:14px;padding:16px 18px;position:relative}
+.sample .tag{position:absolute;top:-13px;right:16px;background:var(--green);color:#fff;font-size:.78rem;font-weight:700;padding:2px 12px;border-radius:999px}
+.sample .row{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid #eef3ef;font-size:.95rem}
+.sample .row:last-of-type{border-bottom:0}
+.sample .row b{color:var(--green-dark)}
+.sample .offer{background:var(--green-soft);border-radius:10px;padding:10px 12px;margin-top:10px;font-size:.93rem;color:var(--green-dark);font-weight:700}
+.sample small{display:block;color:#8a8f9c;font-size:.75rem;margin-top:8px}
+
+/* الأزرار */
+.cta-group{display:flex;gap:12px;margin:18px 0 8px;flex-wrap:wrap}
+.cta{display:inline-flex;align-items:center;justify-content:center;background:var(--orange);color:#fff;padding:13px 24px;border-radius:10px;font-weight:800;text-decoration:none;box-shadow:0 4px 10px rgba(255,102,0,.28);flex:1;min-width:190px;text-align:center;transition:background .15s}
+.cta:hover{background:var(--orange-dark)}
+.cta.apple{background:#111;box-shadow:0 4px 10px rgba(0,0,0,.2)}
+.cta.apple:hover{background:#333}
+.cta.wa{background:#fff;color:var(--green-dark);border:2px solid var(--green);box-shadow:none}
+.cta.wa:hover{background:var(--green-soft)}
+
+/* الأقسام */
+section{padding:30px 0 6px}
+h2{color:var(--green-dark);font-size:1.45rem;font-weight:800;margin-bottom:6px}
+h3{color:var(--green-dark);font-size:1.05rem;margin:18px 0 6px}
+p{margin-bottom:14px;color:var(--muted)}
+.sub{color:var(--muted);margin-bottom:16px}
+
+.alert{background:#fff7ed;border:1px solid #ffd9b3;border-right:5px solid var(--orange);padding:14px 16px;border-radius:10px;margin:20px 0;color:#7a3b00}
+.alert strong{color:#b34700}
+.tip-box{background:#eaf4fd;border-right:5px solid #1976d2;padding:14px 16px;border-radius:10px;margin:18px 0;color:#0d47a1;font-weight:700}
+
+/* الخطوات */
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin:16px 0}
+.step{background:var(--green-soft);border:1px solid var(--green-line);border-radius:12px;padding:16px;text-align:right}
+.step .num{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;background:var(--green);color:#fff;border-radius:50%;font-weight:800;margin-bottom:8px}
+.step h4{color:var(--green-dark);font-size:1.02rem;margin-bottom:4px}
+.step p{font-size:.88rem;margin:0}
+
+/* مزايا */
+.benefits{list-style:none;margin:12px 0 18px;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
+.benefits li{background:#fff;border:1px solid var(--green-line);border-radius:10px;padding:12px 14px 12px 12px;color:var(--ink);font-weight:600;display:flex;gap:10px;align-items:flex-start}
+.benefits li::before{content:"✓";color:#fff;background:var(--green);border-radius:50%;width:22px;height:22px;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;font-size:.8rem;margin-top:3px}
+
+/* شبكة المنتجات (بدون تغيير) */
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin:20px 0}
 .card{background:#f6fbf7;border:1px solid #e2efe5;border-radius:10px;overflow:hidden;text-align:center;padding-bottom:12px}
 .card img{width:100%;aspect-ratio:1/1;height:auto;object-fit:contain;display:block;background:#eaf3ec;padding:6px}
 .card .name{font-weight:700;color:#04722b;margin:10px 4px 4px;font-size:.98rem}
 .card .note{font-size:.72rem;color:#888;padding:0 6px}
-.steps{background:#f6fbf7;border:1px solid #e2efe5;border-radius:10px;padding:20px;margin:20px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
-.step{text-align:center}
-.step .num{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;background:#04722b;color:#fff;border-radius:50%;font-weight:700;margin-bottom:10px}
-.step h4{color:#035a22;font-size:1rem;margin-bottom:6px}
-.step p{font-size:.87rem;color:#4b5160;margin:0}
-.markets-list{background:#fff8f0;border:1px solid #ffe2cc;border-radius:10px;padding:16px 20px;margin:16px 0}
-.markets-list li{color:#8a4a00}
-footer{background:#023d17;color:#fff;text-align:center;padding:24px;margin-top:48px}
-footer a{color:#f1c548}
-.contact{background:#f6fbf7;border:1px solid #e2efe5;border-radius:10px;padding:16px 20px;margin:20px 0}
-.contact a{display:inline-block;margin:4px 10px 4px 0;font-weight:600}
-.tip-box{background:#e8f4fd;border-right:4px solid #1976d2;padding:16px;border-radius:4px;margin:20px 0;font-weight:bold;color:#0d47a1;font-size:1.05rem}
-.scarcity-box{background:#fff3f3;border:1px solid #ffcdd2; border-right:4px solid #d32f2f; padding:16px; border-radius:6px; margin:20px 0; color:#b71c1c; font-size:1.1rem;}
-.reviews-container { display: flex; flex-direction: column; gap: 16px; margin: 20px 0; }
-.review-card { display: flex; gap: 16px; background: #f9f9f9; padding: 16px; border-radius: 12px; border: 1px solid #eee; align-items: flex-start;}
-.review-avatar { width: 60px; height: 60px; border-radius: 50%; object-fit: cover; border: 2px solid #04722b; flex-shrink: 0;}
-.review-content { flex-grow: 1; }
-.review-name { font-weight: bold; color: #04722b; margin-bottom: 4px; font-size: 0.95rem;}
-.review-text { color: #333; font-size: 0.95rem; line-height: 1.6; margin: 0;}
+
+/* العلاوي */
+.markets-list{background:#fff8f0;border:1px solid #ffe2cc;border-radius:12px;padding:14px 22px;margin:12px 0;list-style:none}
+.markets-list li{color:#8a4a00;padding:5px 0;font-weight:600}
+.markets-list li::before{content:"🏬 "}
+
+/* التعليقات — الصور أكبر */
+.reviews-container{display:flex;flex-direction:column;gap:16px;margin:20px 0}
+.review-card{display:flex;gap:18px;background:#f9f9f9;padding:18px;border-radius:14px;border:1px solid #eee;align-items:flex-start}
+.review-avatar{width:84px;height:84px;border-radius:50%;object-fit:cover;border:3px solid #04722b;flex-shrink:0}
+.review-content{flex-grow:1}
+.review-name{font-weight:800;color:#04722b;margin-bottom:4px;font-size:1rem}
+.review-text{color:#333;font-size:.98rem;line-height:1.7;margin:0}
+
+/* تواصل */
+.contact{background:var(--green-soft);border:1px solid var(--green-line);border-radius:12px;padding:16px 20px;margin:16px 0}
+.contact a{display:inline-block;margin:4px 0 4px 14px;font-weight:700}
+
+/* الأسئلة */
+.faq details{border:1px solid var(--green-line);border-radius:10px;margin:10px 0;background:#fff}
+.faq summary{cursor:pointer;padding:12px 16px;font-weight:700;color:var(--green-dark);list-style:none}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";float:left;font-size:1.3rem;line-height:1;color:var(--green)}
+.faq details[open] summary::after{content:"−"}
+.faq details p{padding:0 16px;margin:0 0 14px}
+
+/* مناطق قريبة */
+.nearby{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.nearby a{display:inline-block;background:#fff;border:1px solid var(--green-line);padding:6px 14px;border-radius:999px;text-decoration:none;font-weight:600;font-size:.92rem}
+.nearby a:hover{background:var(--green-soft)}
+
+footer{background:var(--green-deep);color:#fff;text-align:center;padding:24px;margin-top:44px}
+footer a{color:var(--gold)}
+
+/* شريط التسجيل الثابت */
+.sticky-cta{position:fixed;bottom:0;right:0;left:0;background:#fff;border-top:1px solid var(--green-line);padding:10px 14px;display:flex;gap:10px;z-index:50;box-shadow:0 -4px 14px rgba(0,0,0,.08)}
+.sticky-cta a{flex:1;text-align:center;padding:11px 8px;border-radius:10px;font-weight:800;text-decoration:none;font-size:.95rem}
+.sticky-cta .go{background:var(--orange);color:#fff}
+.sticky-cta .wa{background:#fff;color:var(--green-dark);border:2px solid var(--green)}
+
+@media (max-width:720px){
+  .hero-grid{grid-template-columns:1fr}
+  .hero h1{font-size:1.6rem}
+  .review-card{gap:14px;padding:14px}
+  .review-avatar{width:76px;height:76px}
+}
+@media (min-width:900px){
+  .sticky-cta{display:none}
+  body{padding-bottom:0}
+}
 </style>
 </head>
 <body>
-<header><div class="wrap"><a href="/">علوة ALWA</a><span>›</span><span>تسجيل البائعين - اربيل</span></div></header>
+<div class="topbar"><div class="wrap"><a href="/">علوة ALWA</a><span>›</span><span>تسجيل البائعين - اربيل</span></div></div>
+
+<div class="hero">
+  <div class="wrap">
+    <h1>أصحاب البقالات في اربيل، سجلوا محلاتكم بعلوة</h1>
+    <p class="lead">اختار منطقتك من القائمة، وسجل محلك مجاناً حتى تستلم طلبات زباين منطقتك على تلفونك. بدون عمولة والدفع كاش.</p>
+    <div class="cta-group">
+      <a class="cta" href="https://play.google.com/store/apps/details?id=com.alwaa.app" target="_blank" rel="noopener">📱 حمّل من جوجل بلاي</a>
+      <a class="cta apple" href="https://apps.apple.com/us/app/%D8%B9%D9%84%D9%88%D8%A9-%D8%AE%D8%B6%D8%A7%D8%B1-%D9%88%D9%81%D9%88%D8%A7%D9%83%D9%87-%D8%AC%D9%85%D9%84%D8%A9-%D9%88%D9%85%D9%81%D8%B1%D8%AF/id6766648439" target="_blank" rel="noopener">🍏 حمّل من آب ستور</a>
+    </div>
+  </div>
+</div>
+
 <main class="wrap">
-<h1>تسجيل محلات البقالة في اربيل — دليل البائعين</h1>
-<p>تصفح جميع مناطق اربيل (49 منطقة) وسجل محلك كبقال لتبدأ استقبال طلبات الزبائن عبر تطبيق علوة.</p>
-<h2>العلاوي المركزية التي يمكنك الشراء منها في اربيل</h2>
-<ul class="markets-list"><li>علوة عنكاوا - أربيل</li></ul>
-<h2>جميع مناطق اربيل</h2>
-<ul style="columns:2;list-style:none;padding:0"><li><a href="/sellers/iraq/erbil/hawler/">تسجيل محلات البقالة في هەولێر</a></li>
-<li><a href="/sellers/iraq/erbil/ankawa/">تسجيل محلات البقالة في عەنکاوا</a></li>
-<li><a href="/sellers/iraq/erbil/kasnazan/">تسجيل محلات البقالة في کەسنەزان</a></li>
-<li><a href="/sellers/iraq/erbil/shorish/">تسجيل محلات البقالة في شۆڕش</a></li>
-<li><a href="/sellers/iraq/erbil/iskan/">تسجيل محلات البقالة في ئیسکان</a></li>
-<li><a href="/sellers/iraq/erbil/raperin/">تسجيل محلات البقالة في ڕاپەڕین</a></li>
-<li><a href="/sellers/iraq/erbil/zanko/">تسجيل محلات البقالة في زانکۆ</a></li>
-<li><a href="/sellers/iraq/erbil/darasht/">تسجيل محلات البقالة في دارەشت</a></li>
-<li><a href="/sellers/iraq/erbil/badawa/">تسجيل محلات البقالة في باداوە</a></li>
-<li><a href="/sellers/iraq/erbil/bnaslawa/">تسجيل محلات البقالة في بنەسڵاوە</a></li>
-<li><a href="/sellers/iraq/erbil/shawis/">تسجيل محلات البقالة في شاوێس</a></li>
-<li><a href="/sellers/iraq/erbil/tayrawa/">تسجيل محلات البقالة في تەیراوە</a></li>
-<li><a href="/sellers/iraq/erbil/azadi/">تسجيل محلات البقالة في ئازادی</a></li>
-<li><a href="/sellers/iraq/erbil/darto/">تسجيل محلات البقالة في دەرتۆ</a></li>
-<li><a href="/sellers/iraq/erbil/bahrka/">تسجيل محلات البقالة في بەحرکە</a></li>
-<li><a href="/sellers/iraq/erbil/bastora/">تسجيل محلات البقالة في بەستۆڕە</a></li>
-<li><a href="/sellers/iraq/erbil/40-metre/">تسجيل محلات البقالة في ٤٠ مەتر</a></li>
-<li><a href="/sellers/iraq/erbil/60-metre/">تسجيل محلات البقالة في ٦٠ مەتر</a></li>
-<li><a href="/sellers/iraq/erbil/100-metre/">تسجيل محلات البقالة في ١٠٠ مەتر</a></li>
-<li><a href="/sellers/iraq/erbil/brayati/">تسجيل محلات البقالة في برایەتی</a></li>
-<li><a href="/sellers/iraq/erbil/naznaz/">تسجيل محلات البقالة في نازناز</a></li>
-<li><a href="/sellers/iraq/erbil/mamostayan/">تسجيل محلات البقالة في مامۆستایان</a></li>
-<li><a href="/sellers/iraq/erbil/zerin/">تسجيل محلات البقالة في زێڕین</a></li>
-<li><a href="/sellers/iraq/erbil/nawroz/">تسجيل محلات البقالة في نەورۆز</a></li>
-<li><a href="/sellers/iraq/erbil/kolan/">تسجيل محلات البقالة في کۆڵان</a></li>
-<li><a href="/sellers/iraq/erbil/venizia/">تسجيل محلات البقالة في ڤێنیزیا</a></li>
-<li><a href="/sellers/iraq/erbil/famili/">تسجيل محلات البقالة في فامیلی</a></li>
-<li><a href="/sellers/iraq/erbil/impayer/">تسجيل محلات البقالة في ئیمپایەر</a></li>
-<li><a href="/sellers/iraq/erbil/drim-siti/">تسجيل محلات البقالة في دڕیم سیتی</a></li>
-<li><a href="/sellers/iraq/erbil/vilay-itali/">تسجيل محلات البقالة في ڤیلای ئیتاڵی</a></li>
-<li><a href="/sellers/iraq/erbil/vilay-inglizi/">تسجيل محلات البقالة في ڤیلای ئینگلیزی</a></li>
-<li><a href="/sellers/iraq/erbil/joykal/">تسجيل محلات البقالة في جۆیکڵ</a></li>
-<li><a href="/sellers/iraq/erbil/kasnazan-nwe/">تسجيل محلات البقالة في کەسنەزانی نوێ</a></li>
-<li><a href="/sellers/iraq/erbil/ankawa-nwe/">تسجيل محلات البقالة في عەنکاوای نوێ</a></li>
-<li><a href="/sellers/iraq/erbil/hayyi-bakir/">تسجيل محلات البقالة في حەیی بەکر</a></li>
-<li><a href="/sellers/iraq/erbil/hayyi-qala/">تسجيل محلات البقالة في حەیی قەڵا</a></li>
-<li><a href="/sellers/iraq/erbil/hayyi-pishasazi/">تسجيل محلات البقالة في حەیی پیشەسازی</a></li>
-<li><a href="/sellers/iraq/erbil/hayyi-mamostayan/">تسجيل محلات البقالة في حەیی مامۆستایان</a></li>
-<li><a href="/sellers/iraq/erbil/hayyi-andazyaran/">تسجيل محلات البقالة في حەیی ئەندازیاران</a></li>
-<li><a href="/sellers/iraq/erbil/hayyi-polis/">تسجيل محلات البقالة في حەیی پۆلیس</a></li>
-<li><a href="/sellers/iraq/erbil/hayyi-zanko/">تسجيل محلات البقالة في حەیی زانکۆ</a></li>
-<li><a href="/sellers/iraq/erbil/hayyi-pzishkan/">تسجيل محلات البقالة في حەیی پزیشکان</a></li>
-<li><a href="/sellers/iraq/erbil/hayyi-nasr/">تسجيل محلات البقالة في حەیی نەسر</a></li>
-<li><a href="/sellers/iraq/erbil/hayyi-ashti/">تسجيل محلات البقالة في حەیی ئاشتی</a></li>
-<li><a href="/sellers/iraq/erbil/hayyi-bahar/">تسجيل محلات البقالة في حەیی بەهار</a></li>
-<li><a href="/sellers/iraq/erbil/hayyi-gulan/">تسجيل محلات البقالة في حەیی گوڵان</a></li>
-<li><a href="/sellers/iraq/erbil/hayyi-firoza/">تسجيل محلات البقالة في حەیی فیرۆزە</a></li>
-<li><a href="/sellers/iraq/erbil/hayyi-barzani/">تسجيل محلات البقالة في حەیی بارزانی</a></li>
-<li><a href="/sellers/iraq/erbil/hayyi-shahid/">تسجيل محلات البقالة في حەیی شەهید</a></li></ul>
-<p style="margin-top:20px"><a href="/">← الرئيسية</a></p>
+  <section>
+    <h2>اختار منطقتك (49 منطقة)</h2>
+    <ul class="nearby" style="gap:10px"><li><a href="/sellers/iraq/erbil/hawler/">هەولێر</a></li>
+<li><a href="/sellers/iraq/erbil/ankawa/">عەنکاوا</a></li>
+<li><a href="/sellers/iraq/erbil/kasnazan/">کەسنەزان</a></li>
+<li><a href="/sellers/iraq/erbil/shorish/">شۆڕش</a></li>
+<li><a href="/sellers/iraq/erbil/iskan/">ئیسکان</a></li>
+<li><a href="/sellers/iraq/erbil/raperin/">ڕاپەڕین</a></li>
+<li><a href="/sellers/iraq/erbil/zanko/">زانکۆ</a></li>
+<li><a href="/sellers/iraq/erbil/darasht/">دارەشت</a></li>
+<li><a href="/sellers/iraq/erbil/badawa/">باداوە</a></li>
+<li><a href="/sellers/iraq/erbil/bnaslawa/">بنەسڵاوە</a></li>
+<li><a href="/sellers/iraq/erbil/shawis/">شاوێس</a></li>
+<li><a href="/sellers/iraq/erbil/tayrawa/">تەیراوە</a></li>
+<li><a href="/sellers/iraq/erbil/azadi/">ئازادی</a></li>
+<li><a href="/sellers/iraq/erbil/darto/">دەرتۆ</a></li>
+<li><a href="/sellers/iraq/erbil/bahrka/">بەحرکە</a></li>
+<li><a href="/sellers/iraq/erbil/bastora/">بەستۆڕە</a></li>
+<li><a href="/sellers/iraq/erbil/40-metre/">٤٠ مەتر</a></li>
+<li><a href="/sellers/iraq/erbil/60-metre/">٦٠ مەتر</a></li>
+<li><a href="/sellers/iraq/erbil/100-metre/">١٠٠ مەتر</a></li>
+<li><a href="/sellers/iraq/erbil/brayati/">برایەتی</a></li>
+<li><a href="/sellers/iraq/erbil/naznaz/">نازناز</a></li>
+<li><a href="/sellers/iraq/erbil/mamostayan/">مامۆستایان</a></li>
+<li><a href="/sellers/iraq/erbil/zerin/">زێڕین</a></li>
+<li><a href="/sellers/iraq/erbil/nawroz/">نەورۆز</a></li>
+<li><a href="/sellers/iraq/erbil/kolan/">کۆڵان</a></li>
+<li><a href="/sellers/iraq/erbil/venizia/">ڤێنیزیا</a></li>
+<li><a href="/sellers/iraq/erbil/famili/">فامیلی</a></li>
+<li><a href="/sellers/iraq/erbil/impayer/">ئیمپایەر</a></li>
+<li><a href="/sellers/iraq/erbil/drim-siti/">دڕیم سیتی</a></li>
+<li><a href="/sellers/iraq/erbil/vilay-itali/">ڤیلای ئیتاڵی</a></li>
+<li><a href="/sellers/iraq/erbil/vilay-inglizi/">ڤیلای ئینگلیزی</a></li>
+<li><a href="/sellers/iraq/erbil/joykal/">جۆیکڵ</a></li>
+<li><a href="/sellers/iraq/erbil/kasnazan-nwe/">کەسنەزانی نوێ</a></li>
+<li><a href="/sellers/iraq/erbil/ankawa-nwe/">عەنکاوای نوێ</a></li>
+<li><a href="/sellers/iraq/erbil/hayyi-bakir/">حەیی بەکر</a></li>
+<li><a href="/sellers/iraq/erbil/hayyi-qala/">حەیی قەڵا</a></li>
+<li><a href="/sellers/iraq/erbil/hayyi-pishasazi/">حەیی پیشەسازی</a></li>
+<li><a href="/sellers/iraq/erbil/hayyi-mamostayan/">حەیی مامۆستایان</a></li>
+<li><a href="/sellers/iraq/erbil/hayyi-andazyaran/">حەیی ئەندازیاران</a></li>
+<li><a href="/sellers/iraq/erbil/hayyi-polis/">حەیی پۆلیس</a></li>
+<li><a href="/sellers/iraq/erbil/hayyi-zanko/">حەیی زانکۆ</a></li>
+<li><a href="/sellers/iraq/erbil/hayyi-pzishkan/">حەیی پزیشکان</a></li>
+<li><a href="/sellers/iraq/erbil/hayyi-nasr/">حەیی نەسر</a></li>
+<li><a href="/sellers/iraq/erbil/hayyi-ashti/">حەیی ئاشتی</a></li>
+<li><a href="/sellers/iraq/erbil/hayyi-bahar/">حەیی بەهار</a></li>
+<li><a href="/sellers/iraq/erbil/hayyi-gulan/">حەیی گوڵان</a></li>
+<li><a href="/sellers/iraq/erbil/hayyi-firoza/">حەیی فیرۆزە</a></li>
+<li><a href="/sellers/iraq/erbil/hayyi-barzani/">حەیی بارزانی</a></li>
+<li><a href="/sellers/iraq/erbil/hayyi-shahid/">حەیی شەهید</a></li></ul>
+  </section>
+  <section>
+    <h2>العلاوي المركزية اللي تگدر تشتري منها بـاربيل</h2>
+    <ul class="markets-list"><li>علوة عنكاوا - أربيل</li></ul>
+  </section>
+  <p style="margin-top:20px"><a href="/">← الرئيسية</a></p>
 </main>
+
 <footer><p>© 2026 علوة ALWA</p></footer>
+
+<div class="sticky-cta">
+  <a class="go" href="https://play.google.com/store/apps/details?id=com.alwaa.app" target="_blank" rel="noopener">سجل محلك هسة</a>
+  <a class="wa" href="https://wa.me/9647813130254" target="_blank" rel="noopener">💬 واتساب</a>
+</div>
 </body></html>
