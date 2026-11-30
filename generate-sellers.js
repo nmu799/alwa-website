@@ -49,6 +49,7 @@ const GOV_NAMES_KU = {
 // روابط التطبيق
 const APP_GOOGLE = "https://play.google.com/store/apps/details?id=com.alwaa.app";
 const APP_APPLE = "https://apps.apple.com/us/app/%D8%B9%D9%84%D9%88%D8%A9-%D8%AE%D8%B6%D8%A7%D8%B1-%D9%88%D9%81%D9%88%D8%A7%D9%83%D9%87-%D8%AC%D9%85%D9%84%D8%A9-%D9%88%D9%85%D9%81%D8%B1%D8%AF/id6766648439";
+const WHATSAPP = "https://wa.me/9647813130254";
 
 const PRODUCTS = [
   { f:'alwa-iraq-tomato-01.webp', ar:'طماطم', ku:'تەماتە' },
@@ -131,7 +132,7 @@ const MARKETS_KU = {
 };
 
 // ==========================================
-// 3. بيانات المراجعات الحقيقية
+// 3. بيانات المراجعات (لا تعدّل — بدون أي تغيير)
 // ==========================================
 const REVIEWS_DATA = [
   { img: '/review1.webp', texts: [
@@ -200,42 +201,60 @@ const REVIEWS_DATA = [
   ]}
 ];
 
-const RANDOM_NAMES = ["أبو علي", "أم حسين", "مصطفى", "زينب", "حيدر", "أم كرار", "محمد", "نور", "أبو تراب", "سجاد"];
-const SCARCITY_MSGS = [
-  (num, area) => `عزيزي البقال، حالياً اكو بس <strong>${num}</strong> بقال يخدمون بمنطقة <strong>${area}</strong>، والطلب هائل. حتى لا نضطر نلغي طلبات الزباين، <strong>سجل محلك هسة بسرعة</strong>!`,
-  (num, area) => `انتبه! منطقة <strong>${area}</strong> بيها بس <strong>${num}</strong> بقال مسجل ويانا، والزباين يواجهون صعوبة بلحصول على عروض. <strong>سجل هسة</strong> لتستلم طلباتك وتجهزها قبل غيرك.`,
-  (num, area) => `الطلب على <strong>${area}</strong> وايد والزحام شديد! حالياً عنا بس <strong>${num}</strong> بقال يغطون هالمنطقة. <strong>سارع بالتسجيل</strong> لتكون من الموردين الأساسيين وتستفيد من الطلبات اليومية.`,
-  (num, area) => `فرصة ذهبية لأصحاب المحلات في <strong>${area}</strong>! اكو <strong>${num}</strong> بقال بس يخدمون المنطقة، والطلبات أكثر من قدراتهم. <strong>سجل محلك هسة</strong> حتى نوجه الطلبات إلك.`
-];
-const SELLER_TIPS_AR = [
-  "لا تقلق أبداً إذا لم يوافق العميل على سعرك. يوجد آلاف الطلبات يومياً. لا تقلل السعر من أجل أن يوافق العميل، بل بِع بسعر مناسب يضمن لك ربحك.",
-  "تذكر دائماً: العميل يرى عروض جميع البقالين في منطقته. قدم سعراً عادلاً ووقت تجهيز سريعاً، ولا تحرق السوق بتخفيضات غير مجدية.",
-  "سرعة تجهيز الطلب لا تقل أهمية عن السعر. العميل غالباً ما يختار العرض الذي يوفر له طعاماً طازجاً في وقت أسرع.",
-  "جودة الخضار والفواكه التي تقدمها تصنع اسمك في التطبيق. حتى لو كان سعرك أعلى قليلاً، سيعود إليك العميل إذا كانت بضاعتك ممتازة.",
-  "أنت صاحب القرار في التسعير. التطبيق لا يفرض عليك سعراً. ادرس تكلفتك وأضف هامش ربحك، واترك العميل يختار."
-];
-const EXTRA_SERVICES_AR=[
-  'بدون أي رسوم تسجيل أو اشتراك شهري', 'بدون أي عمولة على الطلبات — كل الأرباح لك',
-  'استقبال الطلبات من زبائن منطقتك فقط', 'أنت من يحدد السعر ووقت التوصيل',
-  'الدفع نقداً للزبون عند التسليم — لا توجد تعقيدات بنكية',
-  'شراء بضاعتك من العلاوي المركزية بأسعار الجملة عبر البث المباشر',
-  'بعد 5 طلبات ناجحة، تصبح "بقال موصى به" وتظهر في مقدمة النتائج',
-  'إمكانية رفض الطلب إذا لم تتوفر البضاعة دون أي عقوبات',
-  'تطبيق سهل الاستخدام يعمل على أي هاتف ذكي', 'دعم فني مخصص للبائعين للإجابة على استفساراتك'
-];
-const EXTRA_FAQ_AR=[
-  { q:'هل التسجيل في التطبيق مجاني؟', a:'نعم، التسجيل مجاني 100% ولا توجد أي عمولات على الطلبات. أنت تحتفظ بكامل المبلغ الذي يدفعه الزبون.' },
-  { q:'كيف أستلم أرباحي؟', a:'الزبون يدفع لك كاش مباشرة عند التسليم. التطبيق لا يتدخل في الأموال ولا يقتطع أي نسبة.' },
-  { q:'ماذا أحتاج لكي أسجل محلي؟', a:'تحتاج فقط: اسم المحل، رقم هاتفك، بريد إلكتروني، واختيار اسم منطقتك. بعدها يمكنك إضافة منتجاتك وأسعارك.' },
-  { q:'هل يجب أن أملك دراجة أو سيارة للتوصيل؟', a:'لا، أنت لست شركة توصيل. أنت بقال يستقبل طلبات ويجهزها. الزبون يأتي لمحلك أو تتفق معه على التوصيل حسب ما يناسبك.' },
-  { q:'ما هو "البقال الموصى به"؟', a:'بعد إكمال 5 طلبات بنجاح وتقييم إيجابي من الزبائن، يمنحك التطبيق شارة "موصى به" لتظهر في مقدمة قائمة البقالين لمنطقتك.' },
-  { q:'هل يمكنني رفض الطلب إذا لم تتوفر البضاعة؟', a:'نعم، التطبيق يعرض عليك الطلب أولاً. إذا لم تتوفر لديك الكمية المطلوبة، يمكنك رفضه، وسيذهب العرض لبقال آخر في منطقتك.' },
-  { q:'هل يمكنني تعديل السعر بعد إرسال العرض؟', a:'لا، بمجرد إرسال العرض للعميل لا يمكن تعديله. لذلك تأكد من حساب السعر والتكلفة بشكل صحيح قبل الإرسال.' },
-  { q:'ماذا يحدث إذا تأخرت في تجهيز الطلب؟', a:'وقت التجهيز الذي تحدده في عرضك هو وعد للعميل. التأخير المتكرر قد يقلل من تقييمك، لذا كن واقعياً في تحديد الوقت.' }
+// أسماء كل شخصية (بنفس ترتيب REVIEWS_DATA: الفهرس 0 = review1 ... الفهرس 9 = review10)
+// يظهر اسم واحد عشوائياً من الخمسة، ولا يختلط بين الصور
+const NAMES_BY_IMG = [
+  ["ملاك علي", "افراح محمد", "الطائية", "نسرين الخالدي", "وداد الجبوري"],            // review1
+  ["احمد علي", "خالد وليد", "العيساوي", "احمد منير", "الشمري"],                      // review2
+  ["ورد البنفسج", "ريحانه وليد", "نبراس احمد", "هناء خالد", "شهد علي"],              // review3
+  ["العنزي", "عبود قيثارة", "احمد المالكي", "خالد سعد", "احمد خالد"],                // review4
+  ["خلود", "سواد", "نبراس", "نهر الضلام", "السكون"],                                  // review5
+  ["د احمد الوائلي", "استاذ علي مجر", "مهندس مروان محمد", "د مروان العبادي", "ا احمد العيساوي"], // review6
+  ["نبراس وليد", "اسماء محمد", "عليا خالد", "مريم وليد", "ملاك احمد"],                // review7
+  ["فرزدق", "وليد علي", "محمد احمد", "خالد العبيدي", "احمد الجبوري"],                 // review8
+  ["ا علياء احمد", "د ولاء جواد", "ا هيام محمد", "ا منى حامد", "ا نبراس محمد"],       // review9
+  ["حجي احمد يونس", "د فواد وليد", "dr mohammed ali", "علي احمد المشهداني", "ابو خالد"] // review10
 ];
 
 // ==========================================
-// 4. الدوال المساعدة
+// نصوص الصفحة (معدّلة بلهجة قريبة من البقال العراقي)
+// ==========================================
+// رسائل التنبيه: بدون أي أرقام مختلقة عن عدد البقالين
+const SCARCITY_MSGS = [
+  (area) => `زباين <strong>${area}</strong> يطلبون خضار وفواكه من التطبيق كل يوم. كل ما تسجل أبكر، كل ما تكون اسم محلك مألوف عند الناس قبل غيرك.`,
+  (area) => `الطلبات توصل لكل البقالين المسجلين بـ<strong>${area}</strong>، والزبون يختار الأنسب. سجل محلك هسة حتى تدخل المنافسة من أول يوم.`,
+  (area) => `إذا بقالتك بـ<strong>${area}</strong>، التسجيل ياخذ دقايق وما يكلفك شي. لا تخلي الطلبات تروح لمحل ثاني.`,
+  (area) => `منطقة <strong>${area}</strong> تنتظر محلات تستلم طلباتها. سجل هسة وابدأ استقبل الطلبات على تلفونك.`
+];
+const SELLER_TIPS_AR = [
+  "إذا الزبون ما وافق على سعرك لا تنزعج، الطلبات تجي كل يوم. لا تنزل سعرك بس حتى تنطيه، بيع بسعر يضمن ربحك.",
+  "الزبون يشوف عروض كل البقالين بمنطقته. اعطيه سعر عادل ووقت تجهيز سريع، ولا تخرب السوق بتنزيلات تخسرك.",
+  "سرعة التجهيز بأهمية السعر. الزبون غالباً يختار العرض اللي يوصله بضاعة طازة بأسرع وقت.",
+  "جودة الخضار والفواكه هي اللي تبني اسمك بالتطبيق. حتى لو سعرك أغلى شوية، الزبون يرجعلك إذا بضاعتك زينة.",
+  "السعر قرارك أنت. التطبيق ما يفرض عليك شي. احسب تكلفتك، ضيف ربحك، وخلي الزبون يختار."
+];
+const EXTRA_SERVICES_AR=[
+  'بدون أي رسوم تسجيل أو اشتراك شهري', 'بدون أي عمولة على الطلبات — كل الأرباح إلك',
+  'تستلم طلبات زباين منطقتك بس', 'أنت اللي تحدد السعر ووقت التجهيز',
+  'الدفع كاش من الزبون عند التسليم — بلا تعقيدات بنكية',
+  'شراء بضاعتك من العلاوي المركزية بأسعار الجملة عبر البث المباشر',
+  'بعد 5 طلبات ناجحة تصير "بقال موصى به" وتطلع بمقدمة النتائج',
+  'تگدر ترفض الطلب إذا البضاعة مو متوفرة بدون أي عقوبة',
+  'تطبيق سهل ويشتغل على أي موبايل', 'دعم فني مخصص للبائعين يجاوب على كل استفساراتك'
+];
+const EXTRA_FAQ_AR=[
+  { q:'هل التسجيل في التطبيق مجاني؟', a:'إي، التسجيل مجاني 100% وما اكو أي عمولة على الطلبات. المبلغ اللي يدفعه الزبون كله إلك.' },
+  { q:'شلون أستلم أرباحي؟', a:'الزبون يدفعلك كاش مباشرة عند التسليم. التطبيق ما يتدخل بالفلوس وما ياخذ أي نسبة.' },
+  { q:'شنو أحتاج حتى أسجل محلي؟', a:'تحتاج بس: اسم المحل، رقم تلفونك، إيميل، واختيار منطقتك. بعدها تضيف منتجاتك وأسعارك.' },
+  { q:'لازم يكون عندي دراجة أو سيارة للتوصيل؟', a:'لا، أنت مو شركة توصيل. أنت بقال تستلم الطلب وتجهزه. الزبون يجي لمحلك أو تتفق وياه على التوصيل بالطريقة اللي تناسبك.' },
+  { q:'شنو يعني "البقال الموصى به"؟', a:'بعد ما تكمل 5 طلبات بنجاح وتاخذ تقييم زين من الزباين، التطبيق يعطيك شارة "موصى به" وتطلع بمقدمة قائمة البقالين بمنطقتك.' },
+  { q:'أگدر أرفض الطلب إذا البضاعة مو متوفرة؟', a:'إي، التطبيق يعرض عليك الطلب أول. إذا ما عندك الكمية المطلوبة ارفضه، وراح يروح للعرض عند بقال ثاني بمنطقتك.' },
+  { q:'أگدر أعدل السعر بعد ما أرسل العرض؟', a:'لا، بعد ما ترسل العرض للزبون ما يتعدل. فاحسب السعر والتكلفة زين قبل الإرسال.' },
+  { q:'شنو يصير إذا تأخرت بتجهيز الطلب؟', a:'وقت التجهيز اللي تكتبه بعرضك هو وعد للزبون. التأخير المتكرر ينزّل تقييمك، فخلي الوقت واقعي.' }
+];
+
+// ==========================================
+// 4. الدوال المساعدة (لا تعدّل)
 // ==========================================
 function hash(s){let h=0;for(let i=0;i<s.length;i++){h=((h<<5)-h+s.charCodeAt(i))|0;}return Math.abs(h);}
 function pickN(seed,n,total){const h=hash(seed);const out=new Set();let i=0;while(out.size<n&&i<total*4){out.add((h+i*7)%total);i++;}return[...out].slice(0,n);}
@@ -244,6 +263,7 @@ function pickOne(seed,arr){return arr[hash(seed)%arr.length];}
 function nearbyAreas(gov,currentSlug,n=5){const others=gov.a.filter(a=>a.s!==currentSlug);if(!others.length)return[];return pickN(currentSlug+gov.g,n,others.length).map(i=>others[i]);}
 function getRandomInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
 
+// طريقة اختيار التعليقات كما هي تماماً — الصورة فقط صارت أكبر (84)
 function generateReviewsBlock(seed) {
     const numReviews = getRandomInt(3, 5);
     const shuffledIndices = [...Array(REVIEWS_DATA.length).keys()].sort(() => 0.5 - Math.random());
@@ -253,11 +273,11 @@ function generateReviewsBlock(seed) {
     selectedIndices.forEach(idx => {
         const personData = REVIEWS_DATA[idx];
         const text = pickOne(seed + idx, personData.texts); 
-        const name = pickOne(seed + idx + 'name', RANDOM_NAMES); 
+        const name = pickOne(seed + idx + 'name', NAMES_BY_IMG[idx]); 
         
         html += `
         <div class="review-card">
-            <img src="${personData.img}" alt="رأي زبون في تطبيق علوة" class="review-avatar" loading="lazy" width="60" height="60">
+            <img src="${personData.img}" alt="تعليق مستخدم على تطبيق علوة" class="review-avatar" loading="lazy" width="84" height="84">
             <div class="review-content">
                 <div class="review-name">${name}</div>
                 <div class="review-text">"${text}"</div>
@@ -269,49 +289,136 @@ function generateReviewsBlock(seed) {
     return html;
 }
 
-const SHARED_CSS=`<style>
+// ==========================================
+// الستايل
+// ==========================================
+const SHARED_CSS=`<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --green:#04722b; --green-dark:#035a22; --green-deep:#023d17; --green-soft:#f1f8f3; --green-line:#dcebe0;
+  --orange:#ff6600; --orange-dark:#cc5200; --gold:#f1c548;
+  --ink:#1c1f26; --muted:#4b5160; --paper:#ffffff;
+}
 *{margin:0;padding:0;box-sizing:border-box}
-body{font-family:'Cairo',system-ui,sans-serif;background:#fff;color:#1c1f26;line-height:1.75}
-.wrap{max-width:900px;margin:0 auto;padding:20px}
-header{background:#04722b;color:#fff;padding:14px 0;margin-bottom:24px}
-header .wrap{display:flex;gap:12px;align-items:center;padding:0 20px;flex-wrap:wrap}
-header a{color:#fff;text-decoration:none;font-weight:600}
-h1{color:#04722b;font-size:1.9rem;margin-bottom:12px}
-h2{color:#035a22;font-size:1.3rem;margin:28px 0 12px}
-h3{color:#035a22;font-size:1.1rem;margin:18px 0 8px}
-p{margin-bottom:14px;color:#4b5160}
-ul{margin:12px 0 20px 20px;color:#4b5160}
-li{padding:4px 0}
-a{color:#04722b}
-.cta-group {display: flex; gap: 12px; margin: 20px 0; flex-wrap: wrap;}
-.cta{display:inline-flex; align-items:center; justify-content:center; background:#ff6600;color:#fff;padding:12px 24px;border-radius:6px;font-weight:700;text-decoration:none; box-shadow:0 4px 6px rgba(255,102,0,0.3); flex: 1; min-width: 200px; text-align:center;}
-.cta:hover{background:#cc5200}
-.cta.apple{background:#000;}
-.cta.apple:hover{background:#333;}
+html{scroll-behavior:smooth}
+body{font-family:'Cairo',system-ui,sans-serif;background:var(--paper);color:var(--ink);line-height:1.8;padding-bottom:84px}
+.wrap{max-width:920px;margin:0 auto;padding:0 20px}
+a{color:var(--green)}
+a:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+/* الشريط العلوي */
+.topbar{background:var(--green);color:#fff;padding:12px 0}
+.topbar .wrap{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:.92rem}
+.topbar a{color:#fff;text-decoration:none;font-weight:700}
+.topbar span{opacity:.7}
+
+/* الواجهة الرئيسية */
+.hero{background:linear-gradient(180deg,var(--green-soft) 0%,#fff 100%);padding:34px 0 10px;border-bottom:1px solid var(--green-line)}
+.hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:28px;align-items:center}
+.hero h1{color:var(--green-dark);font-size:2.05rem;font-weight:800;line-height:1.5;margin-bottom:12px}
+.hero .lead{color:var(--muted);font-size:1.05rem;margin-bottom:18px}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.pill{background:#fff;border:1px solid var(--green-line);color:var(--green-dark);font-weight:700;font-size:.88rem;padding:5px 14px;border-radius:999px}
+
+/* بطاقة مثال توضيحي للمزايدة */
+.sample{background:#fff;border:2px dashed var(--green);border-radius:14px;padding:16px 18px;position:relative}
+.sample .tag{position:absolute;top:-13px;right:16px;background:var(--green);color:#fff;font-size:.78rem;font-weight:700;padding:2px 12px;border-radius:999px}
+.sample .row{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid #eef3ef;font-size:.95rem}
+.sample .row:last-of-type{border-bottom:0}
+.sample .row b{color:var(--green-dark)}
+.sample .offer{background:var(--green-soft);border-radius:10px;padding:10px 12px;margin-top:10px;font-size:.93rem;color:var(--green-dark);font-weight:700}
+.sample small{display:block;color:#8a8f9c;font-size:.75rem;margin-top:8px}
+
+/* الأزرار */
+.cta-group{display:flex;gap:12px;margin:18px 0 8px;flex-wrap:wrap}
+.cta{display:inline-flex;align-items:center;justify-content:center;background:var(--orange);color:#fff;padding:13px 24px;border-radius:10px;font-weight:800;text-decoration:none;box-shadow:0 4px 10px rgba(255,102,0,.28);flex:1;min-width:190px;text-align:center;transition:background .15s}
+.cta:hover{background:var(--orange-dark)}
+.cta.apple{background:#111;box-shadow:0 4px 10px rgba(0,0,0,.2)}
+.cta.apple:hover{background:#333}
+.cta.wa{background:#fff;color:var(--green-dark);border:2px solid var(--green);box-shadow:none}
+.cta.wa:hover{background:var(--green-soft)}
+
+/* الأقسام */
+section{padding:30px 0 6px}
+h2{color:var(--green-dark);font-size:1.45rem;font-weight:800;margin-bottom:6px}
+h3{color:var(--green-dark);font-size:1.05rem;margin:18px 0 6px}
+p{margin-bottom:14px;color:var(--muted)}
+.sub{color:var(--muted);margin-bottom:16px}
+
+.alert{background:#fff7ed;border:1px solid #ffd9b3;border-right:5px solid var(--orange);padding:14px 16px;border-radius:10px;margin:20px 0;color:#7a3b00}
+.alert strong{color:#b34700}
+.tip-box{background:#eaf4fd;border-right:5px solid #1976d2;padding:14px 16px;border-radius:10px;margin:18px 0;color:#0d47a1;font-weight:700}
+
+/* الخطوات */
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin:16px 0}
+.step{background:var(--green-soft);border:1px solid var(--green-line);border-radius:12px;padding:16px;text-align:right}
+.step .num{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;background:var(--green);color:#fff;border-radius:50%;font-weight:800;margin-bottom:8px}
+.step h4{color:var(--green-dark);font-size:1.02rem;margin-bottom:4px}
+.step p{font-size:.88rem;margin:0}
+
+/* مزايا */
+.benefits{list-style:none;margin:12px 0 18px;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
+.benefits li{background:#fff;border:1px solid var(--green-line);border-radius:10px;padding:12px 14px 12px 12px;color:var(--ink);font-weight:600;display:flex;gap:10px;align-items:flex-start}
+.benefits li::before{content:"✓";color:#fff;background:var(--green);border-radius:50%;width:22px;height:22px;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;font-size:.8rem;margin-top:3px}
+
+/* شبكة المنتجات (بدون تغيير) */
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin:20px 0}
 .card{background:#f6fbf7;border:1px solid #e2efe5;border-radius:10px;overflow:hidden;text-align:center;padding-bottom:12px}
 .card img{width:100%;aspect-ratio:1/1;height:auto;object-fit:contain;display:block;background:#eaf3ec;padding:6px}
 .card .name{font-weight:700;color:#04722b;margin:10px 4px 4px;font-size:.98rem}
 .card .note{font-size:.72rem;color:#888;padding:0 6px}
-.steps{background:#f6fbf7;border:1px solid #e2efe5;border-radius:10px;padding:20px;margin:20px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
-.step{text-align:center}
-.step .num{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;background:#04722b;color:#fff;border-radius:50%;font-weight:700;margin-bottom:10px}
-.step h4{color:#035a22;font-size:1rem;margin-bottom:6px}
-.step p{font-size:.87rem;color:#4b5160;margin:0}
-.markets-list{background:#fff8f0;border:1px solid #ffe2cc;border-radius:10px;padding:16px 20px;margin:16px 0}
-.markets-list li{color:#8a4a00}
-footer{background:#023d17;color:#fff;text-align:center;padding:24px;margin-top:48px}
-footer a{color:#f1c548}
-.contact{background:#f6fbf7;border:1px solid #e2efe5;border-radius:10px;padding:16px 20px;margin:20px 0}
-.contact a{display:inline-block;margin:4px 10px 4px 0;font-weight:600}
-.tip-box{background:#e8f4fd;border-right:4px solid #1976d2;padding:16px;border-radius:4px;margin:20px 0;font-weight:bold;color:#0d47a1;font-size:1.05rem}
-.scarcity-box{background:#fff3f3;border:1px solid #ffcdd2; border-right:4px solid #d32f2f; padding:16px; border-radius:6px; margin:20px 0; color:#b71c1c; font-size:1.1rem;}
-.reviews-container { display: flex; flex-direction: column; gap: 16px; margin: 20px 0; }
-.review-card { display: flex; gap: 16px; background: #f9f9f9; padding: 16px; border-radius: 12px; border: 1px solid #eee; align-items: flex-start;}
-.review-avatar { width: 60px; height: 60px; border-radius: 50%; object-fit: cover; border: 2px solid #04722b; flex-shrink: 0;}
-.review-content { flex-grow: 1; }
-.review-name { font-weight: bold; color: #04722b; margin-bottom: 4px; font-size: 0.95rem;}
-.review-text { color: #333; font-size: 0.95rem; line-height: 1.6; margin: 0;}
+
+/* العلاوي */
+.markets-list{background:#fff8f0;border:1px solid #ffe2cc;border-radius:12px;padding:14px 22px;margin:12px 0;list-style:none}
+.markets-list li{color:#8a4a00;padding:5px 0;font-weight:600}
+.markets-list li::before{content:"🏬 "}
+
+/* التعليقات — الصور أكبر */
+.reviews-container{display:flex;flex-direction:column;gap:16px;margin:20px 0}
+.review-card{display:flex;gap:18px;background:#f9f9f9;padding:18px;border-radius:14px;border:1px solid #eee;align-items:flex-start}
+.review-avatar{width:84px;height:84px;border-radius:50%;object-fit:cover;border:3px solid #04722b;flex-shrink:0}
+.review-content{flex-grow:1}
+.review-name{font-weight:800;color:#04722b;margin-bottom:4px;font-size:1rem}
+.review-text{color:#333;font-size:.98rem;line-height:1.7;margin:0}
+
+/* تواصل */
+.contact{background:var(--green-soft);border:1px solid var(--green-line);border-radius:12px;padding:16px 20px;margin:16px 0}
+.contact a{display:inline-block;margin:4px 0 4px 14px;font-weight:700}
+
+/* الأسئلة */
+.faq details{border:1px solid var(--green-line);border-radius:10px;margin:10px 0;background:#fff}
+.faq summary{cursor:pointer;padding:12px 16px;font-weight:700;color:var(--green-dark);list-style:none}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";float:left;font-size:1.3rem;line-height:1;color:var(--green)}
+.faq details[open] summary::after{content:"−"}
+.faq details p{padding:0 16px;margin:0 0 14px}
+
+/* مناطق قريبة */
+.nearby{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.nearby a{display:inline-block;background:#fff;border:1px solid var(--green-line);padding:6px 14px;border-radius:999px;text-decoration:none;font-weight:600;font-size:.92rem}
+.nearby a:hover{background:var(--green-soft)}
+
+footer{background:var(--green-deep);color:#fff;text-align:center;padding:24px;margin-top:44px}
+footer a{color:var(--gold)}
+
+/* شريط التسجيل الثابت */
+.sticky-cta{position:fixed;bottom:0;right:0;left:0;background:#fff;border-top:1px solid var(--green-line);padding:10px 14px;display:flex;gap:10px;z-index:50;box-shadow:0 -4px 14px rgba(0,0,0,.08)}
+.sticky-cta a{flex:1;text-align:center;padding:11px 8px;border-radius:10px;font-weight:800;text-decoration:none;font-size:.95rem}
+.sticky-cta .go{background:var(--orange);color:#fff}
+.sticky-cta .wa{background:#fff;color:var(--green-dark);border:2px solid var(--green)}
+
+@media (max-width:720px){
+  .hero-grid{grid-template-columns:1fr}
+  .hero h1{font-size:1.6rem}
+  .review-card{gap:14px;padding:14px}
+  .review-avatar{width:76px;height:76px}
+}
+@media (min-width:900px){
+  .sticky-cta{display:none}
+  body{padding-bottom:0}
+}
 </style>`;
 
 function cardAr(p,areaName,isFirst){
@@ -335,23 +442,33 @@ function makeSellerPage(gov,area){
   const extraService=pickOne(seed+'-svc',EXTRA_SERVICES_AR);
   const extraFaq=pickOne(seed+'-faq',EXTRA_FAQ_AR);
   
-  const randomNum = getRandomInt(3, 20);
-  const scarcityMsg = pickOne(seed+'-scarcity', SCARCITY_MSGS)(randomNum, area.n);
+  const scarcityMsg = pickOne(seed+'-scarcity', SCARCITY_MSGS)(area.n);
   const reviewsHtml = generateReviewsBlock(seed);
 
   const gridHtml=products.map((p,i)=>cardAr(p,area.n,i===0)).join('\n');
   const nearby=nearbyAreas(gov,area.s,5);
-  const nearbyHtml=nearby.map(a=>`<li><a href="/sellers/iraq/${gov.g}/${a.s}/">تسجيل محلات البقالة في ${a.n}</a></li>`).join('');
+  const nearbyHtml=nearby.map(a=>`<li><a href="/sellers/iraq/${gov.g}/${a.s}/">${a.n}</a></li>`).join('');
   const markets=CENTRAL_MARKETS[gov.g]||['العلاوي المركزية في بغداد'];
   const marketsHtml=markets.map(m=>`<li>${m}</li>`).join('');
+
+  const faqList=[
+    { q:`هل التسجيل مجاني لصاحب المحل في ${area.n}؟`, a:'إي، التسجيل مجاني 100%. ما نطلب أي رسوم اشتراك ولا عمولة على المبيعات.' },
+    { q:`شلون أستلم المبلغ من الزبون في ${area.n}؟`, a:'الزبون يدفعلك نقداً (كاش) مباشرة عند تسليم الطلب. التطبيق ما يتدخل بالفلوس.' },
+    extraFaq
+  ];
+  const faqHtml=faqList.map((f,i)=>`<details${i===0?' open':''}><summary>${f.q}</summary><p>${f.a}</p></details>`).join('\n');
+  const faqSchema=JSON.stringify({
+    "@context":"https://schema.org","@type":"FAQPage",
+    "mainEntity":faqList.map(f=>({"@type":"Question","name":f.q,"acceptedAnswer":{"@type":"Answer","text":f.a}}))
+  });
 
   return `<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>تسجيل محلات البقالة في ${area.n} | تطبيق علوة ALWA لأصحاب المحلات</title>
-<meta name="description" content="هل تملك بقالة في ${area.n}، ${gov.ga}؟ سجل محلك مجاناً في تطبيق علوة ALWA، واستقبل طلبات الزبائن في منطقتك. بدون عمولات، الدفع كاش.">
+<title>سجل بقالتك في ${area.n} واستلم طلبات الزباين | تطبيق علوة ALWA</title>
+<meta name="description" content="صاحب بقالة في ${area.n}، ${gov.ga}؟ سجل محلك مجاناً في تطبيق علوة، واستلم طلبات زباين منطقتك على تلفونك. بدون عمولة، والدفع كاش.">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <link rel="canonical" href="${SITE}/sellers/iraq/${gov.g}/${area.s}/">
 <link rel="alternate" hreflang="ar" href="${SITE}/sellers/iraq/${gov.g}/${area.s}/">
@@ -387,93 +504,128 @@ function makeSellerPage(gov,area){
   ]
 }
 </script>
+<script type="application/ld+json">${faqSchema}</script>
 ${SHARED_CSS}
 </head>
 <body>
-<header>
+<div class="topbar">
   <div class="wrap">
     <a href="/">علوة ALWA</a><span>›</span>
     <a href="/sellers/iraq/${gov.g}/">${gov.ga}</a><span>›</span>
     <span>${area.n}</span>
   </div>
-</header>
+</div>
+
+<div class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>يا صاحب البقالة في ${area.n}، خلي زباين منطقتك يطلبون منك</h1>
+      <p class="lead">سجل محلك بتطبيق علوة، استلم الطلبات على تلفونك، وانت تحدد سعرك. بدون اشتراك وبدون عمولة، والفلوس كاش بيدك.</p>
+      <div class="pills">
+        <span class="pill">تسجيل مجاني</span>
+        <span class="pill">0% عمولة</span>
+        <span class="pill">دفع كاش</span>
+        <span class="pill">السعر سعرك</span>
+      </div>
+      <div class="cta-group">
+        <a class="cta" href="${APP_GOOGLE}" target="_blank" rel="noopener">📱 حمّل من جوجل بلاي</a>
+        <a class="cta apple" href="${APP_APPLE}" target="_blank" rel="noopener">🍏 حمّل من آب ستور</a>
+      </div>
+    </div>
+    <div class="sample" aria-label="مثال توضيحي لطلب وعرض">
+      <span class="tag">مثال توضيحي</span>
+      <div class="row"><span>طلب زبون</span><b>طماطم + خيار + بصل</b></div>
+      <div class="row"><span>المنطقة</span><b>${area.n}</b></div>
+      <div class="offer">عرضك: تكتب السعر + وقت التجهيز، والزبون يختار</div>
+      <small>مثال لشكل الطلب داخل التطبيق، الأرقام والمنتجات تختلف من طلب لطلب.</small>
+    </div>
+  </div>
+</div>
+
 <main class="wrap">
-  <h1>سجل محلك في ${area.n} وابدأ البيع عبر علوة</h1>
-  
-  <div class="scarcity-box">
-    ⚠️ ${scarcityMsg}
-  </div>
 
-  <p>أصحاب محلات المقاضي في <strong>${area.n}</strong>، تطبيق علوة يربطك بآلاف الزبائن في منطقتك. سجل محلك الآن، أضف منتجاتك، واستقبل الطلبات على هاتفك. أنت من يحدد السعر ووقت التوصيل.</p>
-  
-  <div class="tip-box">
-    💡 نصيحة ذهبية للبقالين: ${sellerTip}
-  </div>
+  <div class="alert">⚠️ ${scarcityMsg}</div>
 
-  <div class="cta-group">
-    <a class="cta" href="${APP_GOOGLE}" target="_blank" rel="noopener">📱 حمل من جوجل بلاي</a>
-    <a class="cta apple" href="${APP_APPLE}" target="_blank" rel="noopener">🍏 حمل من آب ستور</a>
-  </div>
+  <section>
+    <h2>شلون يشتغل التطبيق وياك؟</h2>
+    <p class="sub">النظام يعتمد على العروض: الزبون يطلب، والبقالين يقدمون أسعارهم، والزبون يختار.</p>
+    <div class="steps">
+      <div class="step"><div class="num">1</div><h4>الزبون يطلب</h4><p>زبون من ${area.n} يختار المنتجات والأوزان ويرسل الطلب.</p></div>
+      <div class="step"><div class="num">2</div><h4>الطلب يوصلك</h4><p>الطلب يوصل لك ولكل البقالين المسجلين بمنطقتك، وتشوف التفاصيل من التطبيق.</p></div>
+      <div class="step"><div class="num">3</div><h4>تقدم عرضك</h4><p>تكتب السعر اللي يناسبك، وتحدد وقت التجهيز (مثلاً 15 دقيقة).</p></div>
+      <div class="step"><div class="num">4</div><h4>الزبون يختار</h4><p>إذا اختارك، جهز الطلب واستلم المبلغ كاش.</p></div>
+    </div>
+  </section>
 
-  <h2>شوف شيقول زباين علوة في منطقتك!</h2>
-  <p>هذي آراء حقيقية من زباين يستخدمون التطبيق يومياً. هم ينتظرون محلك ينضم وياهم:</p>
-  ${reviewsHtml}
+  <div class="tip-box">💡 نصيحة للبقال: ${sellerTip}</div>
 
-  <h2>كيف يعمل التطبيق للبائع في ${area.n}؟</h2>
-  <p>نظامنا يعتمد على "المزايدة" لضمان حصولك على سعر عادل يضمن ربحك. إليك كيف تسير الأمور:</p>
-  <div class="steps">
-    <div class="step"><div class="num">1</div><h4>العميل يطلب</h4><p>العميل في ${area.n} يختار المنتجات والأوزان ويضغط "إنشاء طلب".</p></div>
-    <div class="step"><div class="num">2</div><h4>الطلب يصلك</h4><p>يصل الطلب إليك وإلى جميع البقالين في منطقتك. تفتح التطبيق وتشاهد تفاصيل الطلب.</p></div>
-    <div class="step"><div class="num">3</div><h4>أنت تقدم عرضك</h4><p>تكتب السعر المناسب لك، وتحدد وقت التجهيز (مثلاً: 15 دقيقة).</p></div>
-    <div class="step"><div class="num">4</div><h4>العميل يختار</h4><p>يقارن العميل العروض ويختار الأنسب له. إذا اخترك، تجهز الطلب وتستلم المبلغ كاش.</p></div>
-  </div>
+  <section>
+    <h2>شنو تستفيد لو تسجل؟</h2>
+    <ul class="benefits">
+      <li>طلبات مباشرة من زباين منطقتك</li>
+      <li>أنت اللي تحدد السعر بكل حرية</li>
+      <li>الدفع كاش من الزبون، بدون وسطاء ماليين</li>
+      <li>شراء بضاعتك من العلاوي المركزية بأسعار الجملة</li>
+      <li>${extraService}</li>
+    </ul>
+  </section>
 
-  <h2>ماذا يمكنك أن تبيع في ${area.n}؟</h2>
-  <p>بمجرد تسجيلك، يمكنك إضافة قائمة منتجاتك وأسعارك. هذه أمثلة على المنتجات التي يبحث عنها الزبائن في منطقتك:</p>
-  <div class="grid">${gridHtml}</div>
+  <section>
+    <h2>شنو يگولون عن التطبيق؟</h2>
+    <p class="sub">تعليقات وصلتنا من مستخدمين للتطبيق:</p>
+    ${reviewsHtml}
+  </section>
 
-  <h2>لماذا تنضم كبائع في ${area.n}؟</h2>
-  <ul>
-    <li>استقبال طلبات مباشرة من زبائن منطقتك</li>
-    <li>أنت من يحدد السعر بالكامل وبكل حرية</li>
-    <li>الدفع كاش مباشرة من الزبون (لا وسطاء ماليون)</li>
-    <li>شراء بضاعتك من العلاوي المركزية بأسعار الجملة</li>
-    <li>${extraService}</li>
-  </ul>
+  <section>
+    <h2>شنو تگدر تبيع بـ${area.n}؟</h2>
+    <p class="sub">بعد التسجيل تضيف قائمة منتجاتك وأسعارك. هذي أمثلة على اللي يطلبه الزباين:</p>
+    <div class="grid">${gridHtml}</div>
+  </section>
 
-  <h2>مصادر البضاعة (العلاوي المركزية لـ ${gov.ga})</h2>
-  <p>يمكنك كمزود (بقال) شراء بضاعتك من العلاوي المركزية التالية بأسعار الجملة، وعرضها للزبائن في تطبيق علوة:</p>
-  <ul class="markets-list">${marketsHtml}</ul>
+  <section>
+    <h2>من وين تجيب بضاعتك؟ (علاوي ${gov.ga})</h2>
+    <p class="sub">تگدر تشتري من العلاوي المركزية بأسعار الجملة وتعرض بضاعتك للزباين بتطبيق علوة:</p>
+    <ul class="markets-list">${marketsHtml}</ul>
+  </section>
 
-  <h2>تواصل معنا للدعم كبائع</h2>
-  <div class="contact">
-    <p>هل لديك استفسار قبل التسجيل؟ فريق الدعم الفني للبائعين جاهز لمساعدتك:</p>
-    <a href="tel:+9647813130254">📞 +964 781 313 0254</a>
-    <a href="https://wa.me/9647813130254" target="_blank" rel="noopener">💬 واتساب</a>
-    <a href="mailto:alwairaqe@gmail.com">✉️ alwairaqe@gmail.com</a>
-  </div>
+  <section class="faq">
+    <h2>أسئلة يسألها أصحاب المحلات</h2>
+    ${faqHtml}
+  </section>
 
-  <h2>أسئلة شائعة لأصحاب المحلات في ${area.n}</h2>
-  <h3>هل التسجيل مجاني لصاحب المحل في ${area.n}؟</h3>
-  <p>نعم، التسجيل مجاني 100%. لا نطلب أي رسوم اشتراك أو عمولة على المبيعات.</p>
-  <h3>كيف أستلم المبلغ من الزبون في ${area.n}؟</h3>
-  <p>الزبون يدفع لك نقداً (كاش) مباشرة عند تسليم الطلب. التطبيق لا يتدخل في الأموال.</p>
-  <h3>${extraFaq.q}</h3>
-  <p>${extraFaq.a}</p>
+  <section>
+    <h2>عندك سؤال؟ كلمنا</h2>
+    <div class="contact">
+      <p>فريق الدعم للبائعين جاهز يساعدك قبل التسجيل:</p>
+      <a href="tel:+9647813130254">📞 +964 781 313 0254</a>
+      <a href="${WHATSAPP}" target="_blank" rel="noopener">💬 واتساب</a>
+      <a href="mailto:alwairaqe@gmail.com">✉️ alwairaqe@gmail.com</a>
+    </div>
+  </section>
 
-  <h2>تصفح مناطق ${gov.ga} الأخرى</h2>
-  <p><a href="/sellers/iraq/${gov.g}/">جميع مناطق ${gov.ga} (${gov.a.length} منطقة) ←</a></p>
+  <section>
+    <h2>مناطق ثانية بـ${gov.ga}</h2>
+    <ul class="nearby">${nearbyHtml}</ul>
+    <p><a href="/sellers/iraq/${gov.g}/">كل مناطق ${gov.ga} (${gov.a.length} منطقة) ←</a></p>
+  </section>
+
 </main>
+
 <footer>
   <p>© 2026 علوة ALWA — سوق الجملة الرقمي للخضار والفواكه في العراق</p>
   <p><a href="/">الرئيسية</a></p>
 </footer>
+
+<div class="sticky-cta">
+  <a class="go" href="${APP_GOOGLE}" target="_blank" rel="noopener">سجل محلك هسة</a>
+  <a class="wa" href="${WHATSAPP}" target="_blank" rel="noopener">💬 واتساب</a>
+</div>
 </body>
 </html>`;
 }
 
 function makeSellerGovPage(gov){
-  const list=gov.a.map(a=>`<li><a href="/sellers/iraq/${gov.g}/${a.s}/">تسجيل محلات البقالة في ${a.n}</a></li>`).join('\n');
+  const list=gov.a.map(a=>`<li><a href="/sellers/iraq/${gov.g}/${a.s}/">${a.n}</a></li>`).join('\n');
   const markets=CENTRAL_MARKETS[gov.g]||['العلاوي المركزية في بغداد'];
   const marketsHtml=markets.map(m=>`<li>${m}</li>`).join('');
   return `<!DOCTYPE html>
@@ -481,29 +633,49 @@ function makeSellerGovPage(gov){
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>تسجيل محلات البقالة في ${gov.ga} | تطبيق علوة ALWA للبائعين</title>
+<title>سجل بقالتك في ${gov.ga} | تطبيق علوة ALWA للبائعين</title>
 <meta name="description" content="دليل تسجيل محلات البقالة والخضار في محافظة ${gov.ga} عبر تطبيق علوة. انضم كبائع في ${gov.a.length} منطقة وابدأ استقبال الطلبات.">
 <link rel="canonical" href="${SITE}/sellers/iraq/${gov.g}/">
 <link rel="alternate" hreflang="ar" href="${SITE}/sellers/iraq/${gov.g}/">
 ${SHARED_CSS}
 </head>
 <body>
-<header><div class="wrap"><a href="/">علوة ALWA</a><span>›</span><span>تسجيل البائعين - ${gov.ga}</span></div></header>
+<div class="topbar"><div class="wrap"><a href="/">علوة ALWA</a><span>›</span><span>تسجيل البائعين - ${gov.ga}</span></div></div>
+
+<div class="hero">
+  <div class="wrap">
+    <h1>أصحاب البقالات في ${gov.ga}، سجلوا محلاتكم بعلوة</h1>
+    <p class="lead">اختار منطقتك من القائمة، وسجل محلك مجاناً حتى تستلم طلبات زباين منطقتك على تلفونك. بدون عمولة والدفع كاش.</p>
+    <div class="cta-group">
+      <a class="cta" href="${APP_GOOGLE}" target="_blank" rel="noopener">📱 حمّل من جوجل بلاي</a>
+      <a class="cta apple" href="${APP_APPLE}" target="_blank" rel="noopener">🍏 حمّل من آب ستور</a>
+    </div>
+  </div>
+</div>
+
 <main class="wrap">
-<h1>تسجيل محلات البقالة في ${gov.ga} — دليل البائعين</h1>
-<p>تصفح جميع مناطق ${gov.ga} (${gov.a.length} منطقة) وسجل محلك كبقال لتبدأ استقبال طلبات الزبائن عبر تطبيق علوة.</p>
-<h2>العلاوي المركزية التي يمكنك الشراء منها في ${gov.ga}</h2>
-<ul class="markets-list">${marketsHtml}</ul>
-<h2>جميع مناطق ${gov.ga}</h2>
-<ul style="columns:2;list-style:none;padding:0">${list}</ul>
-<p style="margin-top:20px"><a href="/">← الرئيسية</a></p>
+  <section>
+    <h2>اختار منطقتك (${gov.a.length} منطقة)</h2>
+    <ul class="nearby" style="gap:10px">${list}</ul>
+  </section>
+  <section>
+    <h2>العلاوي المركزية اللي تگدر تشتري منها بـ${gov.ga}</h2>
+    <ul class="markets-list">${marketsHtml}</ul>
+  </section>
+  <p style="margin-top:20px"><a href="/">← الرئيسية</a></p>
 </main>
+
 <footer><p>© 2026 علوة ALWA</p></footer>
+
+<div class="sticky-cta">
+  <a class="go" href="${APP_GOOGLE}" target="_blank" rel="noopener">سجل محلك هسة</a>
+  <a class="wa" href="${WHATSAPP}" target="_blank" rel="noopener">💬 واتساب</a>
+</div>
 </body></html>`;
 }
 
 // ==========================================
-// 6. التنفيذ
+// 6. التنفيذ (بدون تغيير)
 // ==========================================
 if(fs.existsSync(OUT))fs.rmSync(OUT,{recursive:true});
 fs.mkdirSync(OUT, { recursive: true });
