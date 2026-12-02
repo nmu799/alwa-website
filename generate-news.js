@@ -7,9 +7,14 @@ const SUPABASE_ANON_KEY = 'sb_publishable__aROsRno3ozsTymS1KTuGg_yazb3C_U';
 const SITE_URL = 'https://alwairaq.com';
 const NEWS_DIR = './docs/news';
 
-// 👇 أسماء الكُتاب هنا 👇
+// 👇 أسماء الكُتاب وروابط صفحاتهم هنا 👇
 const AUTHOR_1 = 'أحمد وليد عباس';
+const AUTHOR_1_URL = `${SITE_URL}/authors/ahmed-waleed.html`;
+
 const AUTHOR_2 = 'صاحب عادل عباس';
+const AUTHOR_2_ROLE = 'محلل بيانات';
+const AUTHOR_2_URL = `${SITE_URL}/authors/sahib-adel.html`;
+
 
 // دالة جلب البيانات
 async function fetchData(endpoint) {
@@ -61,7 +66,7 @@ function generateArticleHtml(article, categoryName) {
     const pathData = getArticlePathData(article);
     const articleUrl = `${SITE_URL}/${pathData.urlPath}`;
 
-    // بيانات NewsArticle Schema (مهمة جداً لجوجل)
+    // بيانات NewsArticle Schema (محدثة لتربط الكاتب بصفحته وتخبر جوجل أنه يعمل لديك)
     const articleSchema = {
         "@context": "https://schema.org",
         "@type": "NewsArticle",
@@ -73,12 +78,16 @@ function generateArticleHtml(article, categoryName) {
         "author": [
             {
                 "@type": "Person",
-                "name": AUTHOR_1
+                "name": AUTHOR_1,
+                "url": AUTHOR_1_URL,
+                "worksFor": { "@type": "NewsMediaOrganization", "name": "علوة نيوز" }
             },
             {
                 "@type": "Person",
                 "name": AUTHOR_2,
-                "jobTitle": "محلل بيانات"
+                "jobTitle": AUTHOR_2_ROLE,
+                "url": AUTHOR_2_URL,
+                "worksFor": { "@type": "NewsMediaOrganization", "name": "علوة نيوز" }
             }
         ],
         "publisher": {
@@ -131,7 +140,7 @@ function generateArticleHtml(article, categoryName) {
         .cat-badge { display: inline-block; background: #e8f3ec; color: var(--primary); padding: 4px 12px; border-radius: 4px; font-size: 0.9rem; font-weight: bold; margin-bottom: 10px; }
         h1 { color: var(--primary); font-size: 1.8rem; margin-bottom: 10px; line-height: 1.4; }
         
-        /* 🎨 تعديل تنسيق سطر الكتّاب والتاريخ */
+        /* 🎨 تنسيق سطر الكتّاب والتاريخ */
         .meta { margin-bottom: 20px; border-bottom: 1px solid #eee; padding-bottom: 15px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
         .author-info { color: #000 !important; font-size: 1.15rem; font-weight: 700; }
         .date-info { color: #666; font-size: 0.9rem; }
@@ -152,9 +161,13 @@ function generateArticleHtml(article, categoryName) {
         ${categoryName ? `<span class="cat-badge">${categoryName}</span>` : ''}
         <h1>${article.title}</h1>
         
-        <!-- 👇 هنا تم التعديل بناءً على طلبك 👇 -->
+        <!-- 👇 الأسماء الآن قابلة للنقر وتوجه الزائر لصفحة الكاتب 👇 -->
         <div class="meta">
-            <span class="author-info">اعداد ${AUTHOR_1} &nbsp;&nbsp;&nbsp; تحليل بيانات ${AUTHOR_2}</span>
+            <span class="author-info">
+                اعداد <a href="${AUTHOR_1_URL}" style="color: #000; text-decoration: none;">${AUTHOR_1}</a> 
+                &nbsp;&nbsp;&nbsp; 
+                تحليل بيانات <a href="${AUTHOR_2_URL}" style="color: #000; text-decoration: none;">${AUTHOR_2}</a>
+            </span>
             <span class="date-info">📅 ${dateStr}</span>
         </div>
         
