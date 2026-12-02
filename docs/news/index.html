@@ -1,1015 +1,385 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-
 <head>
-
     <meta charset="UTF-8">
-
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>علوة نيوز | أخبار وأسواق الخضار والفواكه في العراق</title>
-
     <meta name="description" content="تابع أحدث أخبار الزراعة والإنتاج الزراعي وأسواق الخضار والفواكه والتجارة الزراعية والأمن الغذائي في العراق والوطن العربي عبر علوة نيوز.">
-
     <meta name="robots" content="index, follow, max-image-preview:large">
-
     <link rel="canonical" href="https://alwairaq.com/news/">
-
     <meta property="og:title" content="علوة نيوز | أخبار الزراعة والأسواق">
-
     <meta property="og:description" content="أخبار الزراعة والإنتاج وأسواق الخضار والفواكه في العراق والوطن العربي.">
-
     <meta property="og:image" content="https://alwairaq.com/alwa-og.jpg">
-
     <meta property="og:url" content="https://alwairaq.com/news/">
-
     <meta property="og:type" content="website">
-
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
-
     <style>
-
-        :root {
-            --primary: #04722b;
-            --orange: #ff6600;
-            --bg: #f6f7f9;
-            --ink: #1c1f26;
-        }
-
-        body {
-            font-family: 'Cairo', sans-serif;
-            background: var(--bg);
-            margin: 0;
-            color: var(--ink);
-        }
-
-        header {
-            background: var(--primary);
-            color: #fff;
-            padding: 20px;
-            text-align: center;
-        }
-
-        header h1 {
-            margin: 0;
-            font-size: 2rem;
-        }
-
-        header p {
-            margin: 5px 0 0;
-            color: #d4edda;
-        }
-
-        .slider-wrapper {
-            max-width: 1200px;
-            margin: 20px auto 0;
-            padding: 0 15px;
-        }
-
-        .slider {
-            position: relative;
-            width: 100%;
-            height: 350px;
-            border-radius: 8px;
-            overflow: hidden;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
-        }
-
-        .slide {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            opacity: 0;
-            transition: opacity 0.8s ease-in-out;
-            text-decoration: none;
-            display: flex;
-            align-items: flex-end;
-        }
-
-        .slide.active {
-            opacity: 1;
-            z-index: 2;
-        }
-
-        .slide-img {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            z-index: 1;
-        }
-
-        .slide-content {
-            position: relative;
-            z-index: 2;
-            background: linear-gradient(transparent, rgba(0,0,0,0.85));
-            width: 100%;
-            padding: 20px;
-            color: #fff;
-            box-sizing: border-box;
-        }
-
-        .slide-content h2 {
-            margin: 0;
-            font-size: 1.5rem;
-            line-height: 1.4;
-            color: #fff;
-            text-shadow: 1px 1px 3px rgba(0,0,0,0.8);
-        }
-
-        .filters {
-            text-align: center;
-            margin: 30px auto 20px;
-            max-width: 1200px;
-            padding: 0 15px;
-        }
-
-        .filter-btn {
-            background: #fff;
-            border: 1px solid #ccc;
-            padding: 8px 16px;
-            margin: 5px;
-            border-radius: 20px;
-            cursor: pointer;
-            font-family: 'Cairo';
-            font-weight: 600;
-            color: #555;
-            transition: 0.2s;
-        }
-
-        .filter-btn:hover {
-            border-color: var(--primary);
-            color: var(--primary);
-        }
-
-        .filter-btn.active {
-            background: var(--primary);
-            color: #fff;
-            border-color: var(--primary);
-        }
-
-        .container {
-            max-width: 1200px;
-            margin: 0 auto 30px;
-            padding: 0 15px;
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-            gap: 20px;
-        }
-
-        .card {
-            background: #fff;
-            border-radius: 8px;
-            overflow: hidden;
-            text-decoration: none;
-            color: inherit;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
-            transition: transform 0.2s;
-            display: flex;
-            flex-direction: column;
-        }
-
-        .card:hover {
-            transform: translateY(-5px);
-        }
-
-        .card img {
-            width: 100%;
-            height: 200px;
-            object-fit: cover;
-        }
-
-        .card-body {
-            padding: 15px;
-            flex-grow: 1;
-            display: flex;
-            flex-direction: column;
-        }
-
-        .cat-badge {
-            display: inline-block;
-            background: #fff0e6;
-            color: var(--orange);
-            padding: 2px 10px;
-            border-radius: 4px;
-            font-size: 0.8rem;
-            font-weight: bold;
-            margin-bottom: 10px;
-            width: fit-content;
-        }
-
-        .card h3 {
-            margin: 0 0 10px;
-            color: var(--primary);
-            font-size: 1.2rem;
-        }
-
-        .card p {
-            margin: 0 0 15px;
-            color: #666;
-            font-size: 0.9rem;
-            flex-grow: 1;
-        }
-
-        .card-meta {
-            font-size: 0.8rem;
-            color: #999;
-            margin-top: auto;
-        }
-
-        footer {
-            text-align: center;
-            padding: 30px;
-            background: #023d17;
-            color: #aaa;
-            margin-top: 40px;
-        }
-
-        footer a {
-            color: var(--orange);
-            text-decoration: none;
-        }
-
-        @media (max-width: 768px) {
-
-            .slider {
-                height: 250px;
-            }
-
-            .slide-content h2 {
-                font-size: 1.2rem;
-            }
-
-        }
-
+        :root { --primary: #04722b; --orange: #ff6600; --bg: #f6f7f9; --ink: #1c1f26; }
+        body { font-family: 'Cairo', sans-serif; background: var(--bg); margin: 0; color: var(--ink); }
+        header { background: var(--primary); color: #fff; padding: 20px; text-align: center; }
+        header h1 { margin: 0; font-size: 2rem; }
+        header p { margin: 5px 0 0; color: #d4edda; }
+        .slider-wrapper { max-width: 1200px; margin: 20px auto 0; padding: 0 15px; }
+        .slider { position: relative; width: 100%; height: 350px; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.15); }
+        .slide { position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.8s ease-in-out; text-decoration: none; display: flex; align-items: flex-end; }
+        .slide.active { opacity: 1; z-index: 2; }
+        .slide-img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; }
+        .slide-content { position: relative; z-index: 2; background: linear-gradient(transparent, rgba(0,0,0,0.85)); width: 100%; padding: 20px; color: #fff; box-sizing: border-box; }
+        .slide-content h2 { margin: 0; font-size: 1.5rem; line-height: 1.4; color: #fff; text-shadow: 1px 1px 3px rgba(0,0,0,0.8); }
+        .filters { text-align: center; margin: 30px auto 20px; max-width: 1200px; padding: 0 15px; }
+        .filter-btn { background: #fff; border: 1px solid #ccc; padding: 8px 16px; margin: 5px; border-radius: 20px; cursor: pointer; font-family: 'Cairo'; font-weight: 600; color: #555; transition: 0.2s; }
+        .filter-btn:hover { border-color: var(--primary); color: var(--primary); }
+        .filter-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+        .container { max-width: 1200px; margin: 0 auto 30px; padding: 0 15px; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+        .card { background: #fff; border-radius: 8px; overflow: hidden; text-decoration: none; color: inherit; box-shadow: 0 4px 10px rgba(0,0,0,0.05); transition: transform 0.2s; display: flex; flex-direction: column; }
+        .card:hover { transform: translateY(-5px); }
+        .card img { width: 100%; height: 200px; object-fit: cover; }
+        .card-body { padding: 15px; flex-grow: 1; display: flex; flex-direction: column; }
+        .cat-badge { display: inline-block; background: #fff0e6; color: var(--orange); padding: 2px 10px; border-radius: 4px; font-size: 0.8rem; font-weight: bold; margin-bottom: 10px; width: fit-content; }
+        .card h3 { margin: 0 0 10px; color: var(--primary); font-size: 1.2rem; }
+        .card p { margin: 0 0 15px; color: #666; font-size: 0.9rem; flex-grow: 1; }
+        .card-meta { font-size: 0.8rem; color: #999; margin-top: auto; }
+        footer { text-align: center; padding: 30px; background: #023d17; color: #aaa; margin-top: 40px; }
+        footer a { color: var(--orange); text-decoration: none; }
+        @media (max-width: 768px) { .slider { height: 250px; } .slide-content h2 { font-size: 1.2rem; } }
     </style>
-
 </head>
-
 <body>
-
     <header>
-
         <h1>علوة نيوز</h1>
-
         <p>أخبار وأسواق الخضار والفواكه في العراق</p>
-
     </header>
-
-    
-    <div class="slider-wrapper">
-
-        <div class="slider">
-            
+    <div class="slider-wrapper"><div class="slider">
             <a href="https://alwairaq.com/news/iraq-wheat-2026-rain-water-crisis" class="slide active">
-
-                <img
-                    src="https://biaasenkbydtmyqbtvzx.supabase.co/storage/v1/object/public/news-images/1796178914445.webp"
-                    alt="العراق والقمح في 2026.. أمطار أنقذت الموسم أم أزمة مياه مؤجلة؟ الرابط "
-                    class="slide-img"
-                >
-
+                <img src="https://biaasenkbydtmyqbtvzx.supabase.co/storage/v1/object/public/news-images/1796178914445.webp" alt="العراق والقمح في 2026.. أمطار أنقذت الموسم أم أزمة مياه مؤجلة؟ الرابط " class="slide-img">
                 <div class="slide-content">
                     <h2>العراق والقمح في 2026.. أمطار أنقذت الموسم أم أزمة مياه مؤجلة؟ الرابط </h2>
                 </div>
-
             </a>
             <a href="https://alwairaq.com/news/iraq-winter-tomato-cucumber-gulf-export-opportunity" class="slide ">
-
-                <img
-                    src="https://biaasenkbydtmyqbtvzx.supabase.co/storage/v1/object/public/news-images/1795914619146.webp"
-                    alt="ألف طن طماطم عبرت سفوان إلى الخليج.. هل هي بداية سوق أم شحنة لا تصنع سوقاً؟"
-                    class="slide-img"
-                >
-
+                <img src="https://biaasenkbydtmyqbtvzx.supabase.co/storage/v1/object/public/news-images/1795914619146.webp" alt="ألف طن طماطم عبرت سفوان إلى الخليج.. هل هي بداية سوق أم شحنة لا تصنع سوقاً؟" class="slide-img">
                 <div class="slide-content">
                     <h2>ألف طن طماطم عبرت سفوان إلى الخليج.. هل هي بداية سوق أم شحنة لا تصنع سوقاً؟</h2>
                 </div>
-
             </a>
             <a href="https://alwairaq.com/news/iraq-water-crisis-vegetable-farmers-who-exits-first" class="slide ">
-
-                <img
-                    src="https://biaasenkbydtmyqbtvzx.supabase.co/storage/v1/object/public/news-images/1795913898667.webp"
-                    alt="جفاف أخرج الخضار من الحقول ومطر أغرق السوق.. من يخرج أولاً من زراعة الخضار في العراق؟"
-                    class="slide-img"
-                >
-
+                <img src="https://biaasenkbydtmyqbtvzx.supabase.co/storage/v1/object/public/news-images/1795913898667.webp" alt="جفاف أخرج الخضار من الحقول ومطر أغرق السوق.. من يخرج أولاً من زراعة الخضار في العراق؟" class="slide-img">
                 <div class="slide-content">
                     <h2>جفاف أخرج الخضار من الحقول ومطر أغرق السوق.. من يخرج أولاً من زراعة الخضار في العراق؟</h2>
                 </div>
-
             </a>
             <a href="https://alwairaq.com/news/iraq-dates-22-million-palms-why-saudi-leads-exports" class="slide ">
-
-                <img
-                    src="https://biaasenkbydtmyqbtvzx.supabase.co/storage/v1/object/public/news-images/1795913348000.webp"
-                    alt="العراق يملك 22 مليون نخلة والسعودية تتصدر التصدير.. أين تضيع قيمة التمور العراقية؟"
-                    class="slide-img"
-                >
-
+                <img src="https://biaasenkbydtmyqbtvzx.supabase.co/storage/v1/object/public/news-images/1795913348000.webp" alt="العراق يملك 22 مليون نخلة والسعودية تتصدر التصدير.. أين تضيع قيمة التمور العراقية؟" class="slide-img">
                 <div class="slide-content">
                     <h2>العراق يملك 22 مليون نخلة والسعودية تتصدر التصدير.. أين تضيع قيمة التمور العراقية؟</h2>
                 </div>
-
             </a>
             <a href="https://alwairaq.com/news/iraq-greenhouses-vegetable-prices-tomato-farmers" class="slide ">
-
-                <img
-                    src="https://biaasenkbydtmyqbtvzx.supabase.co/storage/v1/object/public/news-images/1795912935022.webp"
-                    alt="البيوت المحمية في العراق: خلاص من غلاء الطماطم أم وعد لا يصل إلى المزارع الصغير؟"
-                    class="slide-img"
-                >
-
+                <img src="https://biaasenkbydtmyqbtvzx.supabase.co/storage/v1/object/public/news-images/1795912935022.webp" alt="البيوت المحمية في العراق: خلاص من غلاء الطماطم أم وعد لا يصل إلى المزارع الصغير؟" class="slide-img">
                 <div class="slide-content">
                     <h2>البيوت المحمية في العراق: خلاص من غلاء الطماطم أم وعد لا يصل إلى المزارع الصغير؟</h2>
                 </div>
-
-            </a>
-        </div>
-
-    </div>
-    
-
-    <div class="filters">
-        
-        <button class="filter-btn active" onclick="filterNews('all', this)">
-            كل الأخبار
-        </button>
-    
-            <button
-                class="filter-btn"
-                onclick="filterNews('96291831-ca7d-4e59-8a85-33308e9e2fc2', this)"
-            >
-                أخبار السوق
-            </button>
-        
-            <button
-                class="filter-btn"
-                onclick="filterNews('1b14ad20-8342-4f4d-8cf9-488fbe95c56f', this)"
-            >
-                أسعار الخضار والفواكه
-            </button>
-        
-            <button
-                class="filter-btn"
-                onclick="filterNews('042151a2-567a-4fd5-bc67-2385383473c0', this)"
-            >
-                أخبار الشركات والمستوردين
-            </button>
-        
-            <button
-                class="filter-btn"
-                onclick="filterNews('094193bb-3de6-40f0-8b93-b5870962b3c2', this)"
-            >
-                تقارير ومواسم زراعية
-            </button>
-        
-            <button
-                class="filter-btn"
-                onclick="filterNews('43585874-ab9f-4e59-94c1-ddd70c0ec272', this)"
-            >
-                مقالات تثقيفية
-            </button>
-        
-    </div>
-
+            </a></div></div>
+    <div class="filters"><button class="filter-btn active" onclick="filterNews('all', this)">كل الأخبار</button><button class="filter-btn" onclick="filterNews('96291831-ca7d-4e59-8a85-33308e9e2fc2', this)">أخبار السوق</button><button class="filter-btn" onclick="filterNews('1b14ad20-8342-4f4d-8cf9-488fbe95c56f', this)">أسعار الخضار والفواكه</button><button class="filter-btn" onclick="filterNews('042151a2-567a-4fd5-bc67-2385383473c0', this)">أخبار الشركات والمستوردين</button><button class="filter-btn" onclick="filterNews('094193bb-3de6-40f0-8b93-b5870962b3c2', this)">تقارير ومواسم زراعية</button><button class="filter-btn" onclick="filterNews('43585874-ab9f-4e59-94c1-ddd70c0ec272', this)">مقالات تثقيفية</button></div>
     <div class="container" id="news-container">
-
         
         <a href="https://alwairaq.com/news/iraq-wheat-2026-rain-water-crisis" class="card" data-category="094193bb-3de6-40f0-8b93-b5870962b3c2">
-
-            
-                <img src="https://biaasenkbydtmyqbtvzx.supabase.co/storage/v1/object/public/news-images/1796178914445.webp" alt="العراق والقمح في 2026.. أمطار أنقذت الموسم أم أزمة مياه مؤجلة؟ الرابط ">
-            
-
+            <img src="https://biaasenkbydtmyqbtvzx.supabase.co/storage/v1/object/public/news-images/1796178914445.webp" alt="العراق والقمح في 2026.. أمطار أنقذت الموسم أم أزمة مياه مؤجلة؟ الرابط ">
             <div class="card-body">
-
                 <span class="cat-badge">تقارير ومواسم زراعية</span>
-
                 <h3>العراق والقمح في 2026.. أمطار أنقذت الموسم أم أزمة مياه مؤجلة؟ الرابط </h3>
-
                 <p>تعافي خزين العراق المائي وارتفاع إنتاج القمح في 2026 لا ينهيان أزمة الزراعة. تحليل يكشف تأثير المياه الجوفية وتراجع الخضروات ومستقبل الأسواق الزراعية العراقية.</p>
-
                 <div class="card-meta">📅 ٢‏/١٢‏/٢٠٢٦</div>
-
             </div>
-
         </a>
         <a href="https://alwairaq.com/news/iraq-winter-tomato-cucumber-gulf-export-opportunity" class="card" data-category="094193bb-3de6-40f0-8b93-b5870962b3c2">
-
-            
-                <img src="https://biaasenkbydtmyqbtvzx.supabase.co/storage/v1/object/public/news-images/1795914619146.webp" alt="ألف طن طماطم عبرت سفوان إلى الخليج.. هل هي بداية سوق أم شحنة لا تصنع سوقاً؟">
-            
-
+            <img src="https://biaasenkbydtmyqbtvzx.supabase.co/storage/v1/object/public/news-images/1795914619146.webp" alt="ألف طن طماطم عبرت سفوان إلى الخليج.. هل هي بداية سوق أم شحنة لا تصنع سوقاً؟">
             <div class="card-body">
-
                 <span class="cat-badge">تقارير ومواسم زراعية</span>
-
                 <h3>ألف طن طماطم عبرت سفوان إلى الخليج.. هل هي بداية سوق أم شحنة لا تصنع سوقاً؟</h3>
-
                 <p>أول شحنة طماطم عراقية إلى الخليج لا تتجاوز 0.4% من الإنتاج. نحلل شروط الدخول والمنافسة والطرق والسمعة، ومتى يصبح التصدير سوقاً حقيقياً.</p>
-
                 <div class="card-meta">📅 ٢٩‏/١١‏/٢٠٢٦</div>
-
             </div>
-
         </a>
         <a href="https://alwairaq.com/news/iraq-water-crisis-vegetable-farmers-who-exits-first" class="card" data-category="094193bb-3de6-40f0-8b93-b5870962b3c2">
-
-            
-                <img src="https://biaasenkbydtmyqbtvzx.supabase.co/storage/v1/object/public/news-images/1795913898667.webp" alt="جفاف أخرج الخضار من الحقول ومطر أغرق السوق.. من يخرج أولاً من زراعة الخضار في العراق؟">
-            
-
+            <img src="https://biaasenkbydtmyqbtvzx.supabase.co/storage/v1/object/public/news-images/1795913898667.webp" alt="جفاف أخرج الخضار من الحقول ومطر أغرق السوق.. من يخرج أولاً من زراعة الخضار في العراق؟">
             <div class="card-body">
-
                 <span class="cat-badge">تقارير ومواسم زراعية</span>
-
                 <h3>جفاف أخرج الخضار من الحقول ومطر أغرق السوق.. من يخرج أولاً من زراعة الخضار في العراق؟</h3>
-
                 <p>خزين مائي هبط إلى أدنى مستوى منذ 1933 ثم قفز إلى 34 مليار متر مكعب. نحلل لماذا خسر مزارع الخضار في سنة الجفاف وفي سنة المطر، ومن يخرج أولاً.</p>
-
                 <div class="card-meta">📅 ٢٩‏/١١‏/٢٠٢٦</div>
-
             </div>
-
         </a>
         <a href="https://alwairaq.com/news/iraq-dates-22-million-palms-why-saudi-leads-exports" class="card" data-category="43585874-ab9f-4e59-94c1-ddd70c0ec272">
-
-            
-                <img src="https://biaasenkbydtmyqbtvzx.supabase.co/storage/v1/object/public/news-images/1795913348000.webp" alt="العراق يملك 22 مليون نخلة والسعودية تتصدر التصدير.. أين تضيع قيمة التمور العراقية؟">
-            
-
+            <img src="https://biaasenkbydtmyqbtvzx.supabase.co/storage/v1/object/public/news-images/1795913348000.webp" alt="العراق يملك 22 مليون نخلة والسعودية تتصدر التصدير.. أين تضيع قيمة التمور العراقية؟">
             <div class="card-body">
-
                 <span class="cat-badge">مقالات تثقيفية</span>
-
                 <h3>العراق يملك 22 مليون نخلة والسعودية تتصدر التصدير.. أين تضيع قيمة التمور العراقية؟</h3>
-
                 <p>أكثر نخيل في العالم، ومع ذلك تتصدر السعودية التصدير بـ517 مليون دولار. نقرأ أين تضيع قيمة التمور العراقية: التعبئة والتبريد والعلامة والتصنيع.</p>
-
                 <div class="card-meta">📅 ٢٩‏/١١‏/٢٠٢٦</div>
-
             </div>
-
         </a>
         <a href="https://alwairaq.com/news/iraq-greenhouses-vegetable-prices-tomato-farmers" class="card" data-category="094193bb-3de6-40f0-8b93-b5870962b3c2">
-
-            
-                <img src="https://biaasenkbydtmyqbtvzx.supabase.co/storage/v1/object/public/news-images/1795912935022.webp" alt="البيوت المحمية في العراق: خلاص من غلاء الطماطم أم وعد لا يصل إلى المزارع الصغير؟">
-            
-
+            <img src="https://biaasenkbydtmyqbtvzx.supabase.co/storage/v1/object/public/news-images/1795912935022.webp" alt="البيوت المحمية في العراق: خلاص من غلاء الطماطم أم وعد لا يصل إلى المزارع الصغير؟">
             <div class="card-body">
-
                 <span class="cat-badge">تقارير ومواسم زراعية</span>
-
                 <h3>البيوت المحمية في العراق: خلاص من غلاء الطماطم أم وعد لا يصل إلى المزارع الصغير؟</h3>
-
                 <p>تصدير طماطم في فبراير وغلاء في مارس. نقرأ الأرقام لنعرف هل تنقذ البيوت المحمية العراق من تقلبات الأسعار، ومن يستطيع تحمل كلفتها.</p>
-
                 <div class="card-meta">📅 ٢٩‏/١١‏/٢٠٢٦</div>
-
             </div>
-
         </a>
         <a href="https://alwairaq.com/news/iraq-tomato-import-ban-reopen-who-controls-market" class="card" data-category="96291831-ca7d-4e59-8a85-33308e9e2fc2">
-
-            
-                <img src="https://biaasenkbydtmyqbtvzx.supabase.co/storage/v1/object/public/news-images/1795912474763.webp" alt="طماطم العراق: تُمنع حين يصرخ المزارع وتُفتح حين يصرخ المستهلك.. من يدير السوق فعلاً؟">
-            
-
+            <img src="https://biaasenkbydtmyqbtvzx.supabase.co/storage/v1/object/public/news-images/1795912474763.webp" alt="طماطم العراق: تُمنع حين يصرخ المزارع وتُفتح حين يصرخ المستهلك.. من يدير السوق فعلاً؟">
             <div class="card-body">
-
                 <span class="cat-badge">أخبار السوق</span>
-
                 <h3>طماطم العراق: تُمنع حين يصرخ المزارع وتُفتح حين يصرخ المستهلك.. من يدير السوق فعلاً؟</h3>
-
                 <p>غلاء في مارس، انهيار أسعار في الصيف، منع للاستيراد ثم خبر عن فتحه. نقرأ الأرقام لنفهم من يدير سوق الطماطم في العراق ومن يدفع الثمن.</p>
-
                 <div class="card-meta">📅 ٢٩‏/١١‏/٢٠٢٦</div>
-
             </div>
-
         </a>
         <a href="https://alwairaq.com/news/global-blueberry-exports-one-million-tonnes-saturation" class="card" data-category="43585874-ab9f-4e59-94c1-ddd70c0ec272">
-
-            
-                <img src="https://biaasenkbydtmyqbtvzx.supabase.co/storage/v1/object/public/news-images/1794964004337.webp" alt="صادرات التوت الأزرق العالمية مرشحة لتجاوز مليون طن.. هل يقترب السوق من مرحلة التشبع؟">
-            
-
+            <img src="https://biaasenkbydtmyqbtvzx.supabase.co/storage/v1/object/public/news-images/1794964004337.webp" alt="صادرات التوت الأزرق العالمية مرشحة لتجاوز مليون طن.. هل يقترب السوق من مرحلة التشبع؟">
             <div class="card-body">
-
                 <span class="cat-badge">مقالات تثقيفية</span>
-
                 <h3>صادرات التوت الأزرق العالمية مرشحة لتجاوز مليون طن.. هل يقترب السوق من مرحلة التشبع؟</h3>
-
                 <p>التوت الأزرق يقترب من حاجز المليون طن صادرات، لكن بيرو تخسر 21% رغم توسع المساحة. تحليل: هل هو تشبع فعلي أم اختلال في الجودة والتوقيت؟</p>
-
                 <div class="card-meta">📅 ١٨‏/١١‏/٢٠٢٦</div>
-
             </div>
-
         </a>
         <a href="https://alwairaq.com/news/philippines-durian-china-deal-tropical-fruit-competition" class="card" data-category="042151a2-567a-4fd5-bc67-2385383473c0">
-
-            
-                <img src="https://biaasenkbydtmyqbtvzx.supabase.co/storage/v1/object/public/news-images/1794963986827.webp" alt="الطلب الصيني على الدوريان يفتح صفقة جديدة للفلبين.. هل تصبح الفاكهة الاستوائية منافساً تجارياً أكبر؟">
-            
-
+            <img src="https://biaasenkbydtmyqbtvzx.supabase.co/storage/v1/object/public/news-images/1794963986827.webp" alt="الطلب الصيني على الدوريان يفتح صفقة جديدة للفلبين.. هل تصبح الفاكهة الاستوائية منافساً تجارياً أكبر؟">
             <div class="card-body">
-
                 <span class="cat-badge">أخبار الشركات والمستوردين</span>
-
                 <h3>الطلب الصيني على الدوريان يفتح صفقة جديدة للفلبين.. هل تصبح الفاكهة الاستوائية منافساً تجارياً أكبر؟</h3>
-
                 <p>صفقة دوريان فلبينية بقيمة 27 مليون دولار مع الصين، لكن تايلاند وفيتنام تهيمنان على السوق. تحليل: هل تتحول الفاكهة الاستوائية إلى منافس تجاري أكبر؟</p>
-
                 <div class="card-meta">📅 ١٨‏/١١‏/٢٠٢٦</div>
-
             </div>
-
         </a>
         <a href="https://alwairaq.com/news/strawberry-vs-pear-prices-europe-seasonality" class="card" data-category="43585874-ab9f-4e59-94c1-ddd70c0ec272">
-
-            
-                <img src="https://biaasenkbydtmyqbtvzx.supabase.co/storage/v1/object/public/news-images/1794962626762.webp" alt="ارتفاع أسعار الفراولة الأوروبية وتراجع أسعار الكمثرى.. لماذا يربح محصول ويخسر آخر في الموسم نفسه؟">
-            
-
+            <img src="https://biaasenkbydtmyqbtvzx.supabase.co/storage/v1/object/public/news-images/1794962626762.webp" alt="ارتفاع أسعار الفراولة الأوروبية وتراجع أسعار الكمثرى.. لماذا يربح محصول ويخسر آخر في الموسم نفسه؟">
             <div class="card-body">
-
                 <span class="cat-badge">مقالات تثقيفية</span>
-
                 <h3>ارتفاع أسعار الفراولة الأوروبية وتراجع أسعار الكمثرى.. لماذا يربح محصول ويخسر آخر في الموسم نفسه؟</h3>
-
                 <p>الوصف القصير:
 الفراولة ترتفع والكمثرى تتراجع في أوروبا في الموسم نفسه. تحليل لأثر قابلية التخزين وموعد الحصاد وسنة المقارنة في تغيير أسعار الفاكهة.</p>
-
                 <div class="card-meta">📅 ١٨‏/١١‏/٢٠٢٦</div>
-
             </div>
-
         </a>
         <a href="https://alwairaq.com/news/spain-tomato-delay-prices-non-eu-suppliers" class="card" data-category="094193bb-3de6-40f0-8b93-b5870962b3c2">
-
-            
-                <img src="https://biaasenkbydtmyqbtvzx.supabase.co/storage/v1/object/public/news-images/1794962124043.webp" alt="تأخر موسم الطماطم الإسبانية يرفع الأسعار.. هل يفتح الشتاء الأوروبي الباب أمام الموردين من خارج الاتحاد؟">
-            
-
+            <img src="https://biaasenkbydtmyqbtvzx.supabase.co/storage/v1/object/public/news-images/1794962124043.webp" alt="تأخر موسم الطماطم الإسبانية يرفع الأسعار.. هل يفتح الشتاء الأوروبي الباب أمام الموردين من خارج الاتحاد؟">
             <div class="card-body">
-
                 <span class="cat-badge">تقارير ومواسم زراعية</span>
-
                 <h3>تأخر موسم الطماطم الإسبانية يرفع الأسعار.. هل يفتح الشتاء الأوروبي الباب أمام الموردين من خارج الاتحاد؟</h3>
-
                 <p>تأخر الطماطم الإسبانية رفع الأسعار في أوروبا، لكن المغرب متأخر أيضاً. تحليل: من يستفيد فعلاً من الفجوة، ولماذا يبقى الممر ضيقاً أمام الموردين الجدد؟</p>
-
                 <div class="card-meta">📅 ١٨‏/١١‏/٢٠٢٦</div>
-
             </div>
-
         </a>
         <a href="https://alwairaq.com/news/europe-avocado-suppliers-chile-peru" class="card" data-category="094193bb-3de6-40f0-8b93-b5870962b3c2">
-
-            
-                <img src="https://biaasenkbydtmyqbtvzx.supabase.co/storage/v1/object/public/news-images/1794961563538.webp" alt="أوروبا تغيّر موردي الأفوكادو.. كيف تقدمت تشيلي على بيرو وهل تدوم الصدارة؟">
-            
-
+            <img src="https://biaasenkbydtmyqbtvzx.supabase.co/storage/v1/object/public/news-images/1794961563538.webp" alt="أوروبا تغيّر موردي الأفوكادو.. كيف تقدمت تشيلي على بيرو وهل تدوم الصدارة؟">
             <div class="card-body">
-
                 <span class="cat-badge">تقارير ومواسم زراعية</span>
-
                 <h3>أوروبا تغيّر موردي الأفوكادو.. كيف تقدمت تشيلي على بيرو وهل تدوم الصدارة؟</h3>
-
                 <p>تتقدم تشيلي على بيرو في أوروبا كل خريف، لكن الأرقام تكشف مفارقة: بيرو ما تزال الأكبر على مدار العام. تحليل كامل مع توقعات الموسم القادم.</p>
-
                 <div class="card-meta">📅 ١٨‏/١١‏/٢٠٢٦</div>
-
             </div>
-
         </a>
         <a href="https://alwairaq.com/news/morocco-tomato-export-suspension-africa-november-2026" class="card" data-category="042151a2-567a-4fd5-bc67-2385383473c0">
-
-            
-                <img src="https://biaasenkbydtmyqbtvzx.supabase.co/storage/v1/object/public/news-images/1794960533485.webp" alt="المغرب يوقف تصدير الطماطم إلى أفريقيا.. من يعوض فجوة الإمدادات؟">
-            
-
+            <img src="https://biaasenkbydtmyqbtvzx.supabase.co/storage/v1/object/public/news-images/1794960533485.webp" alt="المغرب يوقف تصدير الطماطم إلى أفريقيا.. من يعوض فجوة الإمدادات؟">
             <div class="card-body">
-
                 <span class="cat-badge">أخبار الشركات والمستوردين</span>
-
                 <h3>المغرب يوقف تصدير الطماطم إلى أفريقيا.. من يعوض فجوة الإمدادات؟</h3>
-
                 <p>تحليل علوة نيوز لقرار المغرب تعليق صادرات الطماطم إلى الأسواق الأفريقية في نوفمبر 2026، مع مقارنة بيانات مصر وتركيا وإسبانيا والمغرب وتحديد الدول المرشحة لتعويض الإمدادات.</p>
-
                 <div class="card-meta">📅 ١٨‏/١١‏/٢٠٢٦</div>
-
             </div>
-
         </a>
         <a href="https://alwairaq.com/news/egypt-agricultural-exports-reach-9-3-million-tons-2026" class="card" data-category="094193bb-3de6-40f0-8b93-b5870962b3c2">
-
-            
-                <img src="https://biaasenkbydtmyqbtvzx.supabase.co/storage/v1/object/public/news-images/1793930233183.webp" alt="الصادرات الزراعية المصرية تقفز إلى 9.3 مليون طن">
-            
-
+            <img src="https://biaasenkbydtmyqbtvzx.supabase.co/storage/v1/object/public/news-images/1793930233183.webp" alt="الصادرات الزراعية المصرية تقفز إلى 9.3 مليون طن">
             <div class="card-body">
-
                 <span class="cat-badge">تقارير ومواسم زراعية</span>
-
                 <h3>الصادرات الزراعية المصرية تقفز إلى 9.3 مليون طن</h3>
-
                 <p>سجلت الصادرات الزراعية المصرية نحو 9.3 مليون طن خلال 2026، مقارنة بـ4.3 مليون طن في 2014، في قفزة تعكس توسع الإنتاج وفتح الأسواق الخارجية، وتعزز فرص المنتجات المصرية في أسواق العراق والخليج.</p>
-
                 <div class="card-meta">📅 ٦‏/١١‏/٢٠٢٦</div>
-
             </div>
-
         </a>
         <a href="https://alwairaq.com/news/egypt-strawberry-export-season-2026-2027-quality-debate" class="card" data-category="96291831-ca7d-4e59-8a85-33308e9e2fc2">
-
-            
-                <img src="https://biaasenkbydtmyqbtvzx.supabase.co/storage/v1/object/public/news-images/1793849745138.webp" alt="الفراولة المصرية تدخل موسم التصدير 2026/2027 وسط جدل حول الجودة.. الحجر الزراعي يبدأ فحص المزارع والمصدرون يحذرون من التسرع">
-            
-
+            <img src="https://biaasenkbydtmyqbtvzx.supabase.co/storage/v1/object/public/news-images/1793849745138.webp" alt="الفراولة المصرية تدخل موسم التصدير 2026/2027 وسط جدل حول الجودة.. الحجر الزراعي يبدأ فحص المزارع والمصدرون يحذرون من التسرع">
             <div class="card-body">
-
                 <span class="cat-badge">أخبار السوق</span>
-
                 <h3>الفراولة المصرية تدخل موسم التصدير 2026/2027 وسط جدل حول الجودة.. الحجر الزراعي يبدأ فحص المزارع والمصدرون يحذرون من التسرع</h3>
-
                 <p>بدأت مصر الاستعدادات الرسمية لموسم تصدير الفراولة 2026/2027، مع إطلاق عمليات فحص واعتماد المزارع التصديرية وتطبيق منظومة التتبع الزراعي. وفي المقابل، أثار الإعلان نقاشاً بين منتجين ومصدرين بشأن توقيت انطلاق الموسم ومدى جاهزية الثمار لمتطلبات الأسواق الخارجية، وسط تأكيدات على أهمية الحفاظ على جودة الفراولة المصرية وسمعتها التصديرية.</p>
-
                 <div class="card-meta">📅 ٥‏/١١‏/٢٠٢٦</div>
-
             </div>
-
         </a>
         <a href="https://alwairaq.com/news/algeria-dates-trade-arab-markets-international-exhibition-2026" class="card" data-category="43585874-ab9f-4e59-94c1-ddd70c0ec272">
-
-            
-                <img src="https://biaasenkbydtmyqbtvzx.supabase.co/storage/v1/object/public/news-images/1793845597865.webp" alt="الجزائر تفتح أبواب تجارة التمور أمام الأسواق العربية.. 170 شركة وعارضاً في ملتقى دولي وسط إنتاج يتجاوز 12 مليون قنطار">
-            
-
+            <img src="https://biaasenkbydtmyqbtvzx.supabase.co/storage/v1/object/public/news-images/1793845597865.webp" alt="الجزائر تفتح أبواب تجارة التمور أمام الأسواق العربية.. 170 شركة وعارضاً في ملتقى دولي وسط إنتاج يتجاوز 12 مليون قنطار">
             <div class="card-body">
-
                 <span class="cat-badge">مقالات تثقيفية</span>
-
                 <h3>الجزائر تفتح أبواب تجارة التمور أمام الأسواق العربية.. 170 شركة وعارضاً في ملتقى دولي وسط إنتاج يتجاوز 12 مليون قنطار</h3>
-
                 <p>تستعد الجزائر لاستضافة الدورة الرابعة من الصالون الدولي للتمور بمشاركة نحو 170 عارضاً من داخل البلاد وخارجها، في حدث اقتصادي يعكس تنامي أهمية قطاع التمور الجزائري الذي تجاوز إنتاجه 12.32 مليون قنطار خلال موسم 2024–2025. وتبرز المشاركة العراقية والمصرية والخليجية فرصاً جديدة لتطوير تجارة التمور وتوسيع الشراكات في أسواق الشرق الأوسط.</p>
-
                 <div class="card-meta">📅 ٥‏/١١‏/٢٠٢٦</div>
-
             </div>
-
         </a>
         <a href="https://alwairaq.com/news/duhok-record-agricultural-marketing-232-thousand-tons-2026" class="card" data-category="96291831-ca7d-4e59-8a85-33308e9e2fc2">
-
-            
-                <img src="https://biaasenkbydtmyqbtvzx.supabase.co/storage/v1/object/public/news-images/1793749103894.webp" alt="أكثر من 232 ألف طن من المنتجات الزراعية.. دهوك تسجل أرقاماً قياسية وتعزز مكانتها في سوق الخضروات والفواكه العراقي">
-            
-
+            <img src="https://biaasenkbydtmyqbtvzx.supabase.co/storage/v1/object/public/news-images/1793749103894.webp" alt="أكثر من 232 ألف طن من المنتجات الزراعية.. دهوك تسجل أرقاماً قياسية وتعزز مكانتها في سوق الخضروات والفواكه العراقي">
             <div class="card-body">
-
                 <span class="cat-badge">أخبار السوق</span>
-
                 <h3>أكثر من 232 ألف طن من المنتجات الزراعية.. دهوك تسجل أرقاماً قياسية وتعزز مكانتها في سوق الخضروات والفواكه العراقي</h3>
-
                 <p>سجلت محافظة دهوك أكثر من 232 ألف طن من المنتجات الزراعية المسوّقة إلى أسواق وسط وجنوب العراق خلال الأشهر العشرة الأولى من عام 2026، تصدرتها البطاطا بأكثر من 131 ألف طن، في إنجاز يعكس قوة النشاط الزراعي وتوسع حركة التوريد والتجارة، ويعزز فرص الاستثمار في قطاع الخضروات والفواكه العراقية.</p>
-
                 <div class="card-meta">📅 ٣‏/١١‏/٢٠٢٦</div>
-
             </div>
-
         </a>
         <a href="https://alwairaq.com/news/iranian-agricultural-products-alternatives-iraq-gcc-egypt-turkey" class="card" data-category="96291831-ca7d-4e59-8a85-33308e9e2fc2">
-
-            
-                <img src="https://biaasenkbydtmyqbtvzx.supabase.co/storage/v1/object/public/news-images/1793719726151.webp" alt="من يعوّض المنتجات الزراعية الإيرانية في العراق والخليج؟ أسواق جديدة وفرص تجارية تعيد رسم خريطة الإمدادات الغذائية">
-            
-
+            <img src="https://biaasenkbydtmyqbtvzx.supabase.co/storage/v1/object/public/news-images/1793719726151.webp" alt="من يعوّض المنتجات الزراعية الإيرانية في العراق والخليج؟ أسواق جديدة وفرص تجارية تعيد رسم خريطة الإمدادات الغذائية">
             <div class="card-body">
-
                 <span class="cat-badge">أخبار السوق</span>
-
                 <h3>من يعوّض المنتجات الزراعية الإيرانية في العراق والخليج؟ أسواق جديدة وفرص تجارية تعيد رسم خريطة الإمدادات الغذائية</h3>
-
                 <p>مع تصاعد المخاوف من اضطراب تجارة المنتجات الزراعية الإيرانية، يواجه العراق ودول الخليج تحدياً في تنويع مصادر الخضروات والفواكه وتأمين الإمدادات. تقرير يستعرض حجم الاعتماد التجاري، وفرص مصر وتركيا وسوريا والأردن، ودور الإنتاج الخليجي والتجارة الإقليمية، والفرص المتاحة أمام الشركات المصدرة لدخول أسواق العراق ودول مجلس التعاون الخليجي.</p>
-
                 <div class="card-meta">📅 ٣‏/١١‏/٢٠٢٦</div>
-
             </div>
-
         </a>
         <a href="https://alwairaq.com/news/iraq-vegetable-fruit-prices-comparison-october-november-2026" class="card" data-category="1b14ad20-8342-4f4d-8cf9-488fbe95c56f">
-
-            
-                <img src="https://biaasenkbydtmyqbtvzx.supabase.co/storage/v1/object/public/news-images/1793717575898.webp" alt="بين توتر المنطقة ومخاوف تعطل الاستيراد.. ماذا تغير في أسعار الخضار والفواكه في العراق خلال شهر؟">
-            
-
+            <img src="https://biaasenkbydtmyqbtvzx.supabase.co/storage/v1/object/public/news-images/1793717575898.webp" alt="بين توتر المنطقة ومخاوف تعطل الاستيراد.. ماذا تغير في أسعار الخضار والفواكه في العراق خلال شهر؟">
             <div class="card-body">
-
                 <span class="cat-badge">أسعار الخضار والفواكه</span>
-
                 <h3>بين توتر المنطقة ومخاوف تعطل الاستيراد.. ماذا تغير في أسعار الخضار والفواكه في العراق خلال شهر؟</h3>
-
                 <p>مقارنة بين نشرتي وزارة الزراعة العراقية في تشرين الأول وتشرين الثاني 2026 تكشف تفاوتاً في أسعار الخضار والفواكه بأسواق الجملة، وسط ترقب تداعيات التصعيد الإقليمي على التجارة الزراعية والإمدادات الغذائية.</p>
-
                 <div class="card-meta">📅 ٣‏/١١‏/٢٠٢٦</div>
-
             </div>
-
         </a>
         <a href="https://alwairaq.com/news/best-tasting-fruits-arab-world" class="card" data-category="43585874-ab9f-4e59-94c1-ddd70c0ec272">
-
-            
-                <img src="https://biaasenkbydtmyqbtvzx.supabase.co/storage/v1/object/public/news-images/1793705592066.webp" alt="من المانجا المصرية إلى التمور العراقية.. ما أطيب الفواكه في الوطن العربي؟">
-            
-
+            <img src="https://biaasenkbydtmyqbtvzx.supabase.co/storage/v1/object/public/news-images/1793705592066.webp" alt="من المانجا المصرية إلى التمور العراقية.. ما أطيب الفواكه في الوطن العربي؟">
             <div class="card-body">
-
                 <span class="cat-badge">مقالات تثقيفية</span>
-
                 <h3>من المانجا المصرية إلى التمور العراقية.. ما أطيب الفواكه في الوطن العربي؟</h3>
-
                 <p>رحلة ثقافية وعلمية بين أشهر الفواكه العربية، تكشف أسرار المذاق والحلاوة والحموضة، وتستعرض التنوع الزراعي والتراثي من مصر والعراق إلى بلاد الشام والمغرب العربي.</p>
-
                 <div class="card-meta">📅 ٣‏/١١‏/٢٠٢٦</div>
-
             </div>
-
         </a>
         <a href="https://alwairaq.com/news/iraqi-dates-harvest-season-varieties-growing-regions" class="card" data-category="094193bb-3de6-40f0-8b93-b5870962b3c2">
-
-            
-                <img src="https://biaasenkbydtmyqbtvzx.supabase.co/storage/v1/object/public/news-images/1793631988332.webp" alt="موسم التمور العراقية.. أشهر الأصناف ومناطق الإنتاج ">
-            
-
+            <img src="https://biaasenkbydtmyqbtvzx.supabase.co/storage/v1/object/public/news-images/1793631988332.webp" alt="موسم التمور العراقية.. أشهر الأصناف ومناطق الإنتاج ">
             <div class="card-body">
-
                 <span class="cat-badge">تقارير ومواسم زراعية</span>
-
                 <h3>موسم التمور العراقية.. أشهر الأصناف ومناطق الإنتاج </h3>
-
                 <p>تعرف على موسم التمور في العراق، وأشهر الأصناف مثل الزهدي والخستاوي والبرحي، وأبرز المحافظات المنتجة، ومراحل نضج التمور وحصادها وتسويقها محلياً وخارجياً وفرص بيعها محلياً</p>
-
                 <div class="card-meta">📅 ٢‏/١١‏/٢٠٢٦</div>
-
             </div>
-
         </a>
         <a href="https://alwairaq.com/news/saudi-syria-food-security-hama-agricultural-investment" class="card" data-category="96291831-ca7d-4e59-8a85-33308e9e2fc2">
-
-            
-                <img src="https://biaasenkbydtmyqbtvzx.supabase.co/storage/v1/object/public/news-images/1793631853423.webp" alt="مشروع سعودي للأمن الغذائي في سوريا.. محافظة حماة على موعد مع استثمار زراعي متكامل من الإنتاج إلى التصدير">
-            
-
+            <img src="https://biaasenkbydtmyqbtvzx.supabase.co/storage/v1/object/public/news-images/1793631853423.webp" alt="مشروع سعودي للأمن الغذائي في سوريا.. محافظة حماة على موعد مع استثمار زراعي متكامل من الإنتاج إلى التصدير">
             <div class="card-body">
-
                 <span class="cat-badge">أخبار السوق</span>
-
                 <h3>مشروع سعودي للأمن الغذائي في سوريا.. محافظة حماة على موعد مع استثمار زراعي متكامل من الإنتاج إلى التصدير</h3>
-
                 <p>سوريا والسعودية تبحثان مشروعاً للأمن الغذائي في حماة، يشمل الإنتاج الزراعي والتصنيع الغذائي والتعبئة والتصدير لتعزيز الاستثمار الزراعي السوري.</p>
-
                 <div class="card-meta">📅 ٢‏/١١‏/٢٠٢٦</div>
-
             </div>
-
         </a>
         <a href="https://alwairaq.com/news/saudi-agricultural-growth-gulf-markets-2026" class="card" data-category="094193bb-3de6-40f0-8b93-b5870962b3c2">
-
-            
-                <img src="https://biaasenkbydtmyqbtvzx.supabase.co/storage/v1/object/public/news-images/1793631708295.webp" alt="السعودية تعيد رسم خريطة الزراعة في الخليج.. إنتاج 11.6 مليون طن وتحولات تفتح أبواباً جديدة للتجارة الإقليمية">
-            
-
+            <img src="https://biaasenkbydtmyqbtvzx.supabase.co/storage/v1/object/public/news-images/1793631708295.webp" alt="السعودية تعيد رسم خريطة الزراعة في الخليج.. إنتاج 11.6 مليون طن وتحولات تفتح أبواباً جديدة للتجارة الإقليمية">
             <div class="card-body">
-
                 <span class="cat-badge">تقارير ومواسم زراعية</span>
-
                 <h3>السعودية تعيد رسم خريطة الزراعة في الخليج.. إنتاج 11.6 مليون طن وتحولات تفتح أبواباً جديدة للتجارة الإقليمية</h3>
-
                 <p>السعودية تحقق نمواً زراعياً لافتاً بإنتاج 11.6 مليون طن من المحاصيل النباتية خلال 2025، في تحول يعزز فرص التجارة والاستثمار الزراعي ويفتح أسواقاً أوسع أمام موردي المنطقة.</p>
-
                 <div class="card-meta">📅 ٢‏/١١‏/٢٠٢٦</div>
-
             </div>
-
         </a>
         <a href="https://alwairaq.com/news/iraq-wheat-farming-plan-farmers-support-2026" class="card" data-category="094193bb-3de6-40f0-8b93-b5870962b3c2">
-
-            
-                <img src="https://biaasenkbydtmyqbtvzx.supabase.co/storage/v1/object/public/news-images/1793631630491.webp" alt="العراق يوسّع زراعة الحنطة إلى أكثر من 5 ملايين دونم.. دعم حكومي للبذور والمبيدات وأسعار شراء تصل إلى 700 ألف دينار للطن">
-            
-
+            <img src="https://biaasenkbydtmyqbtvzx.supabase.co/storage/v1/object/public/news-images/1793631630491.webp" alt="العراق يوسّع زراعة الحنطة إلى أكثر من 5 ملايين دونم.. دعم حكومي للبذور والمبيدات وأسعار شراء تصل إلى 700 ألف دينار للطن">
             <div class="card-body">
-
                 <span class="cat-badge">تقارير ومواسم زراعية</span>
-
                 <h3>العراق يوسّع زراعة الحنطة إلى أكثر من 5 ملايين دونم.. دعم حكومي للبذور والمبيدات وأسعار شراء تصل إلى 700 ألف دينار للطن</h3>
-
                 <p>العراق يطلق خطته الزراعية الشتوية لزراعة الحنطة على أكثر من 5 ملايين دونم، مع دعم حكومي للبذور والمبيدات واستهداف تسلّم 4 ملايين طن لتعزيز الأمن الغذائي ودعم المزارعين.</p>
-
                 <div class="card-meta">📅 ٢‏/١١‏/٢٠٢٦</div>
-
             </div>
-
         </a>
         <a href="https://alwairaq.com/news/iraq-vegetable-fruit-prices-exchange-rate-stability-2026" class="card" data-category="1b14ad20-8342-4f4d-8cf9-488fbe95c56f">
-
-            
-                <img src="https://biaasenkbydtmyqbtvzx.supabase.co/storage/v1/object/public/news-images/1793631561357.webp" alt="رغم تغيّر سعر الدينار وغياب الاكتفاء الذاتي.. لماذا حافظت أسعار الخضار والفواكه في العراق على استقرارها؟">
-            
-
+            <img src="https://biaasenkbydtmyqbtvzx.supabase.co/storage/v1/object/public/news-images/1793631561357.webp" alt="رغم تغيّر سعر الدينار وغياب الاكتفاء الذاتي.. لماذا حافظت أسعار الخضار والفواكه في العراق على استقرارها؟">
             <div class="card-body">
-
                 <span class="cat-badge">أسعار الخضار والفواكه</span>
-
                 <h3>رغم تغيّر سعر الدينار وغياب الاكتفاء الذاتي.. لماذا حافظت أسعار الخضار والفواكه في العراق على استقرارها؟</h3>
-
                 <p>أسواق الخضار والفواكه في بغداد تواصل تسجيل استقرار نسبي في أسعار معظم المحاصيل رغم تغير سعر صرف الدينار.</p>
-
                 <div class="card-meta">📅 ٢‏/١١‏/٢٠٢٦</div>
-
             </div>
-
         </a>
         <a href="https://alwairaq.com/news/iraqi-local-vs-imported-vegetables-fruits" class="card" data-category="43585874-ab9f-4e59-94c1-ddd70c0ec272">
-
-            
-                <img src="https://biaasenkbydtmyqbtvzx.supabase.co/storage/v1/object/public/news-images/1793631539433.webp" alt="الخضروات والفواكه المحلية أم المستوردة؟ أيهما أفضل للمستهلك العراقي من حيث الجودة والسعر والطعم؟">
-            
-
+            <img src="https://biaasenkbydtmyqbtvzx.supabase.co/storage/v1/object/public/news-images/1793631539433.webp" alt="الخضروات والفواكه المحلية أم المستوردة؟ أيهما أفضل للمستهلك العراقي من حيث الجودة والسعر والطعم؟">
             <div class="card-body">
-
                 <span class="cat-badge">مقالات تثقيفية</span>
-
                 <h3>الخضروات والفواكه المحلية أم المستوردة؟ أيهما أفضل للمستهلك العراقي من حيث الجودة والسعر والطعم؟</h3>
-
                 <p>تعرف على الفرق بين الخضروات والفواكه المحلية والمستوردة في العراق من حيث الجودة والطعم والسعر والطزاجة، واكتشف أيهما أفضل للمستهلك وكيف يؤثر الإنتاج المحلي على السوق.</p>
-
                 <div class="card-meta">📅 ٢‏/١١‏/٢٠٢٦</div>
-
             </div>
-
         </a>
         <a href="https://alwairaq.com/news/holy-shrines-agriculture-investment-iraq" class="card" data-category="43585874-ab9f-4e59-94c1-ddd70c0ec272">
-
-            
-                <img src="https://biaasenkbydtmyqbtvzx.supabase.co/storage/v1/object/public/news-images/1793631455490.webp" alt="من الصحراء إلى الأسواق.. العتبات المقدسة تعيد رسم خريطة الاستثمار الزراعي في العراق">
-            
-
+            <img src="https://biaasenkbydtmyqbtvzx.supabase.co/storage/v1/object/public/news-images/1793631455490.webp" alt="من الصحراء إلى الأسواق.. العتبات المقدسة تعيد رسم خريطة الاستثمار الزراعي في العراق">
             <div class="card-body">
-
                 <span class="cat-badge">مقالات تثقيفية</span>
-
                 <h3>من الصحراء إلى الأسواق.. العتبات المقدسة تعيد رسم خريطة الاستثمار الزراعي في العراق</h3>
-
                 <p>تقرير علوة نيوز يرصد توسع استثمارات العتبات المقدسة في الزراعة العراقية، ومشاريع الحنطة والبطاطا والنخيل والصناعات الغذائية وتأثيرها على الأمن الغذائي والأسواق والمزارعين.</p>
-
                 <div class="card-meta">📅 ٢‏/١١‏/٢٠٢٦</div>
-
             </div>
-
         </a>
         <a href="https://alwairaq.com/news/iraq-farmers-imported-vegetables-market" class="card" data-category="96291831-ca7d-4e59-8a85-33308e9e2fc2">
-
-            
-                <img src="https://biaasenkbydtmyqbtvzx.supabase.co/storage/v1/object/public/news-images/1793631286045.webp" alt="من المزرعة إلى الاسواق.. هل تهدد الخضار والفواكه المستوردة مستقبل المزارع العراقي؟">
-            
-
+            <img src="https://biaasenkbydtmyqbtvzx.supabase.co/storage/v1/object/public/news-images/1793631286045.webp" alt="من المزرعة إلى الاسواق.. هل تهدد الخضار والفواكه المستوردة مستقبل المزارع العراقي؟">
             <div class="card-body">
-
                 <span class="cat-badge">أخبار السوق</span>
-
                 <h3>من المزرعة إلى الاسواق.. هل تهدد الخضار والفواكه المستوردة مستقبل المزارع العراقي؟</h3>
-
                 <p>فتح استيراد الطماطم والبصل والبطاطا في العراق يعيد الجدل حول حماية الإنتاج المحلي، ومستقبل المزارعين، وتأثير المنافسة المستوردة على أسعار الأسواق والأمن الغذائي.</p>
-
                 <div class="card-meta">📅 ٢‏/١١‏/٢٠٢٦</div>
-
             </div>
-
         </a>
         <a href="https://alwairaq.com/news/ramadi-market-closure-one-month-agricultural-impact" class="card" data-category="1b14ad20-8342-4f4d-8cf9-488fbe95c56f">
-
-            
-                <img src="https://biaasenkbydtmyqbtvzx.supabase.co/storage/v1/object/public/news-images/1793630961245.webp" alt="بعد شهر من إغلاق علوة الرمادي.. خسائر العاملين واضطراب تجارة الخضروات والفواكه يفتحان ملف الأضرار">
-            
-
+            <img src="https://biaasenkbydtmyqbtvzx.supabase.co/storage/v1/object/public/news-images/1793630961245.webp" alt="بعد شهر من إغلاق علوة الرمادي.. خسائر العاملين واضطراب تجارة الخضروات والفواكه يفتحان ملف الأضرار">
             <div class="card-body">
-
                 <span class="cat-badge">أسعار الخضار والفواكه</span>
-
                 <h3>بعد شهر من إغلاق علوة الرمادي.. خسائر العاملين واضطراب تجارة الخضروات والفواكه يفتحان ملف الأضرار</h3>
-
                 <p>بعد مرور أكثر من شهر على إغلاق علوة الرمادي المركزية، تتصاعد التساؤلات حول مصير التجار والعمال وأصحاب العربات، وتأثير انتقال تجارة الخضروات والفواكه على تكاليف النقل وتسويق المحاصيل الزراعية وحركة الأسواق في محافظة الأنبار.</p>
-
                 <div class="card-meta">📅 ٢‏/١١‏/٢٠٢٦</div>
-
             </div>
-
         </a>
         <a href="https://alwairaq.com/news/iranian-potatoes-sold-as-iraqi-in-gulf-markets" class="card" data-category="042151a2-567a-4fd5-bc67-2385383473c0">
-
-            
-                <img src="https://biaasenkbydtmyqbtvzx.supabase.co/storage/v1/object/public/news-images/1793432635516.png" alt="بطاطا إيرانية تُباع على أنها عراقية.. هل خسرت الصادرات الزراعية العراقية ثقة أسواق الخليج؟">
-            
-
+            <img src="https://biaasenkbydtmyqbtvzx.supabase.co/storage/v1/object/public/news-images/1793432635516.png" alt="بطاطا إيرانية تُباع على أنها عراقية.. هل خسرت الصادرات الزراعية العراقية ثقة أسواق الخليج؟">
             <div class="card-body">
-
                 <span class="cat-badge">أخبار الشركات والمستوردين</span>
-
                 <h3>بطاطا إيرانية تُباع على أنها عراقية.. هل خسرت الصادرات الزراعية العراقية ثقة أسواق الخليج؟</h3>
-
                 <p>جدل حول تسويق البطاطا الإيرانية على أنها عراقية، وتقارير عن دخول محاصيل مستوردة تحت مسمى المنتج المحلي، وسط تساؤلات عن موقف أسواق الخليج وتأثير ذلك على سمعة الصادرات الزراعية العراقية.</p>
-
                 <div class="card-meta">📅 ٣١‏/١٠‏/٢٠٢٦</div>
-
             </div>
-
         </a>
         <a href="https://alwairaq.com/news/egypt-onion-prices-iraq-market-2026" class="card" data-category="96291831-ca7d-4e59-8a85-33308e9e2fc2">
-
-            
-                <img src="https://biaasenkbydtmyqbtvzx.supabase.co/storage/v1/object/public/news-images/1793421997923.png" alt="عشرات الأطنان من البصل المصري تواجه خطر التلف.. بسبب تقلبات السوق العراقي!">
-            
-
+            <img src="https://biaasenkbydtmyqbtvzx.supabase.co/storage/v1/object/public/news-images/1793421997923.png" alt="عشرات الأطنان من البصل المصري تواجه خطر التلف.. بسبب تقلبات السوق العراقي!">
             <div class="card-body">
-
                 <span class="cat-badge">أخبار السوق</span>
-
                 <h3>عشرات الأطنان من البصل المصري تواجه خطر التلف.. بسبب تقلبات السوق العراقي!</h3>
-
                 <p>توقعات التصدير إلى العراق ثم التوجه للاستيراد من إيران تربك حسابات تجار البصل المصري، وتثير تساؤلات حول خسائر المزارعين وتقلبات الأسواق الزراعية.</p>
-
                 <div class="card-meta">📅 ٣١‏/١٠‏/٢٠٢٦</div>
-
             </div>
-
         </a>
-
     </div>
-
     <footer>
-
-        <p>
-            تابعنا على تطبيق
-            <a href="https://alwairaq.com">علوة ALWA</a>
-        </p>
-
+        <p>تابعنا على تطبيق <a href="https://alwairaq.com">علوة ALWA</a></p>
     </footer>
-
     <script>
-
         let currentSlide = 0;
-
         const slides = document.querySelectorAll('.slide');
-
         if (slides.length > 1) {
-
             setInterval(() => {
-
                 slides[currentSlide].classList.remove('active');
-
                 currentSlide = (currentSlide + 1) % slides.length;
-
                 slides[currentSlide].classList.add('active');
-
             }, 3000);
-
         }
-
         function filterNews(categoryId, btn) {
-
-            document.querySelectorAll('.filter-btn').forEach(b => {
-                b.classList.remove('active');
-            });
-
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
             btn.classList.add('active');
-
             const cards = document.querySelectorAll('.card');
-
             cards.forEach(card => {
-
-                if (
-                    categoryId === 'all' ||
-                    card.getAttribute('data-category') === categoryId
-                ) {
+                if (categoryId === 'all' || card.getAttribute('data-category') === categoryId) {
                     card.style.display = 'flex';
                 } else {
                     card.style.display = 'none';
                 }
-
             });
-
         }
-
     </script>
-
 </body>
 </html>
