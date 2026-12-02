@@ -7,6 +7,11 @@ const SUPABASE_ANON_KEY = 'sb_publishable__aROsRno3ozsTymS1KTuGg_yazb3C_U';
 const SITE_URL = 'https://alwairaq.com';
 const NEWS_DIR = './docs/news';
 
+// 👇 أسماء الكُتاب هنا 👇
+const AUTHOR_1 = 'أحمد وليد عباس';
+const AUTHOR_2 = 'صاحب عادل عباس';
+const AUTHOR_2_ROLE = 'محلل بيانات';
+
 // دالة جلب البيانات
 async function fetchData(endpoint) {
     try {
@@ -57,7 +62,7 @@ function generateArticleHtml(article, categoryName) {
     const pathData = getArticlePathData(article);
     const articleUrl = `${SITE_URL}/${pathData.urlPath}`;
 
-    // بيانات NewsArticle Schema
+    // بيانات NewsArticle Schema (تم تعديلها لتشمل كاتبين ومحلل بيانات)
     const articleSchema = {
         "@context": "https://schema.org",
         "@type": "NewsArticle",
@@ -66,7 +71,17 @@ function generateArticleHtml(article, categoryName) {
         "image": [image],
         "datePublished": article.published_at,
         ...(article.updated_at ? { "dateModified": article.updated_at } : {}),
-        "author": { "@type": "Organization", "name": "هيئة تحرير علوة نيوز" },
+        "author": [
+            {
+                "@type": "Person",
+                "name": AUTHOR_1
+            },
+            {
+                "@type": "Person",
+                "name": AUTHOR_2,
+                "jobTitle": AUTHOR_2_ROLE
+            }
+        ],
         "publisher": {
             "@type": "Organization",
             "name": "علوة نيوز",
@@ -134,7 +149,7 @@ function generateArticleHtml(article, categoryName) {
         ${categoryName ? `<span class="cat-badge">${categoryName}</span>` : ''}
         <h1>${article.title}</h1>
         <div class="meta">
-            <span>✍️ هيئة تحرير علوة نيوز</span>
+            <span>✍️ إعداد: ${AUTHOR_1} و ${AUTHOR_2} (${AUTHOR_2_ROLE})</span>
             <span>📅 ${dateStr}</span>
         </div>
         ${article.image_url ? `<img src="${article.image_url}" alt="${article.title}" class="main-image" fetchpriority="high">` : ''}
@@ -346,7 +361,7 @@ async function main() {
     console.log('✅ تم إنشاء صفحة الأرشيف الرئيسية news/index.html');
 
     // =====================================================================
-    // 🚀 الكود الجديد المضاف: إنشاء ملف _redirects لتحويل الروابط القديمة
+    // 🚀 إنشاء ملف _redirects لتحويل الروابط القديمة
     // =====================================================================
     let redirectsContent = '';
     articles.forEach(article => {
