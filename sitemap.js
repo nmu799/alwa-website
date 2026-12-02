@@ -1,10 +1,13 @@
-// sitemap.js — يولّد sitemap.xml (عربية + كردية + مقالات + هوية علوة + تصدير + صفحات البقالين + المؤلفين)
+// sitemap.js — يولّد sitemap.xml + news-sitemap.xml
+// (عربية + كردية + مقالات + هوية علوة + تصدير + صفحات البقالين + المؤلفين)
 const fs = require('fs');
+const path = require('path');
+const { execSync } = require('child_process');
 const regions = require('./regions.json');
 const worldRegions = require('./world-regions.json'); // ملف الدول الجديدة
 
 const SITE = 'https://alwairaq.com';
-const today = new Date().toISOString().split('T')[0];
+const SITE_NAME = 'علوة نيوز';
 const KURDISH_GOVS = ['erbil', 'sulaymaniyah', 'duhok', 'halabja'];
 
 // خريطة ربط رمز الدولة برابطها في المتصفح
@@ -18,7 +21,99 @@ const COUNTRY_SLUG = {
 const SUPABASE_URL = 'https://biaasenkbydtmyqbtvzx.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable__aROsRno3ozsTymS1KTuGg_yazb3C_U';
 
+const today = new Date().toISOString().split('T')[0];
+
+// ---------- أدوات مساعدة ----------
+
+// تعقيم النص داخل XML
+function xmlEsc(str) {
+    return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&apos;');
+}
+
+// تاريخ آخر تعديل حقيقي للملف من سجل git (YYYY-MM-DD)، وإلا تاريخ اليوم
+// (يحتاج fetch-depth: 0 في الـ workflow وهو موجود عندك)
+function gitDate(...files) {
+    let latest = '';
+    for (const f of files) {
+        try {
+            const d = execSync(`git log -1 --format=%cs -- "${f}"`, { stdio: ['ignore', 'pipe', 'ignore'] })
+                .toString().trim();
+            if (d && d > latest) latest = d;
+        } catch (e) { /* تجاهل */ }
+    }
+    return latest || today;
+}
+
+// تحويل أي تاريخ إلى YYYY-MM-DD بتوقيت بغداد
+const baghdadFmt = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Baghdad' });
+function toYMD(value) {
+    const d = new Date(value);
+    if (isNaN(d)) return today;
+    return baghdadFmt.format(d);
+}
+
+// مسار المقال: يجب أن يطابق تماماً ما يولّده generate-news.js
+function articlePath(article) {
+    if (!article.published_at) return `/news/${article.slug}`;
+    const d = new Date(article.published_at);
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `/news/${y}/${m}/${day}/${article.slug}`;
+}
+
+// جلب المقالات المنشورة
+async function fetchArticles() {
+    const res = await fetch(
+        `${SUPABASE_URL}/rest/v1/articles?status=eq.published&select=slug,title,published_at,updated_at&order=published_at.desc&limit=5000`,
+        {
+            headers: {
+                'apikey': SUPABASE_ANON_KEY,
+                'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
+            }
+        }
+    );
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    return Array.isArray(data) ? data : [];
+}
+
 async function generateSitemap() {
+
+    // تواريخ تعديل حقيقية بدل "اليوم" لكل الصفحات
+    const iraqPagesDate = gitDate('generate.js', 'regions.json');
+    const sellersDate   = gitDate('generate-sellers.js', 'regions.json');
+    const worldDate     = gitDate('generate-world.js', 'world-regions.json');
+    const homeDate      = gitDate('index.html');
+    const aboutDate     = gitDate('about-alwa');
+
+    // جلب المقالات أولاً
+    let articles = null;
+    try {
+        console.log('جاري جلب المقالات لخريطة الموقع...');
+        articles = await fetchArticles();
+    } catch (e) {
+        console.error('فشل جلب المقالات:', e.message);
+    }
+
+    // حماية: إذا فشل الجلب وكانت هناك خريطة قديمة، لا نستبدلها بنسخة ناقصة
+    if (articles === null && fs.existsSync('./docs/sitemap.xml')) {
+        console.error('⚠️ تم الإبقاء على sitemap.xml القديم لأن جلب المقالات فشل.');
+        return;
+    }
+    articles = articles || [];
+
+    // أحدث تاريخ تعديل بين المقالات (لصفحة الأخبار)
+    let newsIndexDate = iraqPagesDate;
+    articles.forEach(a => {
+        const d = toYMD(a.updated_at || a.published_at);
+        if (d > newsIndexDate) newsIndexDate = d;
+    });
 
     let xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
@@ -26,21 +121,21 @@ async function generateSitemap() {
 
 <url>
 <loc>${SITE}/</loc>
-<lastmod>${today}</lastmod>
+<lastmod>${homeDate}</lastmod>
 <priority>1.0</priority>
 <changefreq>daily</changefreq>
 </url>
 
 <url>
 <loc>${SITE}/news/</loc>
-<lastmod>${today}</lastmod>
+<lastmod>${newsIndexDate}</lastmod>
 <priority>0.9</priority>
 <changefreq>daily</changefreq>
 </url>
 
 <url>
 <loc>${SITE}/about-alwa/</loc>
-<lastmod>${today}</lastmod>
+<lastmod>${aboutDate}</lastmod>
 <priority>0.7</priority>
 </url>
 `;
@@ -51,23 +146,23 @@ async function generateSitemap() {
     regions.forEach(gov => {
 
         // صفحة المحافظة العربية
-        xml += `<url><loc>${SITE}/iraq/${gov.g}/</loc><lastmod>${today}</lastmod><priority>0.9</priority></url>\n`;
+        xml += `<url><loc>${SITE}/iraq/${gov.g}/</loc><lastmod>${iraqPagesDate}</lastmod><priority>0.9</priority></url>\n`;
         total++;
 
         // صفحات المناطق العربية
         gov.a.forEach(area => {
-            xml += `<url><loc>${SITE}/iraq/${gov.g}/${area.s}/</loc><lastmod>${today}</lastmod><priority>0.8</priority></url>\n`;
+            xml += `<url><loc>${SITE}/iraq/${gov.g}/${area.s}/</loc><lastmod>${iraqPagesDate}</lastmod><priority>0.8</priority></url>\n`;
             total++;
         });
 
         // النسخة الكردية
         if (KURDISH_GOVS.includes(gov.g)) {
 
-            xml += `<url><loc>${SITE}/ckb/iraq/${gov.g}/</loc><lastmod>${today}</lastmod><priority>0.9</priority></url>\n`;
+            xml += `<url><loc>${SITE}/ckb/iraq/${gov.g}/</loc><lastmod>${iraqPagesDate}</lastmod><priority>0.9</priority></url>\n`;
             total++;
 
             gov.a.forEach(area => {
-                xml += `<url><loc>${SITE}/ckb/iraq/${gov.g}/${area.s}/</loc><lastmod>${today}</lastmod><priority>0.8</priority></url>\n`;
+                xml += `<url><loc>${SITE}/ckb/iraq/${gov.g}/${area.s}/</loc><lastmod>${iraqPagesDate}</lastmod><priority>0.8</priority></url>\n`;
                 total++;
             });
         }
@@ -76,114 +171,85 @@ async function generateSitemap() {
     // --- صفحات تسجيل البقالين (/sellers/) ---
     regions.forEach(gov => {
 
-        // صفحة المحافظة للبقالين
-        xml += `<url><loc>${SITE}/sellers/iraq/${gov.g}/</loc><lastmod>${today}</lastmod><priority>0.8</priority></url>\n`;
+        xml += `<url><loc>${SITE}/sellers/iraq/${gov.g}/</loc><lastmod>${sellersDate}</lastmod><priority>0.8</priority></url>\n`;
         total++;
 
-        // صفحات المناطق للبقالين
         gov.a.forEach(area => {
-            xml += `<url><loc>${SITE}/sellers/iraq/${gov.g}/${area.s}/</loc><lastmod>${today}</lastmod><priority>0.7</priority></url>\n`;
+            xml += `<url><loc>${SITE}/sellers/iraq/${gov.g}/${area.s}/</loc><lastmod>${sellersDate}</lastmod><priority>0.7</priority></url>\n`;
             total++;
         });
     });
 
-    // --- إضافة صفحات الدول الجديدة (التصدير) ---
+    // --- صفحات الدول الجديدة (التصدير) ---
     worldRegions.countries.forEach(country => {
         const slug = COUNTRY_SLUG[country.code];
         if (!slug) return;
 
-        // صفحة الدولة الرئيسية
-        xml += `<url><loc>${SITE}/${slug}/</loc><lastmod>${today}</lastmod><priority>0.9</priority></url>\n`;
+        xml += `<url><loc>${SITE}/${slug}/</loc><lastmod>${worldDate}</lastmod><priority>0.9</priority></url>\n`;
         total++;
 
-        // صفحات المناطق داخل الدولة
         country.regions.forEach(region => {
-            xml += `<url><loc>${SITE}/${slug}/${region.slug}/</loc><lastmod>${today}</lastmod><priority>0.8</priority></url>\n`;
+            xml += `<url><loc>${SITE}/${slug}/${region.slug}/</loc><lastmod>${worldDate}</lastmod><priority>0.8</priority></url>\n`;
             total++;
         });
     });
 
     // --- صفحات المؤلفين (تُقرأ تلقائياً من مجلد docs/authors) ---
+    // تاريخ التعديل من ملف المصدر في مجلد authors عبر git
     const authorsDir = './docs/authors';
     if (fs.existsSync(authorsDir)) {
         fs.readdirSync(authorsDir)
             .filter(f => f.endsWith('.html') && f !== 'index.html')
             .forEach(f => {
                 const name = f.replace(/\.html$/, '');
-                xml += `<url><loc>${SITE}/authors/${encodeURIComponent(name)}</loc><lastmod>${today}</lastmod><priority>0.6</priority></url>\n`;
+                const lm = gitDate(path.join('authors', f));
+                xml += `<url><loc>${SITE}/authors/${encodeURIComponent(name)}</loc><lastmod>${lm}</lastmod><priority>0.6</priority></url>\n`;
                 total++;
             });
     }
 
-    // جلب المقالات المنشورة من Supabase وإضافتها إلى خريطة الموقع
-    try {
+    // --- المقالات ---
+    articles.forEach(article => {
+        if (!article.slug) return;
+        const lm = toYMD(article.updated_at || article.published_at);
+        xml += `<url><loc>${SITE}${articlePath(article)}</loc><lastmod>${lm}</lastmod><priority>0.8</priority></url>\n`;
+        total++;
+    });
 
-        console.log("جاري جلب المقالات لخريطة الموقع...");
-
-        // تمت إضافة limit=5000 لضمان جلب كل المقالات
-        const res = await fetch(
-            `${SUPABASE_URL}/rest/v1/articles?status=eq.published&select=slug,published_at&limit=5000`,
-            {
-                headers: {
-                    'apikey': SUPABASE_ANON_KEY,
-                    'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
-                }
-            }
-        );
-
-        if (res.ok) {
-
-            const articles = await res.json();
-
-            if (Array.isArray(articles)) {
-
-                articles.forEach(article => {
-                    // استخراج التاريخ لبناء الرابط الجديد
-                    let urlPath = `/news/${article.slug}`;
-                    let lastModDate = today;
-
-                    if (article.published_at) {
-                        const d = new Date(article.published_at);
-                        const y = d.getFullYear();
-                        const m = String(d.getMonth() + 1).padStart(2, '0');
-                        const day = String(d.getDate()).padStart(2, '0');
-
-                        urlPath = `/news/${y}/${m}/${day}/${article.slug}`;
-                        lastModDate = `${y}-${m}-${day}`;
-                    }
-
-                    // إضافة الرابط الجديد بدون .html
-                    xml += `<url><loc>${SITE}${urlPath}</loc><lastmod>${lastModDate}</lastmod><priority>0.8</priority></url>\n`;
-
-                    total++;
-                });
-            }
-
-        } else {
-
-            console.error(
-                "فشل جلب المقالات، كود الخطأ:",
-                res.status
-            );
-        }
-
-    } catch (e) {
-
-        console.error(
-            "حدث خطأ أثناء جلب المقالات لخريطة الموقع:",
-            e
-        );
-    }
-
-    // إغلاق خريطة الموقع
     xml += '\n</urlset>';
 
-    // حفظ خريطة الموقع داخل مجلد docs
+    fs.mkdirSync('./docs', { recursive: true });
     fs.writeFileSync('./docs/sitemap.xml', xml, 'utf8');
 
     console.log(
         `✅ sitemap.xml يحتوي الآن على ${total} رابط (عراق + كردي + بقالين + تصدير + مقالات + مؤلفين + هوية علوة)`
     );
+
+    // ---------- news-sitemap.xml: مقالات آخر 48 ساعة ----------
+    const cutoff = Date.now() - 48 * 3600 * 1000;
+    const recent = articles.filter(a =>
+        a.slug && a.published_at && new Date(a.published_at).getTime() > cutoff
+    );
+
+    let nx = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">
+`;
+    recent.forEach(a => {
+        nx += `<url>
+<loc>${SITE}${articlePath(a)}</loc>
+<news:news>
+<news:publication><news:name>${xmlEsc(SITE_NAME)}</news:name><news:language>ar</news:language></news:publication>
+<news:publication_date>${new Date(a.published_at).toISOString()}</news:publication_date>
+<news:title>${xmlEsc(a.title)}</news:title>
+</news:news>
+</url>
+`;
+    });
+    nx += '</urlset>';
+
+    fs.writeFileSync('./docs/news-sitemap.xml', nx, 'utf8');
+    console.log(`✅ news-sitemap.xml يحتوي على ${recent.length} مقال (آخر 48 ساعة)`);
 }
 
 generateSitemap();
