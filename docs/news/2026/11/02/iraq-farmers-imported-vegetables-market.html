@@ -38,8 +38,11 @@
         h1 { color: var(--primary); font-size: 1.8rem; margin-bottom: 10px; line-height: 1.4; }
 
         .meta { margin-bottom: 20px; border-bottom: 1px solid #eee; padding-bottom: 15px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
-        .author-info { color: #000; font-size: 1.15rem; font-weight: 700; }
-        .author-info a { color: #000; text-decoration: none; }
+        .author-info { display: flex; flex-wrap: wrap; gap: 10px; }
+        .author-box { display: flex; flex-direction: column; background: #f1f8f3; border-right: 4px solid var(--primary); padding: 6px 14px; border-radius: 6px; line-height: 1.5; }
+        .author-role { font-size: 0.85rem; color: #666; font-weight: 600; }
+        .author-name { font-size: 1.25rem; font-weight: 800; color: #000; text-decoration: none; }
+        .author-name:hover { color: var(--primary); }
         .date-info { color: #666; font-size: 0.9rem; }
 
         .main-image { width: 100%; height: auto; border-radius: 8px; margin-bottom: 20px; object-fit: cover; max-height: 500px; }
@@ -49,6 +52,19 @@
         footer { text-align: center; padding: 20px; color: #666; font-size: 0.9rem; margin-top: 40px; border-top: 1px solid #ddd; }
         footer a { color: var(--primary); text-decoration: none; font-weight: bold; }
         @media (max-width: 600px) { h1 { font-size: 1.5rem; } .container { margin: 10px; padding: 15px; } }
+
+        /* بطاقة "اقرأ أيضاً" الجانبية: ثابتة الموضع فلا تؤثر على تخطيط الصفحة */
+        .suggest-box { position: fixed; left: 16px; bottom: 16px; width: 290px; max-width: calc(100vw - 32px); background: #fff; border-radius: 10px; box-shadow: 0 6px 24px rgba(0,0,0,0.18); border-right: 4px solid var(--orange); z-index: 50; visibility: hidden; transform: translateX(-120%); opacity: 0; transition: transform .5s ease, opacity .5s ease, visibility 0s linear .5s; }
+        .suggest-box.show { visibility: visible; transform: none; opacity: 1; transition: transform .5s ease, opacity .5s ease; }
+        .sg-link { display: flex; gap: 10px; align-items: center; padding: 10px 12px 10px 30px; text-decoration: none; color: inherit; }
+        .sg-link img { width: 64px; height: 64px; object-fit: cover; border-radius: 6px; flex-shrink: 0; }
+        .sg-text { display: flex; flex-direction: column; min-width: 0; }
+        .sg-label { font-size: 0.75rem; color: var(--orange); font-weight: 800; }
+        .sg-title { font-size: 0.95rem; font-weight: 700; line-height: 1.4; color: var(--ink); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+        .sg-close { position: absolute; top: 4px; left: 6px; background: none; border: 0; font-size: 1.2rem; line-height: 1; color: #999; cursor: pointer; padding: 4px 6px; }
+        .sg-close:hover { color: #333; }
+        @media (max-width: 600px) { .suggest-box { left: 10px; bottom: 10px; width: 250px; } .sg-link img { width: 52px; height: 52px; } }
+        @media (prefers-reduced-motion: reduce) { .suggest-box, .suggest-box.show { transition: none; } }
     </style>
 </head>
 <body>
@@ -62,12 +78,17 @@
         <h1>من المزرعة إلى الاسواق.. هل تهدد الخضار والفواكه المستوردة مستقبل المزارع العراقي؟</h1>
 
         <div class="meta">
-            <span class="author-info">
-                اعداد <a href="https://alwairaq.com/authors/ahmed-waleed" rel="author">أحمد وليد عباس</a>
-                &nbsp;&nbsp;&nbsp;
-                تحليل بيانات <a href="https://alwairaq.com/authors/sahib-adel" rel="author">صاحب عادل عباس</a>
-            </span>
-            <time class="date-info" datetime="2026-11-02T14:54:49.368+00:00">📅 ٢ تشرين الثاني ٢٠٢٦</time>
+            <div class="author-info">
+                <div class="author-box">
+                    <span class="author-role">إعداد</span>
+                    <a class="author-name" href="https://alwairaq.com/authors/ahmed-waleed" rel="author">أحمد وليد عباس</a>
+                </div>
+                <div class="author-box">
+                    <span class="author-role">تحليل بيانات</span>
+                    <a class="author-name" href="https://alwairaq.com/authors/sahib-adel" rel="author">صاحب عادل عباس</a>
+                </div>
+            </div>
+            <time class="date-info" datetime="2026-11-02T14:54:49.368+00:00">📅 02/11/2026</time>
         </div>
 
         <img src="https://biaasenkbydtmyqbtvzx.supabase.co/storage/v1/object/public/news-images/1793631286045.webp" alt="من المزرعة إلى الاسواق.. هل تهدد الخضار والفواكه المستوردة مستقبل المزارع العراقي؟" class="main-image" fetchpriority="high">
@@ -152,5 +173,68 @@
         <p>جميع الحقوق محفوظة &copy; 2026 <a href="https://alwairaq.com/">علوة نيوز ALWA</a></p>
         <p><a href="https://alwairaq.com/news/">العودة إلى قسم الأخبار</a></p>
     </footer>
+
+    <aside id="suggest-box" class="suggest-box" aria-label="اقرأ أيضاً">
+        <button class="sg-close" type="button" aria-label="إغلاق">&times;</button>
+        <a class="sg-link" href="#">
+            <img src="" alt="" width="64" height="64">
+            <span class="sg-text">
+                <span class="sg-label">اقرأ أيضاً</span>
+                <span class="sg-title"></span>
+            </span>
+        </a>
+    </aside>
+    <script>
+    (function () {
+        var CURRENT = "https://alwairaq.com/news/2026/11/02/iraq-farmers-imported-vegetables-market";
+        var FIRST_DELAY = 30000;  // أول ظهور بعد 30 ثانية
+        var EVERY = 180000;       // كل 3 دقائق
+        var STAY = 12000;         // تبقى ظاهرة 12 ثانية ثم تختفي
+        var box = document.getElementById('suggest-box');
+        if (!box) return;
+        try { if (sessionStorage.getItem('suggestOff') === '1') return; } catch (e) {}
+        var list = [], shown = [], timer = null;
+
+        function pick() {
+            var pool = list.filter(function (a) { return a.url !== CURRENT && shown.indexOf(a.url) === -1; });
+            if (!pool.length) {
+                shown = [];
+                pool = list.filter(function (a) { return a.url !== CURRENT; });
+            }
+            if (!pool.length) return null;
+            var a = pool[Math.floor(Math.random() * pool.length)];
+            shown.push(a.url);
+            return a;
+        }
+        function hide() { box.classList.remove('show'); }
+        function show() {
+            if (document.hidden) return;
+            var a = pick();
+            if (!a) return;
+            box.querySelector('.sg-link').href = a.url;
+            box.querySelector('.sg-title').textContent = a.title;
+            var img = box.querySelector('img');
+            if (a.image) { img.src = a.image; img.style.display = ''; } else { img.style.display = 'none'; }
+            box.classList.add('show');
+            setTimeout(hide, STAY);
+        }
+        box.querySelector('.sg-close').addEventListener('click', function () {
+            hide();
+            clearInterval(timer);
+            try { sessionStorage.setItem('suggestOff', '1'); } catch (e) {}
+        });
+        fetch('/news/suggestions.json')
+            .then(function (r) { return r.json(); })
+            .then(function (data) {
+                list = Array.isArray(data) ? data : [];
+                if (!list.length) return;
+                setTimeout(function () {
+                    show();
+                    timer = setInterval(show, EVERY);
+                }, FIRST_DELAY);
+            })
+            .catch(function () {});
+    })();
+    </script>
 </body>
 </html>
