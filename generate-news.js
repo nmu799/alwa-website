@@ -10,7 +10,6 @@ const NEWS_DIR = './docs/news';
 // 👇 أسماء الكُتاب هنا 👇
 const AUTHOR_1 = 'أحمد وليد عباس';
 const AUTHOR_2 = 'صاحب عادل عباس';
-const AUTHOR_2_ROLE = 'محلل بيانات';
 
 // دالة جلب البيانات
 async function fetchData(endpoint) {
@@ -62,7 +61,7 @@ function generateArticleHtml(article, categoryName) {
     const pathData = getArticlePathData(article);
     const articleUrl = `${SITE_URL}/${pathData.urlPath}`;
 
-    // بيانات NewsArticle Schema (تم تعديلها لتشمل كاتبين ومحلل بيانات)
+    // بيانات NewsArticle Schema (مهمة جداً لجوجل)
     const articleSchema = {
         "@context": "https://schema.org",
         "@type": "NewsArticle",
@@ -79,7 +78,7 @@ function generateArticleHtml(article, categoryName) {
             {
                 "@type": "Person",
                 "name": AUTHOR_2,
-                "jobTitle": AUTHOR_2_ROLE
+                "jobTitle": "محلل بيانات"
             }
         ],
         "publisher": {
@@ -131,8 +130,12 @@ function generateArticleHtml(article, categoryName) {
         .container { max-width: 800px; margin: 20px auto; background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
         .cat-badge { display: inline-block; background: #e8f3ec; color: var(--primary); padding: 4px 12px; border-radius: 4px; font-size: 0.9rem; font-weight: bold; margin-bottom: 10px; }
         h1 { color: var(--primary); font-size: 1.8rem; margin-bottom: 10px; line-height: 1.4; }
-        .meta { color: #666; font-size: 0.9rem; margin-bottom: 20px; border-bottom: 1px solid #eee; padding-bottom: 10px; }
-        .meta span { margin-left: 15px; }
+        
+        /* 🎨 تعديل تنسيق سطر الكتّاب والتاريخ */
+        .meta { margin-bottom: 20px; border-bottom: 1px solid #eee; padding-bottom: 15px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+        .author-info { color: #000 !important; font-size: 1.15rem; font-weight: 700; }
+        .date-info { color: #666; font-size: 0.9rem; }
+        
         .main-image { width: 100%; border-radius: 8px; margin-bottom: 20px; object-fit: cover; max-height: 500px; }
         .content { font-size: 1.1rem; color: #333; }
         footer { text-align: center; padding: 20px; color: #666; font-size: 0.9rem; margin-top: 40px; border-top: 1px solid #ddd; }
@@ -148,10 +151,13 @@ function generateArticleHtml(article, categoryName) {
     <div class="container">
         ${categoryName ? `<span class="cat-badge">${categoryName}</span>` : ''}
         <h1>${article.title}</h1>
+        
+        <!-- 👇 هنا تم التعديل بناءً على طلبك 👇 -->
         <div class="meta">
-            <span>✍️ إعداد: ${AUTHOR_1} و ${AUTHOR_2} (${AUTHOR_2_ROLE})</span>
-            <span>📅 ${dateStr}</span>
+            <span class="author-info">اعداد ${AUTHOR_1} &nbsp;&nbsp;&nbsp; تحليل بيانات ${AUTHOR_2}</span>
+            <span class="date-info">📅 ${dateStr}</span>
         </div>
+        
         ${article.image_url ? `<img src="${article.image_url}" alt="${article.title}" class="main-image" fetchpriority="high">` : ''}
         <div class="content">
             ${article.content}
