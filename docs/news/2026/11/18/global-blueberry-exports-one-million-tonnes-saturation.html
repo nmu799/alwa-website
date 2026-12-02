@@ -36,8 +36,12 @@
         .container { max-width: 800px; margin: 20px auto; background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
         .cat-badge { display: inline-block; background: #e8f3ec; color: var(--primary); padding: 4px 12px; border-radius: 4px; font-size: 0.9rem; font-weight: bold; margin-bottom: 10px; }
         h1 { color: var(--primary); font-size: 1.8rem; margin-bottom: 10px; line-height: 1.4; }
-        .meta { color: #666; font-size: 0.9rem; margin-bottom: 20px; border-bottom: 1px solid #eee; padding-bottom: 10px; }
-        .meta span { margin-left: 15px; }
+        
+        /* 🎨 تعديل تنسيق سطر الكتّاب والتاريخ */
+        .meta { margin-bottom: 20px; border-bottom: 1px solid #eee; padding-bottom: 15px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+        .author-info { color: #000 !important; font-size: 1.15rem; font-weight: 700; }
+        .date-info { color: #666; font-size: 0.9rem; }
+        
         .main-image { width: 100%; border-radius: 8px; margin-bottom: 20px; object-fit: cover; max-height: 500px; }
         .content { font-size: 1.1rem; color: #333; }
         footer { text-align: center; padding: 20px; color: #666; font-size: 0.9rem; margin-top: 40px; border-top: 1px solid #ddd; }
@@ -53,10 +57,13 @@
     <div class="container">
         <span class="cat-badge">مقالات تثقيفية</span>
         <h1>صادرات التوت الأزرق العالمية مرشحة لتجاوز مليون طن.. هل يقترب السوق من مرحلة التشبع؟</h1>
+        
+        <!-- 👇 هنا تم التعديل بناءً على طلبك 👇 -->
         <div class="meta">
-            <span>✍️ إعداد: أحمد وليد عباس و صاحب عادل عباس (محلل بيانات)</span>
-            <span>📅 ١٨ تشرين الثاني ٢٠٢٦</span>
+            <span class="author-info">اعداد أحمد وليد عباس &nbsp;&nbsp;&nbsp; تحليل بيانات صاحب عادل عباس</span>
+            <span class="date-info">📅 ١٨ تشرين الثاني ٢٠٢٦</span>
         </div>
+        
         <img src="https://biaasenkbydtmyqbtvzx.supabase.co/storage/v1/object/public/news-images/1794964004337.webp" alt="صادرات التوت الأزرق العالمية مرشحة لتجاوز مليون طن.. هل يقترب السوق من مرحلة التشبع؟" class="main-image" fetchpriority="high">
         <div class="content">
             <article dir="rtl" lang="ar">
