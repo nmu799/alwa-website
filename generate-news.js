@@ -12,7 +12,7 @@ const SITE_NAME = 'علوة نيوز';
 const PUBLISHER_LOGO = `${SITE_URL}/alwa.png`;
 const DEFAULT_IMAGE = `${SITE_URL}/alwa-og.jpg`;
 
-// 👇 أسماء الكُتاب وروابط صفحاتهم (نفس شكل الرابط الموجود في sitemap) 👇
+// 👇 أسماء الكُتاب وروابط صفحاتهم (يجب أن تطابق canonical في صفحة المؤلف حرفياً) 👇
 const AUTHOR_1 = 'أحمد وليد عباس';
 const AUTHOR_1_URL = `${SITE_URL}/authors/ahmed-waleed`;
 
@@ -114,11 +114,13 @@ function generateArticleHtml(article, categoryName) {
         "author": [
             {
                 "@type": "Person",
+                "@id": `${AUTHOR_1_URL}#person`,
                 "name": AUTHOR_1,
                 "url": AUTHOR_1_URL
             },
             {
                 "@type": "Person",
+                "@id": `${AUTHOR_2_URL}#person`,
                 "name": AUTHOR_2,
                 "jobTitle": AUTHOR_2_ROLE,
                 "url": AUTHOR_2_URL
@@ -219,7 +221,7 @@ function generateArticleHtml(article, categoryName) {
 <body>
     <header>
         <a href="${SITE_URL}/">
-            <img src="${SITE_URL}/AlwaLogo.svg" alt="${SITE_NAME}">
+            <img src="${SITE_URL}/AlwaLogo.svg" alt="${SITE_NAME}" height="50">
         </a>
     </header>
     <article class="container">
