@@ -170,7 +170,6 @@
                 return showMsg('formMsg', 'العنوان، الرابط (slug)، والمحتوى إلزامية!', 'error');
             }
 
-            // التحقق من أن الرابط لا يحتوي على مسافات أو أحرف عربية
             if (/[\u0600-\u06FF\s]/.test(slug)) {
                 return showMsg('formMsg', 'الرابط (slug) يجب أن يكون بالإنجليزية وبدون مسافات!', 'error');
             }
@@ -185,17 +184,38 @@
                 image_url = supabaseClient.storage.from('news-images').getPublicUrl(fileName).data.publicUrl;
             }
 
-            const articleData = {
+            // ✅ إصلاح: بناء البيانات الأساسية فقط
+            let articleData = {
                 title, slug, excerpt, content, category_id, status,
-                published_at: status === 'published' ? new Date().toISOString() : null,
                 ...(image_url && { image_url })
             };
 
             let error;
+
+            // ✅ إصلاح: التحقق من التاريخ وعدم مسحه عند التعديل
             if (id) {
+                // عند التعديل: احتفظ بالتاريخ القديم إذا كان المقال منشوراً أصلاً
+                if (status === 'published') {
+                    const { data: oldData } = await supabaseClient.from('articles').select('published_at').eq('id', id).single();
+                    if (oldData && oldData.published_at) {
+                        articleData.published_at = oldData.published_at; // احتفظ بالتاريخ القديم
+                    } else {
+                        articleData.published_at = new Date().toISOString(); // إذا لم يكن له تاريخ، ضع تاريخاً
+                    }
+                } else {
+                    articleData.published_at = null;
+                }
+                
                 const res = await supabaseClient.from('articles').update(articleData).eq('id', id);
                 error = res.error;
             } else {
+                // عند الإضافة الجديدة: ضع تاريخ اليوم
+                if (status === 'published') {
+                    articleData.published_at = new Date().toISOString();
+                } else {
+                    articleData.published_at = null;
+                }
+                
                 const res = await supabaseClient.from('articles').insert([articleData]);
                 error = res.error;
             }
@@ -239,6 +259,7 @@
             document.getElementById('content').value = '';
             document.getElementById('category').value = '';
             document.getElementById('status').value = 'draft';
+            document.getElementById('image').value = ''; // تصفير حقل الصورة
             document.getElementById('formTitle').innerText = 'إضافة مقال جديد';
         }
 
