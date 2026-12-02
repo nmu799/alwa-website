@@ -43,6 +43,9 @@ jobs:
           cp news-admin.html docs/ 2>/dev/null || true
           cp -r chat docs/ 2>/dev/null || true
           cp chat-icon.svg docs/ 2>/dev/null || true
+          
+          # 👇 السطر الجديد لنسخ مجلد الكتّاب 👇
+          cp -r authors docs/ 2>/dev/null || true
 
           # الصور — أضف webp
           cp *.png docs/ 2>/dev/null || true
