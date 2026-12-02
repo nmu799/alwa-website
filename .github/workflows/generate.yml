@@ -9,6 +9,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 jobs:
   build:
@@ -44,7 +45,7 @@ jobs:
           cp -r chat docs/ 2>/dev/null || true
           cp chat-icon.svg docs/ 2>/dev/null || true
           
-          # 👇 التعديل الجديد لنسخ محتويات مجلد الكتّاب بدقة 👇
+          # نسخ محتويات مجلد الكتّاب بدقة
           mkdir -p docs/authors
           cp -r authors/* docs/authors/ 2>/dev/null || true
 
@@ -63,4 +64,7 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add docs/
           git commit -m "تحديث تلقائي للصفحات [skip actions]" || echo "لا تغييرات"
-          git push origin HEAD:main --force
+          # سحب التحديثات ودمجها لتفادي التضارب
+          git pull origin main --rebase -X theirs
+          # الرفع بدون إجبار (Force)
+          git push origin main
