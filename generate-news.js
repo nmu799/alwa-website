@@ -39,6 +39,15 @@ function absImage(url) {
     return `${SITE_URL}/${String(url).replace(/^\/+/, '')}`;
 }
 
+// تنسيق التاريخ بالأرقام فقط: 02/12/2026
+function formatDate(value) {
+    if (!value) return '';
+    const d = new Date(value);
+    const day = String(d.getDate()).padStart(2, '0');
+    const month = String(d.getMonth() + 1).padStart(2, '0');
+    return `${day}/${month}/${d.getFullYear()}`;
+}
+
 // دالة جلب البيانات
 async function fetchData(endpoint) {
     try {
@@ -82,8 +91,7 @@ function getArticlePathData(article) {
 // ---------- قالب صفحة المقال الفردي ----------
 function generateArticleHtml(article, categoryName) {
 
-    const dateObj = article.published_at ? new Date(article.published_at) : null;
-    const dateStr = dateObj ? dateObj.toLocaleDateString('ar-IQ', { year: 'numeric', month: 'long', day: 'numeric' }) : '';
+    const dateStr = formatDate(article.published_at);
 
     const image = absImage(article.image_url);
     const pathData = getArticlePathData(article);
@@ -179,8 +187,11 @@ function generateArticleHtml(article, categoryName) {
         h1 { color: var(--primary); font-size: 1.8rem; margin-bottom: 10px; line-height: 1.4; }
 
         .meta { margin-bottom: 20px; border-bottom: 1px solid #eee; padding-bottom: 15px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
-        .author-info { color: #000; font-size: 1.15rem; font-weight: 700; }
-        .author-info a { color: #000; text-decoration: none; }
+        .author-info { display: flex; flex-wrap: wrap; gap: 10px; }
+        .author-box { display: flex; flex-direction: column; background: #f1f8f3; border-right: 4px solid var(--primary); padding: 6px 14px; border-radius: 6px; line-height: 1.5; }
+        .author-role { font-size: 0.85rem; color: #666; font-weight: 600; }
+        .author-name { font-size: 1.25rem; font-weight: 800; color: #000; text-decoration: none; }
+        .author-name:hover { color: var(--primary); }
         .date-info { color: #666; font-size: 0.9rem; }
 
         .main-image { width: 100%; height: auto; border-radius: 8px; margin-bottom: 20px; object-fit: cover; max-height: 500px; }
@@ -190,6 +201,19 @@ function generateArticleHtml(article, categoryName) {
         footer { text-align: center; padding: 20px; color: #666; font-size: 0.9rem; margin-top: 40px; border-top: 1px solid #ddd; }
         footer a { color: var(--primary); text-decoration: none; font-weight: bold; }
         @media (max-width: 600px) { h1 { font-size: 1.5rem; } .container { margin: 10px; padding: 15px; } }
+
+        /* بطاقة "اقرأ أيضاً" الجانبية: ثابتة الموضع فلا تؤثر على تخطيط الصفحة */
+        .suggest-box { position: fixed; left: 16px; bottom: 16px; width: 290px; max-width: calc(100vw - 32px); background: #fff; border-radius: 10px; box-shadow: 0 6px 24px rgba(0,0,0,0.18); border-right: 4px solid var(--orange); z-index: 50; visibility: hidden; transform: translateX(-120%); opacity: 0; transition: transform .5s ease, opacity .5s ease, visibility 0s linear .5s; }
+        .suggest-box.show { visibility: visible; transform: none; opacity: 1; transition: transform .5s ease, opacity .5s ease; }
+        .sg-link { display: flex; gap: 10px; align-items: center; padding: 10px 12px 10px 30px; text-decoration: none; color: inherit; }
+        .sg-link img { width: 64px; height: 64px; object-fit: cover; border-radius: 6px; flex-shrink: 0; }
+        .sg-text { display: flex; flex-direction: column; min-width: 0; }
+        .sg-label { font-size: 0.75rem; color: var(--orange); font-weight: 800; }
+        .sg-title { font-size: 0.95rem; font-weight: 700; line-height: 1.4; color: var(--ink); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+        .sg-close { position: absolute; top: 4px; left: 6px; background: none; border: 0; font-size: 1.2rem; line-height: 1; color: #999; cursor: pointer; padding: 4px 6px; }
+        .sg-close:hover { color: #333; }
+        @media (max-width: 600px) { .suggest-box { left: 10px; bottom: 10px; width: 250px; } .sg-link img { width: 52px; height: 52px; } }
+        @media (prefers-reduced-motion: reduce) { .suggest-box, .suggest-box.show { transition: none; } }
     </style>
 </head>
 <body>
@@ -203,11 +227,16 @@ function generateArticleHtml(article, categoryName) {
         <h1>${title}</h1>
 
         <div class="meta">
-            <span class="author-info">
-                اعداد <a href="${AUTHOR_1_URL}" rel="author">${esc(AUTHOR_1)}</a>
-                &nbsp;&nbsp;&nbsp;
-                تحليل بيانات <a href="${AUTHOR_2_URL}" rel="author">${esc(AUTHOR_2)}</a>
-            </span>
+            <div class="author-info">
+                <div class="author-box">
+                    <span class="author-role">إعداد</span>
+                    <a class="author-name" href="${AUTHOR_1_URL}" rel="author">${esc(AUTHOR_1)}</a>
+                </div>
+                <div class="author-box">
+                    <span class="author-role">تحليل بيانات</span>
+                    <a class="author-name" href="${AUTHOR_2_URL}" rel="author">${esc(AUTHOR_2)}</a>
+                </div>
+            </div>
             ${dateStr ? `<time class="date-info" datetime="${esc(published)}">📅 ${dateStr}</time>` : ''}
         </div>
 
@@ -220,6 +249,69 @@ function generateArticleHtml(article, categoryName) {
         <p>جميع الحقوق محفوظة &copy; ${new Date().getFullYear()} <a href="${SITE_URL}/">علوة نيوز ALWA</a></p>
         <p><a href="${SITE_URL}/news/">العودة إلى قسم الأخبار</a></p>
     </footer>
+
+    <aside id="suggest-box" class="suggest-box" aria-label="اقرأ أيضاً">
+        <button class="sg-close" type="button" aria-label="إغلاق">&times;</button>
+        <a class="sg-link" href="#">
+            <img src="" alt="" width="64" height="64">
+            <span class="sg-text">
+                <span class="sg-label">اقرأ أيضاً</span>
+                <span class="sg-title"></span>
+            </span>
+        </a>
+    </aside>
+    <script>
+    (function () {
+        var CURRENT = ${JSON.stringify(articleUrl)};
+        var FIRST_DELAY = 30000;  // أول ظهور بعد 30 ثانية
+        var EVERY = 180000;       // كل 3 دقائق
+        var STAY = 12000;         // تبقى ظاهرة 12 ثانية ثم تختفي
+        var box = document.getElementById('suggest-box');
+        if (!box) return;
+        try { if (sessionStorage.getItem('suggestOff') === '1') return; } catch (e) {}
+        var list = [], shown = [], timer = null;
+
+        function pick() {
+            var pool = list.filter(function (a) { return a.url !== CURRENT && shown.indexOf(a.url) === -1; });
+            if (!pool.length) {
+                shown = [];
+                pool = list.filter(function (a) { return a.url !== CURRENT; });
+            }
+            if (!pool.length) return null;
+            var a = pool[Math.floor(Math.random() * pool.length)];
+            shown.push(a.url);
+            return a;
+        }
+        function hide() { box.classList.remove('show'); }
+        function show() {
+            if (document.hidden) return;
+            var a = pick();
+            if (!a) return;
+            box.querySelector('.sg-link').href = a.url;
+            box.querySelector('.sg-title').textContent = a.title;
+            var img = box.querySelector('img');
+            if (a.image) { img.src = a.image; img.style.display = ''; } else { img.style.display = 'none'; }
+            box.classList.add('show');
+            setTimeout(hide, STAY);
+        }
+        box.querySelector('.sg-close').addEventListener('click', function () {
+            hide();
+            clearInterval(timer);
+            try { sessionStorage.setItem('suggestOff', '1'); } catch (e) {}
+        });
+        fetch('/news/suggestions.json')
+            .then(function (r) { return r.json(); })
+            .then(function (data) {
+                list = Array.isArray(data) ? data : [];
+                if (!list.length) return;
+                setTimeout(function () {
+                    show();
+                    timer = setInterval(show, EVERY);
+                }, FIRST_DELAY);
+            })
+            .catch(function () {});
+    })();
+    </script>
 </body>
 </html>`;
 }
@@ -261,7 +353,7 @@ function generateIndexHtml(articles, categories) {
     }
 
     articles.forEach(a => {
-        const dateStr = a.published_at ? new Date(a.published_at).toLocaleDateString('ar-IQ') : '';
+        const dateStr = formatDate(a.published_at);
         const cat = categories.find(c => c.id === a.category_id);
         const catName = cat ? cat.name : 'عام';
         const catId = a.category_id || 'no-cat';
@@ -446,6 +538,18 @@ async function main() {
     const indexHtml = generateIndexHtml(articles, categories || []);
     fs.writeFileSync(path.join(NEWS_DIR, 'index.html'), indexHtml, 'utf8');
     console.log('✅ تم إنشاء صفحة الأرشيف الرئيسية news/index.html');
+
+    // ملف الاقتراحات لبطاقة "اقرأ أيضاً" (آخر 60 مقالاً)
+    const suggestions = articles
+        .filter(a => a.slug)
+        .slice(0, 60)
+        .map(a => ({
+            title: a.title,
+            url: `${SITE_URL}/${getArticlePathData(a).urlPath}`,
+            image: a.image_url ? absImage(a.image_url) : ''
+        }));
+    fs.writeFileSync(path.join(NEWS_DIR, 'suggestions.json'), JSON.stringify(suggestions), 'utf8');
+    console.log(`✅ تم إنشاء suggestions.json (${suggestions.length} مقال)`);
 
     // ملف _redirects (يعمل على Netlify فقط)
     let redirectsContent = '';
