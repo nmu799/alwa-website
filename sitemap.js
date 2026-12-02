@@ -108,8 +108,9 @@ async function generateSitemap() {
 
         console.log("جاري جلب المقالات لخريطة الموقع...");
 
+        // تمت إضافة limit=5000 لضمان جلب كل المقالات
         const res = await fetch(
-            `${SUPABASE_URL}/rest/v1/articles?status=eq.published&select=slug,published_at`,
+            `${SUPABASE_URL}/rest/v1/articles?status=eq.published&select=slug,published_at&limit=5000`,
             {
                 headers: {
                     'apikey': SUPABASE_ANON_KEY,
@@ -125,12 +126,22 @@ async function generateSitemap() {
             if (Array.isArray(articles)) {
 
                 articles.forEach(article => {
+                    // استخراج التاريخ لبناء الرابط الجديد
+                    let urlPath = `/news/${article.slug}`;
+                    let lastModDate = today;
 
-                    const date = article.published_at
-                        ? article.published_at.split('T')[0]
-                        : today;
+                    if (article.published_at) {
+                        const d = new Date(article.published_at);
+                        const y = d.getFullYear();
+                        const m = String(d.getMonth() + 1).padStart(2, '0');
+                        const day = String(d.getDate()).padStart(2, '0');
+                        
+                        urlPath = `/news/${y}/${m}/${day}/${article.slug}`;
+                        lastModDate = `${y}-${m}-${day}`;
+                    }
 
-                    xml += `<url><loc>${SITE}/news/${article.slug}.html</loc><lastmod>${date}</lastmod><priority>0.8</priority></url>\n`;
+                    // إضافة الرابط الجديد بدون .html
+                    xml += `<url><loc>${SITE}${urlPath}</loc><lastmod>${lastModDate}</lastmod><priority>0.8</priority></url>\n`;
 
                     total++;
                 });
