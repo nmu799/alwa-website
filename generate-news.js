@@ -344,6 +344,22 @@ async function main() {
     const indexHtml = generateIndexHtml(articles, categories || []);
     fs.writeFileSync(path.join(NEWS_DIR, 'index.html'), indexHtml, 'utf8');
     console.log('✅ تم إنشاء صفحة الأرشيف الرئيسية news/index.html');
+
+    // =====================================================================
+    // 🚀 الكود الجديد المضاف: إنشاء ملف _redirects لتحويل الروابط القديمة
+    // =====================================================================
+    let redirectsContent = '';
+    articles.forEach(article => {
+        const pathData = getArticlePathData(article);
+        if (pathData.year) {
+            // يحول الرابط القديم (/news/slug) إلى الجديد (/news/YYYY/MM/DD/slug)
+            redirectsContent += `/news/${article.slug}  /${pathData.urlPath}  301\n`;
+        }
+    });
+    
+    // حفظ ملف التوجيه في المجلد الرئيسي docs (بجوار index.html الرئيسي للموقع)
+    fs.writeFileSync(path.join('./docs', '_redirects'), redirectsContent, 'utf8');
+    console.log('✅ تم إنشاء ملف _redirects لتحويل الروابط القديمة بنجاح');
 }
 
 main().catch(error => {
