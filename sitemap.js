@@ -1,4 +1,4 @@
-// sitemap.js — يولّد sitemap.xml (عربية + كردية + مقالات + هوية علوة + تصدير + صفحات البقالين)
+// sitemap.js — يولّد sitemap.xml (عربية + كردية + مقالات + هوية علوة + تصدير + صفحات البقالين + المؤلفين)
 const fs = require('fs');
 const regions = require('./regions.json');
 const worldRegions = require('./world-regions.json'); // ملف الدول الجديدة
@@ -103,6 +103,18 @@ async function generateSitemap() {
         });
     });
 
+    // --- صفحات المؤلفين (تُقرأ تلقائياً من مجلد docs/authors) ---
+    const authorsDir = './docs/authors';
+    if (fs.existsSync(authorsDir)) {
+        fs.readdirSync(authorsDir)
+            .filter(f => f.endsWith('.html') && f !== 'index.html')
+            .forEach(f => {
+                const name = f.replace(/\.html$/, '');
+                xml += `<url><loc>${SITE}/authors/${encodeURIComponent(name)}</loc><lastmod>${today}</lastmod><priority>0.6</priority></url>\n`;
+                total++;
+            });
+    }
+
     // جلب المقالات المنشورة من Supabase وإضافتها إلى خريطة الموقع
     try {
 
@@ -135,7 +147,7 @@ async function generateSitemap() {
                         const y = d.getFullYear();
                         const m = String(d.getMonth() + 1).padStart(2, '0');
                         const day = String(d.getDate()).padStart(2, '0');
-                        
+
                         urlPath = `/news/${y}/${m}/${day}/${article.slug}`;
                         lastModDate = `${y}-${m}-${day}`;
                     }
@@ -170,7 +182,7 @@ async function generateSitemap() {
     fs.writeFileSync('./docs/sitemap.xml', xml, 'utf8');
 
     console.log(
-        `✅ sitemap.xml يحتوي الآن على ${total} رابط (عراق + كردي + بقالين + تصدير + مقالات + هوية علوة)`
+        `✅ sitemap.xml يحتوي الآن على ${total} رابط (عراق + كردي + بقالين + تصدير + مقالات + مؤلفين + هوية علوة)`
     );
 }
 
