@@ -10,7 +10,8 @@ const NEWS_DIR = './docs/news';
 // دالة جلب البيانات
 async function fetchData(endpoint) {
     try {
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/${endpoint}`, {
+        const url = `${SUPABASE_URL}/rest/v1/${endpoint}&limit=5000`;
+        const res = await fetch(url, {
             headers: {
                 'apikey': SUPABASE_ANON_KEY,
                 'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
@@ -19,7 +20,7 @@ async function fetchData(endpoint) {
 
         if (!res.ok) {
             console.error('خطأ في جلب البيانات:', res.status);
-            return null; // نعيد null لتمييز الخطأ عن المصفوفة الفارغة
+            return null;
         }
 
         const data = await res.json();
@@ -31,20 +32,30 @@ async function fetchData(endpoint) {
     }
 }
 
+// دالة استخراج مسار التاريخ من المقال
+function getArticlePathData(article) {
+    if (!article.published_at) return { year: '', month: '', day: '', urlPath: `news/${article.slug}` };
+    
+    const date = new Date(article.published_at);
+    const year = date.getFullYear().toString();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    
+    return {
+        year, month, day,
+        urlPath: `news/${year}/${month}/${day}/${article.slug}`
+    };
+}
+
 // قالب صفحة المقال الفردي
 function generateArticleHtml(article, categoryName) {
 
-    const date = article.published_at
-        ? new Date(article.published_at).toLocaleDateString('ar-IQ', {
-            year: 'numeric',
-            month: 'long',
-            day: 'numeric'
-        })
-        : '';
-
+    const dateObj = article.published_at ? new Date(article.published_at) : null;
+    const dateStr = dateObj ? dateObj.toLocaleDateString('ar-IQ', { year: 'numeric', month: 'long', day: 'numeric' }) : '';
+    
     const image = article.image_url || `${SITE_URL}/alwa-og.jpg`;
-
-    const articleUrl = `${SITE_URL}/news/${article.slug}`;
+    const pathData = getArticlePathData(article);
+    const articleUrl = `${SITE_URL}/${pathData.urlPath}`;
 
     // بيانات NewsArticle Schema
     const articleSchema = {
@@ -124,7 +135,7 @@ function generateArticleHtml(article, categoryName) {
         <h1>${article.title}</h1>
         <div class="meta">
             <span>✍️ هيئة تحرير علوة نيوز</span>
-            <span>📅 ${date}</span>
+            <span>📅 ${dateStr}</span>
         </div>
         ${article.image_url ? `<img src="${article.image_url}" alt="${article.title}" class="main-image" fetchpriority="high">` : ''}
         <div class="content">
@@ -147,8 +158,9 @@ function generateIndexHtml(articles, categories) {
     if (articles.length > 0) {
         const sliderArticles = articles.slice(0, 5);
         sliderArticles.forEach((a, index) => {
+            const pathData = getArticlePathData(a);
             sliderHtml += `
-            <a href="${SITE_URL}/news/${a.slug}" class="slide ${index === 0 ? 'active' : ''}">
+            <a href="${SITE_URL}/${pathData.urlPath}" class="slide ${index === 0 ? 'active' : ''}">
                 <img src="${a.image_url || SITE_URL + '/alwa-og.jpg'}" alt="${a.title}" class="slide-img">
                 <div class="slide-content">
                     <h2>${a.title}</h2>
@@ -158,19 +170,20 @@ function generateIndexHtml(articles, categories) {
     }
 
     articles.forEach(a => {
-        const date = a.published_at ? new Date(a.published_at).toLocaleDateString('ar-IQ') : '';
+        const dateStr = a.published_at ? new Date(a.published_at).toLocaleDateString('ar-IQ') : '';
         const cat = categories.find(c => c.id === a.category_id);
         const catName = cat ? cat.name : 'عام';
         const catId = a.category_id || 'no-cat';
+        const pathData = getArticlePathData(a);
 
         cards += `
-        <a href="${SITE_URL}/news/${a.slug}" class="card" data-category="${catId}">
+        <a href="${SITE_URL}/${pathData.urlPath}" class="card" data-category="${catId}">
             ${a.image_url ? `<img src="${a.image_url}" alt="${a.title}">` : ''}
             <div class="card-body">
                 <span class="cat-badge">${catName}</span>
                 <h3>${a.title}</h3>
                 <p>${a.excerpt || ''}</p>
-                <div class="card-meta">📅 ${date}</div>
+                <div class="card-meta">📅 ${dateStr}</div>
             </div>
         </a>`;
     });
@@ -266,17 +279,35 @@ function generateIndexHtml(articles, categories) {
 </html>`;
 }
 
+// دالة لحذف محتويات المجلد (عدا index.html في الجذر)
+function cleanOldArticles(directory) {
+    if (!fs.existsSync(directory)) return;
+    
+    const items = fs.readdirSync(directory);
+    for (const item of items) {
+        const fullPath = path.join(directory, item);
+        if (item === 'index.html') continue; // لا تمسح صفحة الأرشيف
+        
+        if (fs.lstatSync(fullPath).isDirectory()) {
+            // إذا كان مجلداً (مثل مجلد السنة أو الشهر)، امسحه بالكامل
+            fs.rmSync(fullPath, { recursive: true, force: true });
+        } else if (item.endsWith('.html')) {
+            // إذا كان ملف مقال قديم في الجذر، امسحه
+            fs.unlinkSync(fullPath);
+        }
+    }
+}
+
 // تشغيل عملية إنشاء الصفحات
 async function main() {
     console.log('جاري جلب البيانات...');
 
-    // ✅ إضافة limit=5000 لضمان جلب جميع المقالات
     const articles = await fetchData('articles?status=eq.published&select=*&order=published_at.desc&limit=5000');
     const categories = await fetchData('categories?select=*');
 
-    // 🚨 آلية الحماية: إذا فشل جلب البيانات، لا تحذف الملفات القديمة!
+    // آلية الحماية
     if (articles === null || articles.length === 0) {
-        console.error('❌ لم يتم جلب أي مقالات (أو حدث خطأ في الاتصال). تم إيقاف العملية لحماية المقالات القديمة من الحذف.');
+        console.error('❌ لم يتم جلب أي مقالات. تم إيقاف العملية لحماية المقالات.');
         return;
     }
 
@@ -286,26 +317,27 @@ async function main() {
         fs.mkdirSync(NEWS_DIR, { recursive: true });
     }
 
-    // تنظيف صفحات المقالات القديمة فقط (يتم هذا فقط إذا نجح جلب البيانات)
-    const files = fs.readdirSync(NEWS_DIR);
-    for (const file of files) {
-        if (file.endsWith('.html') && file !== 'index.html') {
-            fs.unlinkSync(path.join(NEWS_DIR, file));
-        }
-    }
+    // تنظيف المقالات القديمة (والمجلدات القديمة للتواريخ)
+    cleanOldArticles(NEWS_DIR);
 
-    // إنشاء صفحات المقالات
+    // إنشاء صفحات المقالات في مجلدات التاريخ
     articles.forEach(article => {
-        if (!article.slug) {
-            console.warn(`تم تجاهل مقال بدون slug: ${article.title}`);
-            return;
-        }
+        if (!article.slug) return;
 
         const cat = categories ? categories.find(c => c.id === article.category_id) : null;
         const html = generateArticleHtml(article, cat ? cat.name : '');
+        const pathData = getArticlePathData(article);
 
-        fs.writeFileSync(path.join(NEWS_DIR, `${article.slug}.html`), html, 'utf8');
-        console.log(`✅ تم إنشاء صفحة: ${article.slug}.html`);
+        // تحديد مسار المجلد: docs/news/2026/12/02/
+        let targetDir = NEWS_DIR;
+        if (pathData.year) {
+            targetDir = path.join(NEWS_DIR, pathData.year, pathData.month, pathData.day);
+            fs.mkdirSync(targetDir, { recursive: true }); // إنشاء المجلدات إذا لم تكن موجودة
+        }
+
+        // كتابة الملف داخل المجلد الجديد
+        fs.writeFileSync(path.join(targetDir, `${article.slug}.html`), html, 'utf8');
+        console.log(`✅ تم إنشاء صفحة: ${pathData.urlPath}.html`);
     });
 
     // إنشاء صفحة الأرشيف
