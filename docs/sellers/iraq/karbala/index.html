@@ -3,10 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>سجل بقالتك في كربلاء | تطبيق علوة ALWA</title>
-<meta name="description" content="سجل بقالتك في كربلاء، اختار منطقتك من 60 منطقة وسجل ببلاش في تطبيق علوة. ماكو عمولة، السعر سعرك، والفلوس كاش.">
-<meta name="theme-color" content="#04722b">
-<meta name="robots" content="index,follow">
+<title>سجل بقالتك في كربلاء | تطبيق علوة ALWA للبائعين</title>
+<meta name="description" content="دليل تسجيل محلات البقالة والخضار في محافظة كربلاء عبر تطبيق علوة. انضم كبائع في 60 منطقة وابدأ استقبال الطلبات.">
 <link rel="canonical" href="https://alwairaq.com/sellers/iraq/karbala/">
 <link rel="alternate" hreflang="ar" href="https://alwairaq.com/sellers/iraq/karbala/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -25,11 +23,13 @@ body{font-family:'Cairo',system-ui,sans-serif;background:var(--paper);color:var(
 a{color:var(--green)}
 a:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 
+/* الشريط العلوي */
 .topbar{background:var(--green);color:#fff;padding:12px 0}
 .topbar .wrap{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:.92rem}
 .topbar a{color:#fff;text-decoration:none;font-weight:700}
 .topbar span{opacity:.7}
 
+/* الواجهة الرئيسية */
 .hero{background:linear-gradient(180deg,var(--green-soft) 0%,#fff 100%);padding:34px 0 10px;border-bottom:1px solid var(--green-line)}
 .hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:28px;align-items:center}
 .hero h1{color:var(--green-dark);font-size:2.05rem;font-weight:800;line-height:1.5;margin-bottom:12px}
@@ -37,13 +37,25 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offse
 .pills{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
 .pill{background:#fff;border:1px solid var(--green-line);color:var(--green-dark);font-weight:700;font-size:.88rem;padding:5px 14px;border-radius:999px}
 
+/* بطاقة مثال توضيحي للمزايدة */
+.sample{background:#fff;border:2px dashed var(--green);border-radius:14px;padding:16px 18px;position:relative}
+.sample .tag{position:absolute;top:-13px;right:16px;background:var(--green);color:#fff;font-size:.78rem;font-weight:700;padding:2px 12px;border-radius:999px}
+.sample .row{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid #eef3ef;font-size:.95rem}
+.sample .row:last-of-type{border-bottom:0}
+.sample .row b{color:var(--green-dark)}
+.sample .offer{background:var(--green-soft);border-radius:10px;padding:10px 12px;margin-top:10px;font-size:.93rem;color:var(--green-dark);font-weight:700}
+.sample small{display:block;color:#8a8f9c;font-size:.75rem;margin-top:8px}
+
+/* الأزرار */
+.cta-group{display:flex;gap:12px;margin:18px 0 8px;flex-wrap:wrap}
 .cta{display:inline-flex;align-items:center;justify-content:center;background:var(--orange);color:#fff;padding:13px 24px;border-radius:10px;font-weight:800;text-decoration:none;box-shadow:0 4px 10px rgba(255,102,0,.28);flex:1;min-width:190px;text-align:center;transition:background .15s}
 .cta:hover{background:var(--orange-dark)}
-.badges{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:18px 0 8px}
-.badges a{display:inline-block;line-height:0;border-radius:10px;transition:transform .15s}
-.badges a:hover{transform:translateY(-2px)}
-.badges img{display:block;height:54px;width:auto;max-width:100%}
+.cta.apple{background:#111;box-shadow:0 4px 10px rgba(0,0,0,.2)}
+.cta.apple:hover{background:#333}
+.cta.wa{background:#fff;color:var(--green-dark);border:2px solid var(--green);box-shadow:none}
+.cta.wa:hover{background:var(--green-soft)}
 
+/* الأقسام */
 section{padding:30px 0 6px}
 h2{color:var(--green-dark);font-size:1.45rem;font-weight:800;margin-bottom:6px}
 h3{color:var(--green-dark);font-size:1.05rem;margin:18px 0 6px}
@@ -54,22 +66,31 @@ p{margin-bottom:14px;color:var(--muted)}
 .alert strong{color:#b34700}
 .tip-box{background:#eaf4fd;border-right:5px solid #1976d2;padding:14px 16px;border-radius:10px;margin:18px 0;color:#0d47a1;font-weight:700}
 
+/* الخطوات */
 .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin:16px 0}
 .step{background:var(--green-soft);border:1px solid var(--green-line);border-radius:12px;padding:16px;text-align:right}
 .step .num{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;background:var(--green);color:#fff;border-radius:50%;font-weight:800;margin-bottom:8px}
 .step h4{color:var(--green-dark);font-size:1.02rem;margin-bottom:4px}
 .step p{font-size:.88rem;margin:0}
 
+/* مزايا */
+.benefits{list-style:none;margin:12px 0 18px;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
+.benefits li{background:#fff;border:1px solid var(--green-line);border-radius:10px;padding:12px 14px 12px 12px;color:var(--ink);font-weight:600;display:flex;gap:10px;align-items:flex-start}
+.benefits li::before{content:"✓";color:#fff;background:var(--green);border-radius:50%;width:22px;height:22px;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;font-size:.8rem;margin-top:3px}
+
+/* شبكة المنتجات (بدون تغيير) */
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin:20px 0}
 .card{background:#f6fbf7;border:1px solid #e2efe5;border-radius:10px;overflow:hidden;text-align:center;padding-bottom:12px}
 .card img{width:100%;aspect-ratio:1/1;height:auto;object-fit:contain;display:block;background:#eaf3ec;padding:6px}
 .card .name{font-weight:700;color:#04722b;margin:10px 4px 4px;font-size:.98rem}
-.card .note{font-size:.72rem;color:#8a8f9c;padding:0 6px}
+.card .note{font-size:.72rem;color:#888;padding:0 6px}
 
+/* العلاوي */
 .markets-list{background:#fff8f0;border:1px solid #ffe2cc;border-radius:12px;padding:14px 22px;margin:12px 0;list-style:none}
 .markets-list li{color:#8a4a00;padding:5px 0;font-weight:600}
 .markets-list li::before{content:"🏬 "}
 
+/* التعليقات — الصور أكبر */
 .reviews-container{display:flex;flex-direction:column;gap:16px;margin:20px 0}
 .review-card{display:flex;gap:18px;background:#f9f9f9;padding:18px;border-radius:14px;border:1px solid #eee;align-items:flex-start}
 .review-avatar{width:84px;height:84px;border-radius:50%;object-fit:cover;border:3px solid #04722b;flex-shrink:0}
@@ -77,9 +98,11 @@ p{margin-bottom:14px;color:var(--muted)}
 .review-name{font-weight:800;color:#04722b;margin-bottom:4px;font-size:1rem}
 .review-text{color:#333;font-size:.98rem;line-height:1.7;margin:0}
 
+/* تواصل */
 .contact{background:var(--green-soft);border:1px solid var(--green-line);border-radius:12px;padding:16px 20px;margin:16px 0}
 .contact a{display:inline-block;margin:4px 0 4px 14px;font-weight:700}
 
+/* الأسئلة */
 .faq details{border:1px solid var(--green-line);border-radius:10px;margin:10px 0;background:#fff}
 .faq summary{cursor:pointer;padding:12px 16px;font-weight:700;color:var(--green-dark);list-style:none}
 .faq summary::-webkit-details-marker{display:none}
@@ -87,16 +110,15 @@ p{margin-bottom:14px;color:var(--muted)}
 .faq details[open] summary::after{content:"−"}
 .faq details p{padding:0 16px;margin:0 0 14px}
 
+/* مناطق قريبة */
 .nearby{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 .nearby a{display:inline-block;background:#fff;border:1px solid var(--green-line);padding:6px 14px;border-radius:999px;text-decoration:none;font-weight:600;font-size:.92rem}
 .nearby a:hover{background:var(--green-soft)}
 
 footer{background:var(--green-deep);color:#fff;text-align:center;padding:24px;margin-top:44px}
 footer a{color:var(--gold)}
-footer .province-mini{font-size:.68rem;opacity:.4;margin-top:12px;color:#fff}
-footer .province-mini a{color:inherit;text-decoration:none}
-footer .province-mini a:hover{opacity:1;color:var(--gold)}
 
+/* شريط التسجيل الثابت */
 .sticky-cta{position:fixed;bottom:0;right:0;left:0;background:#fff;border-top:1px solid var(--green-line);padding:10px 14px;display:flex;gap:10px;z-index:50;box-shadow:0 -4px 14px rgba(0,0,0,.08)}
 .sticky-cta a{flex:1;text-align:center;padding:11px 8px;border-radius:10px;font-weight:800;text-decoration:none;font-size:.95rem}
 .sticky-cta .go{background:var(--orange);color:#fff}
@@ -119,10 +141,12 @@ footer .province-mini a:hover{opacity:1;color:var(--gold)}
 
 <div class="hero">
   <div class="wrap">
-    <h1>يا أصحاب البقالات بـكربلاء، سجلوا محلاتكم بعلوة</h1>
-    <p class="lead">اختار منطقتك من القائمة وسجل محلك ببلاش، حتى تستلم طلبات زباين منطقتك على تلفونك. ماكو عمولة والفلوس كاش.</p>
-    <div class="badges"><a href="https://play.google.com/store/apps/details?id=com.alwaa.app" target="_blank" rel="noopener" aria-label="حمّل تطبيق علوة من جوجل بلاي"><img src="/google-play-badge.webp" alt="Get it on Google Play" width="180" height="54" loading="eager" decoding="async"></a>
-      <a href="https://apps.apple.com/us/app/%D8%B9%D9%84%D9%88%D8%A9-%D8%AE%D8%B6%D8%A7%D8%B1-%D9%88%D9%81%D9%88%D8%A7%D9%83%D9%87-%D8%AC%D9%85%D9%84%D8%A9-%D9%88%D9%85%D9%81%D8%B1%D8%AF/id6766648439" target="_blank" rel="noopener" aria-label="حمّل تطبيق علوة من آب ستور"><img src="/app-store-badge.webp" alt="Download on the App Store" width="180" height="54" loading="eager" decoding="async"></a></div>
+    <h1>أصحاب البقالات في كربلاء، سجلوا محلاتكم بعلوة</h1>
+    <p class="lead">اختار منطقتك من القائمة، وسجل محلك مجاناً حتى تستلم طلبات زباين منطقتك على تلفونك. بدون عمولة والدفع كاش.</p>
+    <div class="cta-group">
+      <a class="cta" href="https://play.google.com/store/apps/details?id=com.alwaa.app" target="_blank" rel="noopener">📱 حمّل من جوجل بلاي</a>
+      <a class="cta apple" href="https://apps.apple.com/us/app/%D8%B9%D9%84%D9%88%D8%A9-%D8%AE%D8%B6%D8%A7%D8%B1-%D9%88%D9%81%D9%88%D8%A7%D9%83%D9%87-%D8%AC%D9%85%D9%84%D8%A9-%D9%88%D9%85%D9%81%D8%B1%D8%AF/id6766648439" target="_blank" rel="noopener">🍏 حمّل من آب ستور</a>
+    </div>
   </div>
 </div>
 
