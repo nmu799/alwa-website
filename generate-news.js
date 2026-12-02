@@ -6,15 +6,38 @@ const SUPABASE_ANON_KEY = 'sb_publishable__aROsRno3ozsTymS1KTuGg_yazb3C_U';
 
 const SITE_URL = 'https://alwairaq.com';
 const NEWS_DIR = './docs/news';
+const SITE_NAME = 'علوة نيوز';
 
-// 👇 أسماء الكُتاب وروابط صفحاتهم هنا 👇
+// شعار الناشر: جوجل لا يدعم SVG في الشعار، لذلك نستخدم PNG
+const PUBLISHER_LOGO = `${SITE_URL}/alwa.png`;
+const DEFAULT_IMAGE = `${SITE_URL}/alwa-og.jpg`;
+
+// 👇 أسماء الكُتاب وروابط صفحاتهم (نفس شكل الرابط الموجود في sitemap) 👇
 const AUTHOR_1 = 'أحمد وليد عباس';
-const AUTHOR_1_URL = `${SITE_URL}/authors/ahmed-waleed.html`;
+const AUTHOR_1_URL = `${SITE_URL}/authors/ahmed-waleed`;
 
 const AUTHOR_2 = 'صاحب عادل عباس';
 const AUTHOR_2_ROLE = 'محلل بيانات';
-const AUTHOR_2_URL = `${SITE_URL}/authors/sahib-adel.html`;
+const AUTHOR_2_URL = `${SITE_URL}/authors/sahib-adel`;
 
+// ---------- أدوات مساعدة ----------
+
+// تعقيم النص قبل وضعه داخل HTML أو خصائص meta
+function esc(str) {
+    return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
+// تحويل رابط الصورة إلى رابط مطلق (جوجل يحتاج رابطاً كاملاً)
+function absImage(url) {
+    if (!url) return DEFAULT_IMAGE;
+    if (/^https?:\/\//i.test(url)) return url;
+    return `${SITE_URL}/${String(url).replace(/^\/+/, '')}`;
+}
 
 // دالة جلب البيانات
 async function fetchData(endpoint) {
@@ -44,56 +67,60 @@ async function fetchData(endpoint) {
 // دالة استخراج مسار التاريخ من المقال
 function getArticlePathData(article) {
     if (!article.published_at) return { year: '', month: '', day: '', urlPath: `news/${article.slug}` };
-    
+
     const date = new Date(article.published_at);
     const year = date.getFullYear().toString();
     const month = String(date.getMonth() + 1).padStart(2, '0');
     const day = String(date.getDate()).padStart(2, '0');
-    
+
     return {
         year, month, day,
         urlPath: `news/${year}/${month}/${day}/${article.slug}`
     };
 }
 
-// قالب صفحة المقال الفردي
+// ---------- قالب صفحة المقال الفردي ----------
 function generateArticleHtml(article, categoryName) {
 
     const dateObj = article.published_at ? new Date(article.published_at) : null;
     const dateStr = dateObj ? dateObj.toLocaleDateString('ar-IQ', { year: 'numeric', month: 'long', day: 'numeric' }) : '';
-    
-    const image = article.image_url || `${SITE_URL}/alwa-og.jpg`;
+
+    const image = absImage(article.image_url);
     const pathData = getArticlePathData(article);
     const articleUrl = `${SITE_URL}/${pathData.urlPath}`;
 
-    // بيانات NewsArticle Schema (محدثة لتربط الكاتب بصفحته وتخبر جوجل أنه يعمل لديك)
+    const title = esc(article.title);
+    const excerpt = esc(article.excerpt || '');
+    const published = article.published_at || '';
+    const modified = article.updated_at || article.published_at || '';
+
+    // بيانات NewsArticle Schema
     const articleSchema = {
         "@context": "https://schema.org",
         "@type": "NewsArticle",
-        "headline": article.title,
+        "headline": String(article.title || '').slice(0, 110),
         "description": article.excerpt || "",
         "image": [image],
-        "datePublished": article.published_at,
-        ...(article.updated_at ? { "dateModified": article.updated_at } : {}),
+        ...(published ? { "datePublished": published } : {}),
+        ...(modified ? { "dateModified": modified } : {}),
         "author": [
             {
                 "@type": "Person",
                 "name": AUTHOR_1,
-                "url": AUTHOR_1_URL,
-                "worksFor": { "@type": "NewsMediaOrganization", "name": "علوة نيوز" }
+                "url": AUTHOR_1_URL
             },
             {
                 "@type": "Person",
                 "name": AUTHOR_2,
                 "jobTitle": AUTHOR_2_ROLE,
-                "url": AUTHOR_2_URL,
-                "worksFor": { "@type": "NewsMediaOrganization", "name": "علوة نيوز" }
+                "url": AUTHOR_2_URL
             }
         ],
         "publisher": {
             "@type": "Organization",
-            "name": "علوة نيوز",
-            "logo": { "@type": "ImageObject", "url": `${SITE_URL}/AlwaLogo.svg` }
+            "name": SITE_NAME,
+            "url": `${SITE_URL}/`,
+            "logo": { "@type": "ImageObject", "url": PUBLISHER_LOGO }
         },
         "mainEntityOfPage": { "@type": "WebPage", "@id": articleUrl },
         "inLanguage": "ar"
@@ -101,34 +128,45 @@ function generateArticleHtml(article, categoryName) {
 
     const articleSchemaHtml = JSON.stringify(articleSchema).replace(/</g, '\\u003c');
 
+    const breadcrumbSchema = {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+            { "@type": "ListItem", "position": 1, "name": "الرئيسية", "item": `${SITE_URL}/` },
+            { "@type": "ListItem", "position": 2, "name": SITE_NAME, "item": `${SITE_URL}/news/` },
+            { "@type": "ListItem", "position": 3, "name": article.title }
+        ]
+    };
+    const breadcrumbHtml = JSON.stringify(breadcrumbSchema).replace(/</g, '\\u003c');
+
     return `<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>${article.title} | علوة نيوز</title>
-    <meta name="description" content="${article.excerpt || ''}">
+    <title>${title} | ${SITE_NAME}</title>
+    <meta name="description" content="${excerpt}">
     <meta name="robots" content="index, follow, max-image-preview:large">
+    <meta name="author" content="${esc(AUTHOR_1)}, ${esc(AUTHOR_2)}">
+    <meta name="theme-color" content="#04722b">
     <link rel="canonical" href="${articleUrl}">
-    <meta property="og:title" content="${article.title}">
-    <meta property="og:description" content="${article.excerpt || ''}">
-    <meta property="og:image" content="${image}">
+    <meta property="og:title" content="${title}">
+    <meta property="og:description" content="${excerpt}">
+    <meta property="og:image" content="${esc(image)}">
     <meta property="og:url" content="${articleUrl}">
     <meta property="og:type" content="article">
-    <meta property="og:site_name" content="علوة نيوز">
+    <meta property="og:site_name" content="${SITE_NAME}">
     <meta property="og:locale" content="ar_IQ">
+    ${published ? `<meta property="article:published_time" content="${esc(published)}">` : ''}
+    ${modified ? `<meta property="article:modified_time" content="${esc(modified)}">` : ''}
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="${title}">
+    <meta name="twitter:description" content="${excerpt}">
+    <meta name="twitter:image" content="${esc(image)}">
     <script type="application/ld+json">${articleSchemaHtml}</script>
-    <script type="application/ld+json">
-    {
-        "@context": "https://schema.org",
-        "@type": "BreadcrumbList",
-        "itemListElement": [
-            { "@type": "ListItem", "position": 1, "name": "الرئيسية", "item": "${SITE_URL}/" },
-            { "@type": "ListItem", "position": 2, "name": "علوة نيوز", "item": "${SITE_URL}/news/" },
-            { "@type": "ListItem", "position": 3, "name": ${JSON.stringify(article.title)} }
-        ]
-    }
-    </script>
+    <script type="application/ld+json">${breadcrumbHtml}</script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
     <style>
         :root { --primary: #04722b; --orange: #ff6600; --bg: #f9f9f9; --ink: #1c1f26; }
@@ -139,52 +177,71 @@ function generateArticleHtml(article, categoryName) {
         .container { max-width: 800px; margin: 20px auto; background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
         .cat-badge { display: inline-block; background: #e8f3ec; color: var(--primary); padding: 4px 12px; border-radius: 4px; font-size: 0.9rem; font-weight: bold; margin-bottom: 10px; }
         h1 { color: var(--primary); font-size: 1.8rem; margin-bottom: 10px; line-height: 1.4; }
-        
-        /* 🎨 تنسيق سطر الكتّاب والتاريخ */
+
         .meta { margin-bottom: 20px; border-bottom: 1px solid #eee; padding-bottom: 15px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
-        .author-info { color: #000 !important; font-size: 1.15rem; font-weight: 700; }
+        .author-info { color: #000; font-size: 1.15rem; font-weight: 700; }
+        .author-info a { color: #000; text-decoration: none; }
         .date-info { color: #666; font-size: 0.9rem; }
-        
-        .main-image { width: 100%; border-radius: 8px; margin-bottom: 20px; object-fit: cover; max-height: 500px; }
-        .content { font-size: 1.1rem; color: #333; }
+
+        .main-image { width: 100%; height: auto; border-radius: 8px; margin-bottom: 20px; object-fit: cover; max-height: 500px; }
+        .content { font-size: 1.1rem; color: #333; overflow-wrap: break-word; }
+        .content img, .content video, .content iframe { max-width: 100%; height: auto; }
+        .content table { max-width: 100%; display: block; overflow-x: auto; }
         footer { text-align: center; padding: 20px; color: #666; font-size: 0.9rem; margin-top: 40px; border-top: 1px solid #ddd; }
         footer a { color: var(--primary); text-decoration: none; font-weight: bold; }
+        @media (max-width: 600px) { h1 { font-size: 1.5rem; } .container { margin: 10px; padding: 15px; } }
     </style>
 </head>
 <body>
     <header>
-        <a href="${SITE_URL}">
-            <img src="${SITE_URL}/AlwaLogo.svg" alt="علوة نيوز">
+        <a href="${SITE_URL}/">
+            <img src="${SITE_URL}/AlwaLogo.svg" alt="${SITE_NAME}">
         </a>
     </header>
-    <div class="container">
-        ${categoryName ? `<span class="cat-badge">${categoryName}</span>` : ''}
-        <h1>${article.title}</h1>
-        
-        <!-- 👇 الأسماء الآن قابلة للنقر وتوجه الزائر لصفحة الكاتب 👇 -->
+    <article class="container">
+        ${categoryName ? `<span class="cat-badge">${esc(categoryName)}</span>` : ''}
+        <h1>${title}</h1>
+
         <div class="meta">
             <span class="author-info">
-                اعداد <a href="${AUTHOR_1_URL}" style="color: #000; text-decoration: none;">${AUTHOR_1}</a> 
-                &nbsp;&nbsp;&nbsp; 
-                تحليل بيانات <a href="${AUTHOR_2_URL}" style="color: #000; text-decoration: none;">${AUTHOR_2}</a>
+                اعداد <a href="${AUTHOR_1_URL}" rel="author">${esc(AUTHOR_1)}</a>
+                &nbsp;&nbsp;&nbsp;
+                تحليل بيانات <a href="${AUTHOR_2_URL}" rel="author">${esc(AUTHOR_2)}</a>
             </span>
-            <span class="date-info">📅 ${dateStr}</span>
+            ${dateStr ? `<time class="date-info" datetime="${esc(published)}">📅 ${dateStr}</time>` : ''}
         </div>
-        
-        ${article.image_url ? `<img src="${article.image_url}" alt="${article.title}" class="main-image" fetchpriority="high">` : ''}
+
+        ${article.image_url ? `<img src="${esc(image)}" alt="${title}" class="main-image" fetchpriority="high">` : ''}
         <div class="content">
-            ${article.content}
+            ${article.content || ''}
         </div>
-    </div>
+    </article>
     <footer>
-        <p>جميع الحقوق محفوظة &copy; ${new Date().getFullYear()} <a href="${SITE_URL}">علوة نيوز ALWA</a></p>
+        <p>جميع الحقوق محفوظة &copy; ${new Date().getFullYear()} <a href="${SITE_URL}/">علوة نيوز ALWA</a></p>
         <p><a href="${SITE_URL}/news/">العودة إلى قسم الأخبار</a></p>
     </footer>
 </body>
 </html>`;
 }
 
-// قالب صفحة الأرشيف
+// صفحة تحويل للرابط القديم (/news/slug) لأن _redirects لا يعمل على GitHub Pages
+function generateRedirectHtml(targetUrl) {
+    return `<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>جاري التحويل...</title>
+    <link rel="canonical" href="${targetUrl}">
+    <meta http-equiv="refresh" content="0; url=${targetUrl}">
+    <meta name="robots" content="noindex, follow">
+</head>
+<body>
+    <p>تم نقل هذه الصفحة: <a href="${targetUrl}">اضغط هنا</a></p>
+</body>
+</html>`;
+}
+
+// ---------- قالب صفحة الأرشيف ----------
 function generateIndexHtml(articles, categories) {
     let cards = '';
     let sliderHtml = '';
@@ -195,9 +252,9 @@ function generateIndexHtml(articles, categories) {
             const pathData = getArticlePathData(a);
             sliderHtml += `
             <a href="${SITE_URL}/${pathData.urlPath}" class="slide ${index === 0 ? 'active' : ''}">
-                <img src="${a.image_url || SITE_URL + '/alwa-og.jpg'}" alt="${a.title}" class="slide-img">
+                <img src="${esc(absImage(a.image_url))}" alt="${esc(a.title)}" class="slide-img"${index === 0 ? ' fetchpriority="high"' : ' loading="lazy"'}>
                 <div class="slide-content">
-                    <h2>${a.title}</h2>
+                    <h2>${esc(a.title)}</h2>
                 </div>
             </a>`;
         });
@@ -211,12 +268,12 @@ function generateIndexHtml(articles, categories) {
         const pathData = getArticlePathData(a);
 
         cards += `
-        <a href="${SITE_URL}/${pathData.urlPath}" class="card" data-category="${catId}">
-            ${a.image_url ? `<img src="${a.image_url}" alt="${a.title}">` : ''}
+        <a href="${SITE_URL}/${pathData.urlPath}" class="card" data-category="${esc(catId)}">
+            ${a.image_url ? `<img src="${esc(absImage(a.image_url))}" alt="${esc(a.title)}" loading="lazy">` : ''}
             <div class="card-body">
-                <span class="cat-badge">${catName}</span>
-                <h3>${a.title}</h3>
-                <p>${a.excerpt || ''}</p>
+                <span class="cat-badge">${esc(catName)}</span>
+                <h3>${esc(a.title)}</h3>
+                <p>${esc(a.excerpt || '')}</p>
                 <div class="card-meta">📅 ${dateStr}</div>
             </div>
         </a>`;
@@ -224,7 +281,7 @@ function generateIndexHtml(articles, categories) {
 
     let filterButtons = `<button class="filter-btn active" onclick="filterNews('all', this)">كل الأخبار</button>`;
     categories.forEach(c => {
-        filterButtons += `<button class="filter-btn" onclick="filterNews('${c.id}', this)">${c.name}</button>`;
+        filterButtons += `<button class="filter-btn" onclick="filterNews('${esc(c.id)}', this)">${esc(c.name)}</button>`;
     });
 
     return `<!DOCTYPE html>
@@ -235,12 +292,17 @@ function generateIndexHtml(articles, categories) {
     <title>علوة نيوز | أخبار وأسواق الخضار والفواكه في العراق</title>
     <meta name="description" content="تابع أحدث أخبار الزراعة والإنتاج الزراعي وأسواق الخضار والفواكه والتجارة الزراعية والأمن الغذائي في العراق والوطن العربي عبر علوة نيوز.">
     <meta name="robots" content="index, follow, max-image-preview:large">
+    <meta name="theme-color" content="#04722b">
     <link rel="canonical" href="${SITE_URL}/news/">
     <meta property="og:title" content="علوة نيوز | أخبار الزراعة والأسواق">
     <meta property="og:description" content="أخبار الزراعة والإنتاج وأسواق الخضار والفواكه في العراق والوطن العربي.">
-    <meta property="og:image" content="${SITE_URL}/alwa-og.jpg">
+    <meta property="og:image" content="${DEFAULT_IMAGE}">
     <meta property="og:url" content="${SITE_URL}/news/">
     <meta property="og:type" content="website">
+    <meta property="og:locale" content="ar_IQ">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
     <style>
         :root { --primary: #04722b; --orange: #ff6600; --bg: #f6f7f9; --ink: #1c1f26; }
@@ -284,7 +346,7 @@ function generateIndexHtml(articles, categories) {
         ${cards || '<p style="text-align:center; grid-column: 1/-1;">لا توجد مقالات منشورة بعد.</p>'}
     </div>
     <footer>
-        <p>تابعنا على تطبيق <a href="${SITE_URL}">علوة ALWA</a></p>
+        <p>تابعنا على تطبيق <a href="${SITE_URL}/">علوة ALWA</a></p>
     </footer>
     <script>
         let currentSlide = 0;
@@ -316,17 +378,15 @@ function generateIndexHtml(articles, categories) {
 // دالة لحذف محتويات المجلد (عدا index.html في الجذر)
 function cleanOldArticles(directory) {
     if (!fs.existsSync(directory)) return;
-    
+
     const items = fs.readdirSync(directory);
     for (const item of items) {
         const fullPath = path.join(directory, item);
         if (item === 'index.html') continue; // لا تمسح صفحة الأرشيف
-        
+
         if (fs.lstatSync(fullPath).isDirectory()) {
-            // إذا كان مجلداً (مثل مجلد السنة أو الشهر)، امسحه بالكامل
             fs.rmSync(fullPath, { recursive: true, force: true });
         } else if (item.endsWith('.html')) {
-            // إذا كان ملف مقال قديم في الجذر، امسحه
             fs.unlinkSync(fullPath);
         }
     }
@@ -336,7 +396,7 @@ function cleanOldArticles(directory) {
 async function main() {
     console.log('جاري جلب البيانات...');
 
-    const articles = await fetchData('articles?status=eq.published&select=*&order=published_at.desc&limit=5000');
+    const articles = await fetchData('articles?status=eq.published&select=*&order=published_at.desc');
     const categories = await fetchData('categories?select=*');
 
     // آلية الحماية
@@ -351,7 +411,7 @@ async function main() {
         fs.mkdirSync(NEWS_DIR, { recursive: true });
     }
 
-    // تنظيف المقالات القديمة (والمجلدات القديمة للتواريخ)
+    // تنظيف المقالات القديمة
     cleanOldArticles(NEWS_DIR);
 
     // إنشاء صفحات المقالات في مجلدات التاريخ
@@ -362,15 +422,23 @@ async function main() {
         const html = generateArticleHtml(article, cat ? cat.name : '');
         const pathData = getArticlePathData(article);
 
-        // تحديد مسار المجلد: docs/news/2026/12/02/
         let targetDir = NEWS_DIR;
         if (pathData.year) {
             targetDir = path.join(NEWS_DIR, pathData.year, pathData.month, pathData.day);
-            fs.mkdirSync(targetDir, { recursive: true }); // إنشاء المجلدات إذا لم تكن موجودة
+            fs.mkdirSync(targetDir, { recursive: true });
         }
 
-        // كتابة الملف داخل المجلد الجديد
         fs.writeFileSync(path.join(targetDir, `${article.slug}.html`), html, 'utf8');
+
+        // صفحة تحويل للرابط القديم /news/slug (تعمل على GitHub Pages)
+        if (pathData.year) {
+            fs.writeFileSync(
+                path.join(NEWS_DIR, `${article.slug}.html`),
+                generateRedirectHtml(`${SITE_URL}/${pathData.urlPath}`),
+                'utf8'
+            );
+        }
+
         console.log(`✅ تم إنشاء صفحة: ${pathData.urlPath}.html`);
     });
 
@@ -379,21 +447,17 @@ async function main() {
     fs.writeFileSync(path.join(NEWS_DIR, 'index.html'), indexHtml, 'utf8');
     console.log('✅ تم إنشاء صفحة الأرشيف الرئيسية news/index.html');
 
-    // =====================================================================
-    // 🚀 إنشاء ملف _redirects لتحويل الروابط القديمة
-    // =====================================================================
+    // ملف _redirects (يعمل على Netlify فقط)
     let redirectsContent = '';
     articles.forEach(article => {
         const pathData = getArticlePathData(article);
         if (pathData.year) {
-            // يحول الرابط القديم (/news/slug) إلى الجديد (/news/YYYY/MM/DD/slug)
             redirectsContent += `/news/${article.slug}  /${pathData.urlPath}  301\n`;
         }
     });
-    
-    // حفظ ملف التوجيه في المجلد الرئيسي docs (بجوار index.html الرئيسي للموقع)
+
     fs.writeFileSync(path.join('./docs', '_redirects'), redirectsContent, 'utf8');
-    console.log('✅ تم إنشاء ملف _redirects لتحويل الروابط القديمة بنجاح');
+    console.log('✅ تم إنشاء ملف _redirects');
 }
 
 main().catch(error => {
