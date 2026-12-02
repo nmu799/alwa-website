@@ -11,6 +11,10 @@ permissions:
   contents: write
   actions: write
 
+concurrency:
+  group: alwa-build
+  cancel-in-progress: false
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -25,6 +29,11 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '20'
+
+      - name: نسخ صفحات المؤلفين
+        run: |
+          mkdir -p docs/authors
+          cp -r authors/* docs/authors/ 2>/dev/null || true
 
       - name: توليد الصفحات
         run: |
@@ -44,10 +53,6 @@ jobs:
           cp news-admin.html docs/ 2>/dev/null || true
           cp -r chat docs/ 2>/dev/null || true
           cp chat-icon.svg docs/ 2>/dev/null || true
-          
-          # نسخ محتويات مجلد الكتّاب بدقة
-          mkdir -p docs/authors
-          cp -r authors/* docs/authors/ 2>/dev/null || true
 
           # الصور — أضف webp
           cp *.png docs/ 2>/dev/null || true
