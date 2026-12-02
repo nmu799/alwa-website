@@ -44,8 +44,9 @@ jobs:
           cp -r chat docs/ 2>/dev/null || true
           cp chat-icon.svg docs/ 2>/dev/null || true
           
-          # 👇 السطر الجديد لنسخ مجلد الكتّاب 👇
-          cp -r authors docs/ 2>/dev/null || true
+          # 👇 التعديل الجديد لنسخ محتويات مجلد الكتّاب بدقة 👇
+          mkdir -p docs/authors
+          cp -r authors/* docs/authors/ 2>/dev/null || true
 
           # الصور — أضف webp
           cp *.png docs/ 2>/dev/null || true
