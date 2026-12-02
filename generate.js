@@ -2,9 +2,24 @@
 const fs = require('fs');
 const path = require('path');
 const regions = require('./regions.json');
+const sizeOf = require('image-size');
 
 const SITE = 'https://alwairaq.com';
 const OUT = './docs';
+
+// قراءة أبعاد الصورة الفعلية من الملف وقت البناء (لتقليل CLS)
+const DIM_CACHE = {};
+function dims(f) {
+  if (!DIM_CACHE[f]) {
+    try {
+      const r = sizeOf(path.join(__dirname, f));
+      DIM_CACHE[f] = `width="${r.width}" height="${r.height}"`;
+    } catch (e) {
+      DIM_CACHE[f] = 'width="300" height="300"';
+    }
+  }
+  return DIM_CACHE[f];
+}
 
 const KURDISH_GOVS = ['erbil', 'sulaymaniyah', 'duhok', 'halabja'];
 const GOV_NAMES_KU = {
@@ -213,7 +228,7 @@ footer a{color:#f1c548}
 function cardAr(p,areaName,isFirst){
   const loadAttr = isFirst ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"';
   return `<div class="card">
-  <img src="/${p.f}" alt="${p.ar} في ${areaName} — علوة ALWA" ${loadAttr} width="300" height="300" decoding="async">
+  <img src="/${p.f}" alt="${p.ar} طازج للتوصيل في ${areaName} — علوة ALWA" ${loadAttr} ${dims(p.f)} decoding="async">
   <div class="name">${p.ar}</div>
   <div class="note">السعر والتوفر يؤكدهما البقال</div>
 </div>`;
@@ -222,7 +237,7 @@ function cardAr(p,areaName,isFirst){
 function cardKu(p,areaName,isFirst){
   const loadAttr = isFirst ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"';
   return `<div class="card">
-  <img src="/${p.f}" alt="${p.ku} لە ${areaName} — عەلوە ALWA" ${loadAttr} width="300" height="300" decoding="async">
+  <img src="/${p.f}" alt="${p.ku}ی تازە بۆ گەیاندن لە ${areaName} — عەلوە ALWA" ${loadAttr} ${dims(p.f)} decoding="async">
   <div class="name">${p.ku}</div>
   <div class="note">نرخ و بەردەستبوون لەلایەن بەقال پشتڕاست دەکرێتەوە</div>
 </div>`;
@@ -273,7 +288,7 @@ ${kuLink}
   "url":"${SITE}/iraq/${gov.g}/${area.s}/",
   "inLanguage":"ar",
   "isPartOf":{"@type":"WebSite","name":"علوة ALWA","url":"${SITE}/"},
-  "publisher":{"@type":"Organization","name":"علوة ALWA","url":"${SITE}/","logo":"${SITE}/alwa.png"},
+  "publisher":{"@type":"Organization","name":"علوة ALWA","url":"${SITE}/","logo":{"@type":"ImageObject","url":"${SITE}/alwa.png"}},
   "primaryImageOfPage":{"@type":"ImageObject","url":"${SITE}/${heroProduct.f}"},
   "about":{"@type":"Place","name":"${area.n}، ${gov.ga}، العراق"}
 }
@@ -425,7 +440,7 @@ function makeKuPage(gov,area,govNameKu){
   "url":"${SITE}/ckb/iraq/${gov.g}/${area.s}/",
   "inLanguage":"ckb",
   "isPartOf":{"@type":"WebSite","name":"عەلوە ALWA","url":"${SITE}/"},
-  "publisher":{"@type":"Organization","name":"عەلوە ALWA","url":"${SITE}/","logo":"${SITE}/alwa.png"},
+  "publisher":{"@type":"Organization","name":"عەلوە ALWA","url":"${SITE}/","logo":{"@type":"ImageObject","url":"${SITE}/alwa.png"}},
   "primaryImageOfPage":{"@type":"ImageObject","url":"${SITE}/${heroProduct.f}"},
   "about":{"@type":"Place","name":"${area.n}، ${govNameKu}، عێراق"}
 }
