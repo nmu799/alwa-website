@@ -30,6 +30,9 @@ jobs:
         with:
           node-version: '20'
 
+      - name: تثبيت الاعتماديات
+        run: npm install --no-audit --no-fund
+
       - name: نسخ صفحات المؤلفين
         run: |
           mkdir -p docs/authors
@@ -54,7 +57,7 @@ jobs:
           cp -r chat docs/ 2>/dev/null || true
           cp chat-icon.svg docs/ 2>/dev/null || true
 
-          # الصور — أضف webp
+          # الصور
           cp *.png docs/ 2>/dev/null || true
           cp *.jpg docs/ 2>/dev/null || true
           cp *.jpeg docs/ 2>/dev/null || true
@@ -69,7 +72,5 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add docs/
           git commit -m "تحديث تلقائي للصفحات [skip actions]" || echo "لا تغييرات"
-          # سحب التحديثات ودمجها لتفادي التضارب
           git pull origin main --rebase -X theirs
-          # الرفع بدون إجبار (Force)
           git push origin main
