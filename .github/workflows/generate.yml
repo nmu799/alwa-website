@@ -33,7 +33,7 @@ jobs:
       - name: تثبيت الاعتماديات
         run: npm install --no-audit --no-fund
 
-      - name: توليد الصفحات (الخضار والمحافظات)
+      - name: توليد الصفحات (الأخبار، الخضار، المحافظات)
         run: |
           node generate.js
           node generate-world.js
@@ -41,18 +41,10 @@ jobs:
           node sitemap.js
           node generate-news.js
 
-      - name: نسخ صفحات المؤلفين (طريقة قسرية لضمان التحديث)
+      - name: نسخ صفحات المؤلفين
         run: |
-          # حذف المجلد القديم بالكامل لضمان عدم وجود ملفات معلقة
-          rm -rf docs/authors
-          # نسخ المجلد الجديد من الجذر
-          cp -r authors docs/
-          
-          # --- خطوات للتحقق (ستظهر في سجل التشغيل) ---
-          echo "=== محتويات مجلد docs/authors بعد النسخ ==="
-          ls -la docs/authors/
-          echo "=== البحث عن كلمة twitter في ملف صاحب عادل ==="
-          grep -i "twitter" docs/authors/sahib-adel.html || echo "⚠️ لم يتم العثور على كلمة twitter في الملف!"
+          mkdir -p docs/authors
+          cp -a authors/. docs/authors/ 2>/dev/null || true
 
       - name: نسخ ملفات الموقع الرئيسية إلى docs
         run: |
@@ -64,7 +56,8 @@ jobs:
           cp news-admin.html docs/ 2>/dev/null || true
           cp -r chat docs/ 2>/dev/null || true
           cp chat-icon.svg docs/ 2>/dev/null || true
-
+          
+          # الصور
           cp *.png docs/ 2>/dev/null || true
           cp *.jpg docs/ 2>/dev/null || true
           cp *.jpeg docs/ 2>/dev/null || true
@@ -85,9 +78,10 @@ jobs:
           else
             git commit -m "تحديث تلقائي للصفحات [skip actions]"
             
+            # تنظيف الملفات المؤقتة (node_modules) لمنع تعارضات Git
             git clean -fd
             
-            # استخدام ours لضمان عدم مسح التحديث الجديد
+            # سحب التحديثات مع الحفاظ على الأولوية لملفاتنا المحلية
             git pull origin main --no-rebase -X ours
             git push origin main
           fi
