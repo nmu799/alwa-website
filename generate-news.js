@@ -554,11 +554,12 @@ async function main() {
     console.log(`✅ تم إنشاء suggestions.json (${suggestions.length} مقال)`);
 
     // ملف _redirects (يعمل على Netlify فقط)
+    // العلامة ! بعد 301 تفرض التحويل حتى لو وُجد ملف فعلي على الرابط القديم
     let redirectsContent = '';
     articles.forEach(article => {
         const pathData = getArticlePathData(article);
         if (pathData.year) {
-            redirectsContent += `/news/${article.slug}  /${pathData.urlPath}  301\n`;
+            redirectsContent += `/news/${article.slug}  /${pathData.urlPath}  301!\n`;
         }
     });
 
