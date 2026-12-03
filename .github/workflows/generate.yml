@@ -36,7 +36,6 @@ jobs:
       - name: نسخ صفحات المؤلفين
         run: |
           mkdir -p docs/authors
-          # تم تعديل هذا السطر لنسخ كل شيء داخل المجلد (بما فيها الملفات المخفية)
           cp -a authors/. docs/authors/ 2>/dev/null || true
 
       - name: توليد الصفحات
@@ -58,7 +57,6 @@ jobs:
           cp -r chat docs/ 2>/dev/null || true
           cp chat-icon.svg docs/ 2>/dev/null || true
 
-          # الصور
           cp *.png docs/ 2>/dev/null || true
           cp *.jpg docs/ 2>/dev/null || true
           cp *.jpeg docs/ 2>/dev/null || true
@@ -72,17 +70,18 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           
-          # إضافة جميع التغييرات (بما فيها الملفات الجديدة مثل صاحب عادل)
+          # إضافة جميع التغييرات
           git add -A
           
-          # التحقق من وجود تغييرات قبل عمل Commit لتجنب الأخطاء
           if git diff --staged --quiet; then
             echo "لا توجد تغييرات جديدة لحفظها"
           else
             git commit -m "تحديث تلقائي للصفحات [skip actions]"
             
-            # سحب التحديثات من الريموت مع إعطاء الأولوية القصوى لملفاتنا المحلية
-            # (تم تغيير theirs إلى ours وإزالة rebase لمنع مسح الملفات الجديدة)
+            # هذا الأمر يقوم بحذف مجلد node_modules المزعج من السيرفر قبل السحب
+            git clean -fd
+            
+            # سحب التحديثات مع إعطاء الأولوية لملفاتنا
             git pull origin main --no-rebase -X ours
             git push origin main
           fi
