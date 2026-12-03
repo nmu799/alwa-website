@@ -12,13 +12,13 @@ const SITE_NAME = 'علوة نيوز';
 const PUBLISHER_LOGO = `${SITE_URL}/alwa.png`;
 const DEFAULT_IMAGE = `${SITE_URL}/alwa-og.jpg`;
 
-// 👇 أسماء الكُتاب وروابط صفحاتهم (يجب أن تطابق canonical في صفحة المؤلف حرفياً) 👇
+// 👇 أسماء الكُتاب وروابط صفحاتهم (تم إضافة .html لتعمل بشكل صحيح) 👇
 const AUTHOR_1 = 'أحمد وليد عباس';
-const AUTHOR_1_URL = `${SITE_URL}/authors/ahmed-waleed`;
+const AUTHOR_1_URL = `${SITE_URL}/authors/ahmed-waleed.html`;
 
 const AUTHOR_2 = 'صاحب عادل عباس';
 const AUTHOR_2_ROLE = 'محلل بيانات';
-const AUTHOR_2_URL = `${SITE_URL}/authors/sahib-adel`;
+const AUTHOR_2_URL = `${SITE_URL}/authors/sahib-adel.html`;
 
 // ---------- أدوات مساعدة ----------
 
@@ -318,7 +318,7 @@ function generateArticleHtml(article, categoryName) {
 </html>`;
 }
 
-// صفحة تحويل للرابط القديم (/news/slug) لأن _redirects لا يعمل على GitHub Pages
+// صفحة تحويل للرابط القديم (/news/slug)
 function generateRedirectHtml(targetUrl) {
     return `<!DOCTYPE html>
 <html lang="ar" dir="rtl">
@@ -524,7 +524,7 @@ async function main() {
 
         fs.writeFileSync(path.join(targetDir, `${article.slug}.html`), html, 'utf8');
 
-        // صفحة تحويل للرابط القديم /news/slug (تعمل على GitHub Pages)
+        // صفحة تحويل للرابط القديم /news/slug
         if (pathData.year) {
             fs.writeFileSync(
                 path.join(NEWS_DIR, `${article.slug}.html`),
@@ -553,8 +553,7 @@ async function main() {
     fs.writeFileSync(path.join(NEWS_DIR, 'suggestions.json'), JSON.stringify(suggestions), 'utf8');
     console.log(`✅ تم إنشاء suggestions.json (${suggestions.length} مقال)`);
 
-    // ملف _redirects (يعمل على Netlify فقط)
-    // العلامة ! بعد 301 تفرض التحويل حتى لو وُجد ملف فعلي على الرابط القديم
+    // ملف _redirects (يعمل على Netlify)
     let redirectsContent = '';
     articles.forEach(article => {
         const pathData = getArticlePathData(article);
