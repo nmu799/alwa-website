@@ -33,18 +33,26 @@ jobs:
       - name: تثبيت الاعتماديات
         run: npm install --no-audit --no-fund
 
-      - name: نسخ صفحات المؤلفين
-        run: |
-          mkdir -p docs/authors
-          cp -a authors/. docs/authors/ 2>/dev/null || true
-
-      - name: توليد الصفحات
+      - name: توليد الصفحات (الخضار والمحافظات)
         run: |
           node generate.js
           node generate-world.js
           node generate-sellers.js
           node sitemap.js
           node generate-news.js
+
+      - name: نسخ صفحات المؤلفين (طريقة قسرية لضمان التحديث)
+        run: |
+          # حذف المجلد القديم بالكامل لضمان عدم وجود ملفات معلقة
+          rm -rf docs/authors
+          # نسخ المجلد الجديد من الجذر
+          cp -r authors docs/
+          
+          # --- خطوات للتحقق (ستظهر في سجل التشغيل) ---
+          echo "=== محتويات مجلد docs/authors بعد النسخ ==="
+          ls -la docs/authors/
+          echo "=== البحث عن كلمة twitter في ملف صاحب عادل ==="
+          grep -i "twitter" docs/authors/sahib-adel.html || echo "⚠️ لم يتم العثور على كلمة twitter في الملف!"
 
       - name: نسخ ملفات الموقع الرئيسية إلى docs
         run: |
@@ -70,7 +78,6 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           
-          # إضافة جميع التغييرات
           git add -A
           
           if git diff --staged --quiet; then
@@ -78,10 +85,9 @@ jobs:
           else
             git commit -m "تحديث تلقائي للصفحات [skip actions]"
             
-            # هذا الأمر يقوم بحذف مجلد node_modules المزعج من السيرفر قبل السحب
             git clean -fd
             
-            # سحب التحديثات مع إعطاء الأولوية لملفاتنا
+            # استخدام ours لضمان عدم مسح التحديث الجديد
             git pull origin main --no-rebase -X ours
             git push origin main
           fi
