@@ -80,30 +80,30 @@ async function fetchData(endpoint) {
     }
 }
 
-// جلب إحصائيات مشاهدات المقالات من Supabase
+// جلب إحصائيات مشاهدات المقالات باستخدام الدالة الجديدة
 async function fetchViewStats() {
     try {
-        const res = await fetch(
-            `${SUPABASE_URL}/rest/v1/blog_stats?select=slug,views&limit=5000`,
-            {
-                headers: {
-                    'apikey': SUPABASE_ANON_KEY,
-                    'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
-                }
-            }
-        );
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/get_blog_views`, {
+            method: 'POST',
+            headers: {
+                'apikey': SUPABASE_ANON_KEY,
+                'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({})
+        });
 
         if (!res.ok) {
             console.error('فشل جلب إحصائيات المشاهدات:', res.status);
-            return [];
+            return {};
         }
 
         const data = await res.json();
-        return Array.isArray(data) ? data : [];
+        return data || {};
 
     } catch (error) {
         console.error('فشل الاتصال بإحصائيات المشاهدات:', error.message);
-        return [];
+        return {};
     }
 }
 
@@ -1425,31 +1425,28 @@ function generateIndexHtml(articles, categories) {
 
     </script>
 
-    <!-- سكريبت تحديث أرقام المشاهدات في الأرشيف مباشرة من قاعدة البيانات -->
+    <!-- سكريبت تحديث أرقام المشاهدات في الأرشيف باستخدام الدالة الجديدة -->
     <script>
     document.addEventListener("DOMContentLoaded", function() {
-        fetch('${SUPABASE_URL}/rest/v1/blog_stats?select=slug,views', {
+        fetch('${SUPABASE_URL}/rest/v1/rpc/get_blog_views', {
+            method: 'POST',
             headers: {
                 'apikey': '${SUPABASE_ANON_KEY}',
-                'Authorization': 'Bearer ${SUPABASE_ANON_KEY}'
-            }
+                'Authorization': 'Bearer ${SUPABASE_ANON_KEY}',
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({})
         })
         .then(function(res) { return res.json(); })
         .then(function(data) {
-            if (!Array.isArray(data)) return;
+            if (!data || typeof data !== 'object') return;
             
-            var statsMap = {};
-            data.forEach(function(s) {
-                statsMap[s.slug] = s.views;
-            });
-
             document.querySelectorAll('.archive-views').forEach(function(el) {
                 var slug = el.getAttribute('data-slug');
-                if (slug && statsMap[slug] !== undefined) {
+                if (slug && data[slug] !== undefined) {
                     var numEl = el.querySelector('.views-number');
                     if (numEl) {
-                        // تم إزالة كلمة "مشاهدة" من هنا
-                        numEl.textContent = statsMap[slug].toLocaleString('ar-EG');
+                        numEl.textContent = Number(data[slug]).toLocaleString('ar-EG');
                     }
                 }
             });
@@ -1518,20 +1515,11 @@ async function main() {
     }
 
     // جلب إحصائيات المشاهدات
-    // فشل جلب الإحصائيات لا يوقف إنشاء المقالات
-
     const stats = await fetchViewStats();
-
-    articles._viewStats = {};
-
-    (stats || []).forEach(s => {
-
-        articles._viewStats[s.slug] = Number(s.views || 0);
-
-    });
+    articles._viewStats = stats; // stats is now an object { slug: views }
 
     console.log(
-        `تم جلب إحصائيات ${stats.length} مقال.`
+        `تم جلب إحصائيات المشاهدات لـ ${Object.keys(stats).length} مقال.`
     );
 
     console.log(
