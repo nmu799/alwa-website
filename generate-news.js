@@ -1,4 +1,3 @@
-
 const fs = require('fs');
 const path = require('path');
 
@@ -712,6 +711,7 @@ function generateArticleHtml(article, categoryName, allArticles) {
                 <div class="view-stats" title="عدد المشاهدات">
                     <span class="eye-icon" aria-hidden="true"></span>
                     <span id="view-counter" data-slug="${esc(article.slug)}">${viewsCount.toLocaleString('ar-EG')}</span>
+                    <span>مشاهدة</span>
                 </div>
             </div>
 
@@ -761,7 +761,7 @@ function generateArticleHtml(article, categoryName, allArticles) {
 
             headers: {
                 'apikey': '${SUPABASE_ANON_KEY}',
-                'Authorization': 'Bearer ${SUPABASE_ANON_KEY}',
+                'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
                 'Content-Type': 'application/json'
             },
 
@@ -981,11 +981,11 @@ function generateIndexHtml(articles, categories) {
                         ${esc(catName)}
                     </span>
 
-                    <span class="archive-views" title="عدد المشاهدات">
+                    <span class="archive-views" title="عدد المشاهدات" data-slug="${esc(a.slug)}">
 
                         <span class="eye-icon" aria-hidden="true"></span>
 
-                        <span>${views.toLocaleString('ar-EG')}</span>
+                        <span class="views-number">${views.toLocaleString('ar-EG')} مشاهدة</span>
 
                     </span>
 
@@ -1424,6 +1424,40 @@ function generateIndexHtml(articles, categories) {
 
         }
 
+    </script>
+
+    <!-- سكريبت تحديث أرقام المشاهدات في الأرشيف مباشرة من قاعدة البيانات -->
+    <script>
+    (function() {
+        fetch('${SUPABASE_URL}/rest/v1/blog_stats?select=slug,views', {
+            headers: {
+                'apikey': '${SUPABASE_ANON_KEY}',
+                'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
+            }
+        })
+        .then(function(res) { return res.json(); })
+        .then(function(data) {
+            if (!Array.isArray(data)) return;
+            
+            var statsMap = {};
+            data.forEach(function(s) {
+                statsMap[s.slug] = s.views;
+            });
+
+            document.querySelectorAll('.archive-views').forEach(function(el) {
+                var slug = el.getAttribute('data-slug');
+                if (slug && statsMap[slug] !== undefined) {
+                    var numEl = el.querySelector('.views-number');
+                    if (numEl) {
+                        numEl.textContent = statsMap[slug].toLocaleString('ar-EG') + ' مشاهدة';
+                    }
+                }
+            });
+        })
+        .catch(function(err) {
+            console.error('فشل تحديث عدادات الأرشيف:', err);
+        });
+    })();
     </script>
 
 </body>
