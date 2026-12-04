@@ -711,7 +711,6 @@ function generateArticleHtml(article, categoryName, allArticles) {
                 <div class="view-stats" title="عدد المشاهدات">
                     <span class="eye-icon" aria-hidden="true"></span>
                     <span id="view-counter" data-slug="${esc(article.slug)}">${viewsCount.toLocaleString('ar-EG')}</span>
-                    <span>مشاهدة</span>
                 </div>
             </div>
 
@@ -985,7 +984,7 @@ function generateIndexHtml(articles, categories) {
 
                         <span class="eye-icon" aria-hidden="true"></span>
 
-                        <span class="views-number">${views.toLocaleString('ar-EG')} مشاهدة</span>
+                        <span class="views-number">${views.toLocaleString('ar-EG')}</span>
 
                     </span>
 
@@ -1428,7 +1427,7 @@ function generateIndexHtml(articles, categories) {
 
     <!-- سكريبت تحديث أرقام المشاهدات في الأرشيف مباشرة من قاعدة البيانات -->
     <script>
-    (function() {
+    document.addEventListener("DOMContentLoaded", function() {
         fetch('${SUPABASE_URL}/rest/v1/blog_stats?select=slug,views', {
             headers: {
                 'apikey': '${SUPABASE_ANON_KEY}',
@@ -1449,7 +1448,8 @@ function generateIndexHtml(articles, categories) {
                 if (slug && statsMap[slug] !== undefined) {
                     var numEl = el.querySelector('.views-number');
                     if (numEl) {
-                        numEl.textContent = statsMap[slug].toLocaleString('ar-EG') + ' مشاهدة';
+                        // تم إزالة كلمة "مشاهدة" من هنا
+                        numEl.textContent = statsMap[slug].toLocaleString('ar-EG');
                     }
                 }
             });
@@ -1457,7 +1457,7 @@ function generateIndexHtml(articles, categories) {
         .catch(function(err) {
             console.error('فشل تحديث عدادات الأرشيف:', err);
         });
-    })();
+    });
     </script>
 
 </body>
