@@ -33,18 +33,19 @@ jobs:
       - name: تثبيت الاعتماديات
         run: npm install --no-audit --no-fund
 
-      - name: توليد الصفحات (الأخبار، الخضار، المحافظات)
+      - name: توليد الصفحات (الخضار، الدول، البقالين، الأخبار)
         run: |
           node generate.js
           node generate-world.js
           node generate-sellers.js
-          node sitemap.js
           node generate-news.js
 
-      - name: نسخ صفحات المؤلفين
+      - name: نسخ صفحات المؤلفين وصفحة عن علوة
         run: |
           mkdir -p docs/authors
           cp -a authors/. docs/authors/ 2>/dev/null || true
+          mkdir -p docs/about-alwa
+          cp -a about-alwa/. docs/about-alwa/ 2>/dev/null || true
 
       - name: نسخ ملفات الموقع الرئيسية إلى docs
         run: |
@@ -56,7 +57,7 @@ jobs:
           cp news-admin.html docs/ 2>/dev/null || true
           cp -r chat docs/ 2>/dev/null || true
           cp chat-icon.svg docs/ 2>/dev/null || true
-          
+
           # الصور
           cp *.png docs/ 2>/dev/null || true
           cp *.jpg docs/ 2>/dev/null || true
@@ -66,21 +67,28 @@ jobs:
           cp *.pdf docs/ 2>/dev/null || true
           cp *.ico docs/ 2>/dev/null || true
 
+      - name: توليد خريطة الموقع (بعد نسخ كل الصفحات)
+        run: node sitemap.js
+
       - name: حفظ الصفحات المُولّدة في المستودع
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          
+
+          # إزالة node_modules و package-lock.json من التتبع (مرة واحدة، ولا يضر تكرارها)
+          git rm -r --cached --quiet node_modules 2>/dev/null || true
+          git rm --cached --quiet package-lock.json 2>/dev/null || true
+
           git add -A
-          
+
           if git diff --staged --quiet; then
             echo "لا توجد تغييرات جديدة لحفظها"
           else
             git commit -m "تحديث تلقائي للصفحات [skip actions]"
-            
+
             # تنظيف الملفات المؤقتة (node_modules) لمنع تعارضات Git
             git clean -fd
-            
+
             # سحب التحديثات مع الحفاظ على الأولوية لملفاتنا المحلية
             git pull origin main --no-rebase -X ours
             git push origin main
