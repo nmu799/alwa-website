@@ -415,7 +415,7 @@
 
                         <span class="eye-icon" aria-hidden="true"></span>
 
-                        <span class="views-number">٠</span>
+                        <span class="views-number">٥٦</span>
 
                     </span>
 
@@ -450,7 +450,7 @@
 
                         <span class="eye-icon" aria-hidden="true"></span>
 
-                        <span class="views-number">٠</span>
+                        <span class="views-number">٣</span>
 
                     </span>
 
@@ -485,7 +485,7 @@
 
                         <span class="eye-icon" aria-hidden="true"></span>
 
-                        <span class="views-number">٠</span>
+                        <span class="views-number">١</span>
 
                     </span>
 
@@ -520,7 +520,7 @@
 
                         <span class="eye-icon" aria-hidden="true"></span>
 
-                        <span class="views-number">٠</span>
+                        <span class="views-number">١٦</span>
 
                     </span>
 
@@ -590,7 +590,7 @@
 
                         <span class="eye-icon" aria-hidden="true"></span>
 
-                        <span class="views-number">٠</span>
+                        <span class="views-number">١</span>
 
                     </span>
 
@@ -625,7 +625,7 @@
 
                         <span class="eye-icon" aria-hidden="true"></span>
 
-                        <span class="views-number">٠</span>
+                        <span class="views-number">٣</span>
 
                     </span>
 
@@ -836,7 +836,7 @@
 
                         <span class="eye-icon" aria-hidden="true"></span>
 
-                        <span class="views-number">٠</span>
+                        <span class="views-number">٧</span>
 
                     </span>
 
@@ -1151,7 +1151,7 @@
 
                         <span class="eye-icon" aria-hidden="true"></span>
 
-                        <span class="views-number">٠</span>
+                        <span class="views-number">٢</span>
 
                     </span>
 
@@ -1542,31 +1542,28 @@
 
     </script>
 
-    <!-- سكريبت تحديث أرقام المشاهدات في الأرشيف مباشرة من قاعدة البيانات -->
+    <!-- سكريبت تحديث أرقام المشاهدات في الأرشيف باستخدام الدالة الجديدة -->
     <script>
     document.addEventListener("DOMContentLoaded", function() {
-        fetch('https://biaasenkbydtmyqbtvzx.supabase.co/rest/v1/blog_stats?select=slug,views', {
+        fetch('https://biaasenkbydtmyqbtvzx.supabase.co/rest/v1/rpc/get_blog_views', {
+            method: 'POST',
             headers: {
                 'apikey': 'sb_publishable__aROsRno3ozsTymS1KTuGg_yazb3C_U',
-                'Authorization': 'Bearer sb_publishable__aROsRno3ozsTymS1KTuGg_yazb3C_U'
-            }
+                'Authorization': 'Bearer sb_publishable__aROsRno3ozsTymS1KTuGg_yazb3C_U',
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({})
         })
         .then(function(res) { return res.json(); })
         .then(function(data) {
-            if (!Array.isArray(data)) return;
+            if (!data || typeof data !== 'object') return;
             
-            var statsMap = {};
-            data.forEach(function(s) {
-                statsMap[s.slug] = s.views;
-            });
-
             document.querySelectorAll('.archive-views').forEach(function(el) {
                 var slug = el.getAttribute('data-slug');
-                if (slug && statsMap[slug] !== undefined) {
+                if (slug && data[slug] !== undefined) {
                     var numEl = el.querySelector('.views-number');
                     if (numEl) {
-                        // تم إزالة كلمة "مشاهدة" من هنا
-                        numEl.textContent = statsMap[slug].toLocaleString('ar-EG');
+                        numEl.textContent = Number(data[slug]).toLocaleString('ar-EG');
                     }
                 }
             });
