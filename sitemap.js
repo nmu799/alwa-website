@@ -57,13 +57,13 @@ function toYMD(value) {
     return baghdadFmt.format(d);
 }
 
-// مسار المقال: يجب أن يطابق تماماً ما يولّده generate-news.js
+// مسار المقال بتوقيت UTC: يجب أن يطابق تماماً getArticlePathData في generate-news.js
 function articlePath(article) {
     if (!article.published_at) return `/news/${article.slug}`;
     const d = new Date(article.published_at);
-    const y = d.getFullYear();
-    const m = String(d.getMonth() + 1).padStart(2, '0');
-    const day = String(d.getDate()).padStart(2, '0');
+    const y = d.getUTCFullYear();
+    const m = String(d.getUTCMonth() + 1).padStart(2, '0');
+    const day = String(d.getUTCDate()).padStart(2, '0');
     return `/news/${y}/${m}/${day}/${article.slug}`;
 }
 
@@ -90,6 +90,7 @@ async function generateSitemap() {
     const sellersDate   = gitDate('generate-sellers.js', 'regions.json');
     const worldDate     = gitDate('generate-world.js', 'world-regions.json');
     const homeDate      = gitDate('index.html');
+    const aboutExists   = fs.existsSync('./about-alwa/index.html') || fs.existsSync('./docs/about-alwa/index.html');
     const aboutDate     = gitDate('about-alwa');
 
     // جلب المقالات أولاً
@@ -116,8 +117,7 @@ async function generateSitemap() {
     });
 
     let xml = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
-        xmlns:xhtml="http://www.w3.org/1999/xhtml">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 
 <url>
 <loc>${SITE}/</loc>
@@ -132,16 +132,24 @@ async function generateSitemap() {
 <priority>0.9</priority>
 <changefreq>daily</changefreq>
 </url>
+`;
 
+    // الرئيسية والأخبار
+    let total = 2;
+
+    // صفحة الهوية الرسمية لعلوة (تُضاف فقط إذا كانت موجودة فعلاً)
+    if (aboutExists) {
+        xml += `
 <url>
 <loc>${SITE}/about-alwa/</loc>
 <lastmod>${aboutDate}</lastmod>
 <priority>0.7</priority>
 </url>
 `;
-
-    // الرئيسية والأخبار وصفحة الهوية الرسمية لعلوة
-    let total = 3;
+        total++;
+    } else {
+        console.warn('⚠️ صفحة about-alwa غير موجودة، لم تُضف إلى الخريطة.');
+    }
 
     regions.forEach(gov => {
 
@@ -194,9 +202,8 @@ async function generateSitemap() {
         });
     });
 
-    // --- صفحات المؤلفين (تُقرأ تلقائياً من مجلد docs/authors) ---
-    // تاريخ التعديل من ملف المصدر في مجلد authors عبر git
-    const authorsDir = './docs/authors';
+    // --- صفحات المؤلفين (تُقرأ من مجلد authors في المستودع) ---
+    const authorsDir = fs.existsSync('./authors') ? './authors' : './docs/authors';
     if (fs.existsSync(authorsDir)) {
         fs.readdirSync(authorsDir)
             .filter(f => f.endsWith('.html') && f !== 'index.html')
