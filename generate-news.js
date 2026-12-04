@@ -12,13 +12,16 @@ const SITE_NAME = 'علوة نيوز';
 const PUBLISHER_LOGO = `${SITE_URL}/alwa.png`;
 const DEFAULT_IMAGE = `${SITE_URL}/alwa-og.jpg`;
 
-// 👇 أسماء الكُتاب وروابط صفحاتهم (تم إضافة .html لتعمل بشكل صحيح) 👇
+// أسماء الكُتاب وروابط صفحاتهم (بدون .html لتطابق خريطة الموقع و Netlify)
 const AUTHOR_1 = 'أحمد وليد عباس';
-const AUTHOR_1_URL = `${SITE_URL}/authors/ahmed-waleed.html`;
+const AUTHOR_1_URL = `${SITE_URL}/authors/ahmed-waleed`;
 
 const AUTHOR_2 = 'صاحب عادل عباس';
 const AUTHOR_2_ROLE = 'محلل بيانات';
-const AUTHOR_2_URL = `${SITE_URL}/authors/sahib-adel.html`;
+const AUTHOR_2_URL = `${SITE_URL}/authors/sahib-adel`;
+
+// عدد المقالات في قسم "مقالات ذات صلة"
+const RELATED_COUNT = 6;
 
 // ---------- أدوات مساعدة ----------
 
@@ -39,13 +42,15 @@ function absImage(url) {
     return `${SITE_URL}/${String(url).replace(/^\/+/, '')}`;
 }
 
-// تنسيق التاريخ بالأرقام فقط: 02/12/2026
+// تنسيق التاريخ الظاهر للقارئ بتوقيت بغداد: 02/12/2026
+const baghdadDisplay = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Baghdad', day: '2-digit', month: '2-digit', year: 'numeric'
+});
 function formatDate(value) {
     if (!value) return '';
     const d = new Date(value);
-    const day = String(d.getDate()).padStart(2, '0');
-    const month = String(d.getMonth() + 1).padStart(2, '0');
-    return `${day}/${month}/${d.getFullYear()}`;
+    if (isNaN(d)) return '';
+    return baghdadDisplay.format(d);
 }
 
 // دالة جلب البيانات
@@ -73,14 +78,15 @@ async function fetchData(endpoint) {
     }
 }
 
-// دالة استخراج مسار التاريخ من المقال
+// مسار المقال حسب تاريخ النشر بتوقيت UTC
+// (لا تغيّره: يجب أن يطابق sitemap.js والروابط المفهرسة سابقاً)
 function getArticlePathData(article) {
     if (!article.published_at) return { year: '', month: '', day: '', urlPath: `news/${article.slug}` };
 
     const date = new Date(article.published_at);
-    const year = date.getFullYear().toString();
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const day = String(date.getDate()).padStart(2, '0');
+    const year = String(date.getUTCFullYear());
+    const month = String(date.getUTCMonth() + 1).padStart(2, '0');
+    const day = String(date.getUTCDate()).padStart(2, '0');
 
     return {
         year, month, day,
@@ -88,8 +94,37 @@ function getArticlePathData(article) {
     };
 }
 
+// قسم "مقالات ذات صلة" بروابط ثابتة في HTML (يقرأها Googlebot)
+// الأولوية لنفس التصنيف، ثم الأحدث
+function buildRelatedHtml(article, allArticles) {
+    if (!Array.isArray(allArticles) || !allArticles.length) return '';
+
+    const others = allArticles.filter(a => a.slug && a.slug !== article.slug);
+    const sameCat = others.filter(a => a.category_id && a.category_id === article.category_id);
+    const rest = others.filter(a => !sameCat.includes(a));
+    const picked = sameCat.concat(rest).slice(0, RELATED_COUNT);
+
+    if (!picked.length) return '';
+
+    const cards = picked.map(a => {
+        const url = `${SITE_URL}/${getArticlePathData(a).urlPath}`;
+        const img = a.image_url
+            ? `<img src="${esc(absImage(a.image_url))}" alt="${esc(a.title)}" loading="lazy" width="320" height="180">`
+            : '';
+        return `<a class="related-card" href="${url}">${img}<span>${esc(a.title)}</span></a>`;
+    }).join('\n            ');
+
+    return `
+    <section class="related" aria-label="مقالات ذات صلة">
+        <h2>مقالات ذات صلة</h2>
+        <div class="related-grid">
+            ${cards}
+        </div>
+    </section>`;
+}
+
 // ---------- قالب صفحة المقال الفردي ----------
-function generateArticleHtml(article, categoryName) {
+function generateArticleHtml(article, categoryName, allArticles) {
 
     const dateStr = formatDate(article.published_at);
 
@@ -101,6 +136,8 @@ function generateArticleHtml(article, categoryName) {
     const excerpt = esc(article.excerpt || '');
     const published = article.published_at || '';
     const modified = article.updated_at || article.published_at || '';
+
+    const relatedHtml = buildRelatedHtml(article, allArticles);
 
     // بيانات NewsArticle Schema
     const articleSchema = {
@@ -185,6 +222,8 @@ function generateArticleHtml(article, categoryName) {
         header a { display: inline-block; }
         header img { height: 50px; }
         .container { max-width: 800px; margin: 20px auto; background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        .crumbs { font-size: 0.85rem; color: #666; margin-bottom: 8px; }
+        .crumbs a { color: var(--primary); text-decoration: none; font-weight: 600; }
         .cat-badge { display: inline-block; background: #e8f3ec; color: var(--primary); padding: 4px 12px; border-radius: 4px; font-size: 0.9rem; font-weight: bold; margin-bottom: 10px; }
         h1 { color: var(--primary); font-size: 1.8rem; margin-bottom: 10px; line-height: 1.4; }
 
@@ -200,9 +239,21 @@ function generateArticleHtml(article, categoryName) {
         .content { font-size: 1.1rem; color: #333; overflow-wrap: break-word; }
         .content img, .content video, .content iframe { max-width: 100%; height: auto; }
         .content table { max-width: 100%; display: block; overflow-x: auto; }
+
+        .related { max-width: 800px; margin: 20px auto; background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        .related h2 { color: var(--primary); font-size: 1.3rem; margin: 0 0 15px; }
+        .related-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+        .related-card { display: flex; flex-direction: column; text-decoration: none; color: var(--ink); background: #f6f7f9; border-radius: 8px; overflow: hidden; transition: transform .2s; }
+        .related-card:hover { transform: translateY(-3px); }
+        .related-card img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; display: block; background: #eee; }
+        .related-card span { padding: 8px 10px 10px; font-weight: 700; font-size: 0.95rem; line-height: 1.5; }
+
         footer { text-align: center; padding: 20px; color: #666; font-size: 0.9rem; margin-top: 40px; border-top: 1px solid #ddd; }
         footer a { color: var(--primary); text-decoration: none; font-weight: bold; }
-        @media (max-width: 600px) { h1 { font-size: 1.5rem; } .container { margin: 10px; padding: 15px; } }
+        @media (max-width: 600px) {
+            h1 { font-size: 1.5rem; }
+            .container, .related { margin: 10px; padding: 15px; }
+        }
 
         /* بطاقة "اقرأ أيضاً" الجانبية: ثابتة الموضع فلا تؤثر على تخطيط الصفحة */
         .suggest-box { position: fixed; left: 16px; bottom: 16px; width: 240px; overflow: hidden; max-width: calc(100vw - 32px); background: #fff; border-radius: 10px; box-shadow: 0 6px 24px rgba(0,0,0,0.18); border-right: 4px solid var(--orange); z-index: 50; visibility: hidden; transform: translateX(-120%); opacity: 0; transition: transform .5s ease, opacity .5s ease, visibility 0s linear .5s; }
@@ -225,6 +276,10 @@ function generateArticleHtml(article, categoryName) {
         </a>
     </header>
     <article class="container">
+        <nav class="crumbs" aria-label="مسار التنقل">
+            <a href="${SITE_URL}/">الرئيسية</a> ›
+            <a href="${SITE_URL}/news/">${SITE_NAME}</a>
+        </nav>
         ${categoryName ? `<span class="cat-badge">${esc(categoryName)}</span>` : ''}
         <h1>${title}</h1>
 
@@ -247,9 +302,10 @@ function generateArticleHtml(article, categoryName) {
             ${article.content || ''}
         </div>
     </article>
+    ${relatedHtml}
     <footer>
         <p>جميع الحقوق محفوظة &copy; ${new Date().getFullYear()} <a href="${SITE_URL}/">علوة نيوز ALWA</a></p>
-        <p><a href="${SITE_URL}/news/">العودة إلى قسم الأخبار</a></p>
+        <p><a href="${SITE_URL}/news/">العودة إلى قسم الأخبار</a> · <a href="${SITE_URL}/about-alwa/">عن علوة</a></p>
     </footer>
 
     <aside id="suggest-box" class="suggest-box" aria-label="اقرأ أيضاً">
@@ -355,6 +411,7 @@ function generateIndexHtml(articles, categories) {
     }
 
     articles.forEach(a => {
+        if (!a.slug) return;
         const dateStr = formatDate(a.published_at);
         const cat = categories.find(c => c.id === a.category_id);
         const catName = cat ? cat.name : 'عام';
@@ -440,7 +497,7 @@ function generateIndexHtml(articles, categories) {
         ${cards || '<p style="text-align:center; grid-column: 1/-1;">لا توجد مقالات منشورة بعد.</p>'}
     </div>
     <footer>
-        <p>تابعنا على تطبيق <a href="${SITE_URL}/">علوة ALWA</a></p>
+        <p>تابعنا على تطبيق <a href="${SITE_URL}/">علوة ALWA</a> · <a href="${SITE_URL}/about-alwa/">عن علوة</a></p>
     </footer>
     <script>
         let currentSlide = 0;
@@ -513,7 +570,7 @@ async function main() {
         if (!article.slug) return;
 
         const cat = categories ? categories.find(c => c.id === article.category_id) : null;
-        const html = generateArticleHtml(article, cat ? cat.name : '');
+        const html = generateArticleHtml(article, cat ? cat.name : '', articles);
         const pathData = getArticlePathData(article);
 
         let targetDir = NEWS_DIR;
@@ -556,6 +613,7 @@ async function main() {
     // ملف _redirects (يعمل على Netlify)
     let redirectsContent = '';
     articles.forEach(article => {
+        if (!article.slug) return;
         const pathData = getArticlePathData(article);
         if (pathData.year) {
             redirectsContent += `/news/${article.slug}  /${pathData.urlPath}  301!\n`;
