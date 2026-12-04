@@ -761,7 +761,7 @@ function generateArticleHtml(article, categoryName, allArticles) {
 
             headers: {
                 'apikey': '${SUPABASE_ANON_KEY}',
-                'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+                'Authorization': 'Bearer ${SUPABASE_ANON_KEY}',
                 'Content-Type': 'application/json'
             },
 
@@ -1432,7 +1432,7 @@ function generateIndexHtml(articles, categories) {
         fetch('${SUPABASE_URL}/rest/v1/blog_stats?select=slug,views', {
             headers: {
                 'apikey': '${SUPABASE_ANON_KEY}',
-                'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
+                'Authorization': 'Bearer ${SUPABASE_ANON_KEY}'
             }
         })
         .then(function(res) { return res.json(); })
