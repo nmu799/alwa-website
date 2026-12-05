@@ -2,6 +2,14 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">
 <url>
+<loc>https://alwairaq.com/news/2026/12/05/لماذا-تصل-خضروات-وفواكه-مصر-وسوريا-والأردن-إلى-العراق-أغلى-من-الإيرانية</loc>
+<news:news>
+<news:publication><news:name>علوة نيوز</news:name><news:language>ar</news:language></news:publication>
+<news:publication_date>2026-12-05T01:24:46.340Z</news:publication_date>
+<news:title>لماذا تصل خضروات وفواكه مصر وسوريا والأردن إلى العراق أغلى من الإيرانية</news:title>
+</news:news>
+</url>
+<url>
 <loc>https://alwairaq.com/news/2026/12/03/iraq-vegetables-hidden-pesticide-residues</loc>
 <news:news>
 <news:publication><news:name>علوة نيوز</news:name><news:language>ar</news:language></news:publication>
