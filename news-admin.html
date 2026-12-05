@@ -15,7 +15,7 @@
         button { width: 100%; padding: 12px; background: var(--primary); color: #fff; border: none; border-radius: 4px; font-weight: bold; font-size: 16px; cursor: pointer; margin-top: 10px; }
         .btn-orange { background: var(--orange); }
         .hidden { display: none !important; }
-        .article-item { border-bottom: 1px solid #eee; padding: 10px 0; display: flex; justify-content: space-between; align-items: center; }
+        .article-item { border-bottom: 1px solid #eee; padding: 10px 0; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
         .msg { text-align: center; padding: 10px; border-radius: 4px; margin-bottom: 10px; display: none; font-weight: bold; }
         .msg.success { background: #d4edda; color: #155724; display: block; }
         .msg.error { background: #f8d7da; color: #721c24; display: block; }
@@ -45,8 +45,8 @@
             <label>عنوان المقال (إلزامي):</label>
             <input type="text" id="title" placeholder="اكتب عنوان الخبر هنا...">
             
-            <label>الرابط (Slug) - إلزامي بالإنجليزية:</label>
-            <input type="text" id="slug" placeholder="مثال: iraq-onion-prices (بدون مسافات وبدون .html)">
+            <label>الرابط (Slug) - إلزامي (عربي أو إنجليزي، بدون مسافات):</label>
+            <input type="text" id="slug" placeholder="مثال: iraq-onion-prices أو أسعار-البصل-في-العراق">
             
             <label>الوصف القصير (Meta Description):</label>
             <textarea id="excerpt" rows="2" placeholder="اكتب وصفاً قصيراً للخبر (يفضل 150 حرف)..."></textarea>
@@ -83,6 +83,14 @@
         let supabaseClient;
         if (typeof supabase !== 'undefined') {
             supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        }
+
+        // ✅ دالة تطبيع الـ slug: مسافات → شرطة، بدون تكرار شرطات، بدون حذف شرطات موجودة
+        function normalizeSlug(value) {
+            return value
+                .trim()                       // حذف مسافات الأطراف
+                .replace(/\s+/g, '-')         // كل مسافة → شرطة واحدة
+                .replace(/-+/g, '-');         // شرطات متتالية → شرطة واحدة (بدون إضافة)
         }
 
         function showMsg(id, text, type) {
@@ -147,9 +155,9 @@
                                 <b>${a.title}</b><br>
                                 <small style="color:${a.status === 'published' ? 'green' : 'orange'}">${a.status === 'published' ? 'منشور' : 'مسودة'}</small>
                             </div>
-                            <div>
-                                <button type="button" onclick="editArticle('${a.id}')" style="background:#04722b;">تعديل</button>
-                                <button type="button" onclick="deleteArticle('${a.id}')" style="background:#dc3545;">حذف</button>
+                            <div style="display:flex; gap:5px;">
+                                <button type="button" onclick="editArticle('${a.id}')" style="background:#04722b; width:auto; padding:6px 12px;">تعديل</button>
+                                <button type="button" onclick="deleteArticle('${a.id}')" style="background:#dc3545; width:auto; padding:6px 12px;">حذف</button>
                             </div>
                         </div>`;
                 });
@@ -159,19 +167,23 @@
         async function saveArticle() {
             const id = document.getElementById('articleId').value;
             const title = document.getElementById('title').value;
-            const slug = document.getElementById('slug').value.trim();
             const excerpt = document.getElementById('excerpt').value;
             const content = document.getElementById('content').value;
             const category_id = document.getElementById('category').value || null;
             const status = document.getElementById('status').value;
             const imageFile = document.getElementById('image').files[0];
 
+            // ✅ تطبيع الـ slug قبل الحفظ (مسافات → شرطة، بدون إضافة شرطات زائدة)
+            let slug = normalizeSlug(document.getElementById('slug').value);
+            document.getElementById('slug').value = slug;
+
             if (!title || !slug || !content) {
                 return showMsg('formMsg', 'العنوان، الرابط (slug)، والمحتوى إلزامية!', 'error');
             }
 
-            if (/[\u0600-\u06FF\s]/.test(slug)) {
-                return showMsg('formMsg', 'الرابط (slug) يجب أن يكون بالإنجليزية وبدون مسافات!', 'error');
+            // ✅ يقبل العربية والإنجليزية والأرقام والشرطة فقط
+            if (!/^[\u0600-\u06FFa-zA-Z0-9\-]+$/.test(slug)) {
+                return showMsg('formMsg', 'الرابط (slug) يقبل العربية والإنجليزية والأرقام والشرطة (-) فقط، بدون رموز!', 'error');
             }
             
             showMsg('formMsg', 'جاري الحفظ...', 'success');
@@ -184,7 +196,6 @@
                 image_url = supabaseClient.storage.from('news-images').getPublicUrl(fileName).data.publicUrl;
             }
 
-            // ✅ إصلاح: بناء البيانات الأساسية فقط
             let articleData = {
                 title, slug, excerpt, content, category_id, status,
                 ...(image_url && { image_url })
@@ -192,15 +203,13 @@
 
             let error;
 
-            // ✅ إصلاح: التحقق من التاريخ وعدم مسحه عند التعديل
             if (id) {
-                // عند التعديل: احتفظ بالتاريخ القديم إذا كان المقال منشوراً أصلاً
                 if (status === 'published') {
                     const { data: oldData } = await supabaseClient.from('articles').select('published_at').eq('id', id).single();
                     if (oldData && oldData.published_at) {
-                        articleData.published_at = oldData.published_at; // احتفظ بالتاريخ القديم
+                        articleData.published_at = oldData.published_at;
                     } else {
-                        articleData.published_at = new Date().toISOString(); // إذا لم يكن له تاريخ، ضع تاريخاً
+                        articleData.published_at = new Date().toISOString();
                     }
                 } else {
                     articleData.published_at = null;
@@ -209,7 +218,6 @@
                 const res = await supabaseClient.from('articles').update(articleData).eq('id', id);
                 error = res.error;
             } else {
-                // عند الإضافة الجديدة: ضع تاريخ اليوم
                 if (status === 'published') {
                     articleData.published_at = new Date().toISOString();
                 } else {
@@ -259,9 +267,16 @@
             document.getElementById('content').value = '';
             document.getElementById('category').value = '';
             document.getElementById('status').value = 'draft';
-            document.getElementById('image').value = ''; // تصفير حقل الصورة
+            document.getElementById('image').value = '';
             document.getElementById('formTitle').innerText = 'إضافة مقال جديد';
         }
+
+        // ✅ تحويل المسافات إلى شرطات أثناء الكتابة (live) بدون إضافة شرطات زائدة
+        document.getElementById('slug').addEventListener('input', function () {
+            const pos = this.selectionStart;
+            this.value = normalizeSlug(this.value);
+            this.setSelectionRange(pos, pos);
+        });
 
         checkSession();
     </script>
