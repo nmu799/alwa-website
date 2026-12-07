@@ -225,7 +225,19 @@ function generateArticleHtml(article, categoryName, allArticles) {
         "@type": "NewsArticle",
         "headline": String(article.title || '').slice(0, 110),
         "description": article.excerpt || "",
-        "image": [image],
+        "image": [{
+            "@type": "ImageObject",
+            "url": image,
+            "creditText": SITE_NAME,
+            "creator": {
+                "@type": "Organization",
+                "name": SITE_NAME,
+                "url": SITE_URL
+            },
+            "copyrightNotice": "متاحة للاستخدام بدون حقوق",
+            "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+            "acquireLicensePage": `${SITE_URL}/about-alwa/`
+        }],
 
         ...(published ? {
             "datePublished": published
