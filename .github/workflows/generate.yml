@@ -33,9 +33,6 @@ jobs:
       - name: تثبيت الاعتماديات
         run: npm install --no-audit --no-fund
 
-      - name: تشخيص المقالات
-        run: node diagnose.js
-
       - name: توليد الصفحات (الخضار، الدول، البقالين، الأخبار)
         run: |
           node generate.js
