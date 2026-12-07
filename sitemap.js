@@ -36,7 +36,6 @@ function xmlEsc(str) {
 }
 
 // تاريخ آخر تعديل حقيقي للملف من سجل git (YYYY-MM-DD)، وإلا تاريخ اليوم
-// (يحتاج fetch-depth: 0 في الـ workflow وهو موجود عندك)
 function gitDate(...files) {
     let latest = '';
     for (const f of files) {
@@ -59,8 +58,18 @@ function toYMD(value) {
 
 // مسار المقال بتوقيت UTC: يجب أن يطابق تماماً getArticlePathData في generate-news.js
 function articlePath(article) {
-    if (!article.published_at) return `/news/${article.slug}`;
-    const d = new Date(article.published_at);
+    // تطابق المنطق: published_at ثم created_at ثم تاريخ اليوم
+    const dateValue = article.published_at || article.created_at || new Date().toISOString();
+    const d = new Date(dateValue);
+
+    if (isNaN(d.getTime())) {
+        const now = new Date();
+        const y = now.getUTCFullYear();
+        const m = String(now.getUTCMonth() + 1).padStart(2, '0');
+        const day = String(now.getUTCDate()).padStart(2, '0');
+        return `/news/${y}/${m}/${day}/${article.slug}`;
+    }
+
     const y = d.getUTCFullYear();
     const m = String(d.getUTCMonth() + 1).padStart(2, '0');
     const day = String(d.getUTCDate()).padStart(2, '0');
@@ -70,7 +79,7 @@ function articlePath(article) {
 // جلب المقالات المنشورة
 async function fetchArticles() {
     const res = await fetch(
-        `${SUPABASE_URL}/rest/v1/articles?status=eq.published&select=slug,title,published_at,updated_at&order=published_at.desc&limit=5000`,
+        `${SUPABASE_URL}/rest/v1/articles?status=eq.published&select=slug,title,published_at,created_at,updated_at&order=published_at.desc&limit=5000`,
         {
             headers: {
                 'apikey': SUPABASE_ANON_KEY,
@@ -112,7 +121,7 @@ async function generateSitemap() {
     // أحدث تاريخ تعديل بين المقالات (لصفحة الأخبار)
     let newsIndexDate = iraqPagesDate;
     articles.forEach(a => {
-        const d = toYMD(a.updated_at || a.published_at);
+        const d = toYMD(a.updated_at || a.published_at || a.created_at);
         if (d > newsIndexDate) newsIndexDate = d;
     });
 
@@ -218,7 +227,7 @@ async function generateSitemap() {
     // --- المقالات ---
     articles.forEach(article => {
         if (!article.slug) return;
-        const lm = toYMD(article.updated_at || article.published_at);
+        const lm = toYMD(article.updated_at || article.published_at || article.created_at);
         xml += `<url><loc>${SITE}${articlePath(article)}</loc><lastmod>${lm}</lastmod><priority>0.8</priority></url>\n`;
         total++;
     });
