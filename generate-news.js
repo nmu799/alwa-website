@@ -22,6 +22,24 @@ const AUTHOR_2_URL = `${SITE_URL}/authors/sahib-adel`;
 
 const RELATED_COUNT = 6;
 
+// ============================================================
+// إعدادات صفحات التحويل (لحل مشكلة الروابط القديمة)
+// ============================================================
+// تاريخ تفعيل الروابط المؤرخة (أقدم 4 مقالات حديثة كانت في ديسمبر)
+const DATED_URLS_LAUNCH = new Date('2026-12-01T00:00:00Z');
+
+// استثناءات: ضع هنا أي slug قديم تعرف أن جوجل فهرسه بالرابط المسطّح
+const FORCE_REDIRECT_SLUGS = new Set([]);
+
+function needsRedirect(article) {
+    if (!article || !article.slug) return false;
+    if (FORCE_REDIRECT_SLUGS.has(article.slug)) return true;
+    if (!article.published_at) return false;
+    const published = new Date(article.published_at);
+    if (isNaN(published.getTime())) return false;
+    return published < DATED_URLS_LAUNCH;
+}
+
 // ---------- أدوات مساعدة ----------
 
 function esc(str) {
@@ -110,16 +128,25 @@ async function fetchViewStats() {
 // ---------- مسارات المقالات ----------
 
 function getArticlePathData(article) {
-    if (!article.published_at) {
+    // إذا لم يوجد تاريخ نشر، نستخدم تاريخ الإنشاء، وإذا لم يوجد نستخدم تاريخ اليوم تلقائياً
+    const dateValue = article.published_at || article.created_at || new Date().toISOString();
+    const date = new Date(dateValue);
+
+    // التحقق من أن التاريخ صالح
+    if (isNaN(date.getTime())) {
+        const now = new Date();
+        const year = String(now.getUTCFullYear());
+        const month = String(now.getUTCMonth() + 1).padStart(2, '0');
+        const day = String(now.getUTCDate()).padStart(2, '0');
+        
         return {
-            year: '',
-            month: '',
-            day: '',
-            urlPath: `news/${article.slug}`
+            year,
+            month,
+            day,
+            urlPath: `news/${year}/${month}/${day}/${article.slug}`
         };
     }
 
-    const date = new Date(article.published_at);
     const year = String(date.getUTCFullYear());
     const month = String(date.getUTCMonth() + 1).padStart(2, '0');
     const day = String(date.getUTCDate()).padStart(2, '0');
@@ -1578,9 +1605,8 @@ async function main() {
             'utf8'
         );
 
-        // صفحة تحويل للرابط القديم /news/slug
-
-        if (pathData.year) {
+        // صفحة تحويل للرابط القديم - فقط للمقالات القديمة
+        if (pathData.year && needsRedirect(article)) {
 
             fs.writeFileSync(
                 path.join(NEWS_DIR, `${article.slug}.html`),
@@ -1650,6 +1676,7 @@ async function main() {
     // ملف _redirects (يعمل على Netlify)
 
     let redirectsContent = '';
+    let redirectsCount = 0;
 
     articles.forEach(article => {
 
@@ -1657,10 +1684,11 @@ async function main() {
 
         const pathData = getArticlePathData(article);
 
-        if (pathData.year) {
+        if (pathData.year && needsRedirect(article)) {
 
             redirectsContent +=
                 `/news/${article.slug}  /${pathData.urlPath}  301!\n`;
+            redirectsCount++;
 
         }
 
@@ -1673,7 +1701,7 @@ async function main() {
     );
 
     console.log(
-        '✅ تم إنشاء ملف _redirects'
+        `✅ تم إنشاء ملف _redirects (${redirectsCount} تحويل فقط)`
     );
 
 }
