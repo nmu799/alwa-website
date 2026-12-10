@@ -1,4 +1,6 @@
 User-agent: *
 Allow: /
+
 Sitemap: https://alwairaq.com/sitemap.xml
 Sitemap: https://alwairaq.com/news-sitemap.xml
+Sitemap: https://alwairaq.com/stories-sitemap.xml
