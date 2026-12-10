@@ -32,9 +32,35 @@
         .action-btns { display: flex; gap: 5px; }
         .action-btns a, .action-btns button { padding: 5px 10px; font-size: 0.85rem; margin: 0; text-decoration: none; border-radius: 4px; color: white; }
         .btn-view { background: #17a2b8; }
+
+        /* تنسيق زر العودة */
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #fff;
+            color: var(--primary);
+            padding: 8px 15px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 0.9rem;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            margin-bottom: 15px;
+            transition: background 0.2s;
+        }
+        .back-btn:hover { background: #e8f3ec; }
     </style>
 </head>
 <body>
+
+    <!-- زر العودة للرئيسية -->
+    <a href="news-admin.html" class="back-btn">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12h14M12 5l7 7-7 7"/>
+        </svg>
+        العودة للوحة التحكم
+    </a>
 
     <!-- قسم القصص الموجودة مسبقاً -->
     <div class="card" id="existingStoriesCard" style="display: none;">
@@ -279,6 +305,7 @@
                 pageCount = 0;
                 addPage();
                 loadExistingStories(); // تحديث قائمة القصص في الأعلى
+                window.scrollTo(0, 0); // العودة لأعلى الصفحة لرؤية القصة الجديدة
 
             } catch (err) {
                 console.error(err);
