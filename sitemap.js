@@ -1,5 +1,5 @@
-// sitemap.js — يولّد sitemap.xml + news-sitemap.xml
-// (عربية + كردية + مقالات + هوية علوة + تصدير + صفحات البقالين + المؤلفين)
+// sitemap.js — يولّد sitemap.xml + news-sitemap.xml + stories-sitemap.xml
+// (عربية + كردية + مقالات + هوية علوة + تصدير + صفحات البقالين + المؤلفين + القصص)
 const fs = require('fs');
 const path = require('path');
 const { execSync } = require('child_process');
@@ -17,7 +17,7 @@ const COUNTRY_SLUG = {
   EG:'egypt', SY:'syria'
 };
 
-// مفاتيح Supabase لجلب المقالات
+// مفاتيح Supabase لجلب المقالات والقصص
 const SUPABASE_URL = 'https://biaasenkbydtmyqbtvzx.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable__aROsRno3ozsTymS1KTuGg_yazb3C_U';
 
@@ -92,6 +92,22 @@ async function fetchArticles() {
     return Array.isArray(data) ? data : [];
 }
 
+// جلب القصص (Web Stories) المنشورة
+async function fetchStories() {
+    const res = await fetch(
+        `${SUPABASE_URL}/rest/v1/stories?status=eq.published&select=slug,published_at,created_at,updated_at&order=published_at.desc&limit=5000`,
+        {
+            headers: {
+                'apikey': SUPABASE_ANON_KEY,
+                'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
+            }
+        }
+    );
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    return Array.isArray(data) ? data : [];
+}
+
 async function generateSitemap() {
 
     // تواريخ تعديل حقيقية بدل "اليوم" لكل الصفحات
@@ -117,6 +133,16 @@ async function generateSitemap() {
         return;
     }
     articles = articles || [];
+
+    // جلب القصص
+    let stories = null;
+    try {
+        console.log('جاري جلب القصص لخريطة الموقع...');
+        stories = await fetchStories();
+    } catch (e) {
+        console.error('فشل جلب القصص:', e.message);
+    }
+    stories = stories || [];
 
     // أحدث تاريخ تعديل بين المقالات (لصفحة الأخبار)
     let newsIndexDate = iraqPagesDate;
@@ -266,6 +292,24 @@ async function generateSitemap() {
 
     fs.writeFileSync('./docs/news-sitemap.xml', nx, 'utf8');
     console.log(`✅ news-sitemap.xml يحتوي على ${recent.length} مقال (آخر 48 ساعة)`);
+
+    // ---------- stories-sitemap.xml: قصص الويب (Web Stories) ----------
+    let sx = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+`;
+    stories.forEach(s => {
+        const lm = toYMD(s.updated_at || s.published_at || s.created_at);
+        // رابط الستوري كما تم توليده في generate-stories.js
+        sx += `<url>
+<loc>${SITE}/news/stories/${s.slug}/</loc>
+<lastmod>${lm}</lastmod>
+</url>
+`;
+    });
+    sx += '</urlset>';
+
+    fs.writeFileSync('./docs/stories-sitemap.xml', sx, 'utf8');
+    console.log(`✅ stories-sitemap.xml يحتوي على ${stories.length} قصة منشورة`);
 }
 
 generateSitemap();
