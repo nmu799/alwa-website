@@ -15,10 +15,12 @@
         button { width: 100%; padding: 12px; background: var(--primary); color: #fff; border: none; border-radius: 4px; font-weight: bold; font-size: 16px; cursor: pointer; margin-top: 10px; }
         .btn-orange { background: var(--orange); }
         .hidden { display: none !important; }
-        .article-item { border-bottom: 1px solid #eee; padding: 10px 0; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+        .article-item { border-bottom: 1px solid #eee; padding: 10px 0; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
         .msg { text-align: center; padding: 10px; border-radius: 4px; margin-bottom: 10px; display: none; font-weight: bold; }
         .msg.success { background: #d4edda; color: #155724; display: block; }
         .msg.error { background: #f8d7da; color: #721c24; display: block; }
+        /* تنسيق التوجيهات تحت الحقول */
+        .field-hint { display: block; font-size: 0.8rem; color: #666; margin-top: -5px; margin-bottom: 15px; }
     </style>
 </head>
 <body>
@@ -44,21 +46,26 @@
             
             <label>عنوان المقال (إلزامي):</label>
             <input type="text" id="title" placeholder="اكتب عنوان الخبر هنا...">
+            <small class="field-hint">يفضل أن يكون العنوان جذاباً ولا يتجاوز 60 حرفاً لمحركات البحث.</small>
             
-            <label>الرابط (Slug) - إلزامي (عربي أو إنجليزي، بدون مسافات):</label>
+            <label>الرابط (Slug) - إلزامي:</label>
             <input type="text" id="slug" placeholder="مثال: iraq-onion-prices أو أسعار-البصل-في-العراق">
+            <small class="field-hint">يقبل العربية والإنجليزية والأرقام والشرطة (-) فقط، بدون مسافات أو رموز.</small>
             
             <label>الوصف القصير (Meta Description):</label>
-            <textarea id="excerpt" rows="2" placeholder="اكتب وصفاً قصيراً للخبر (يفضل 150 حرف)..."></textarea>
+            <textarea id="excerpt" rows="2" placeholder="اكتب وصفاً قصيراً للخبر..."></textarea>
+            <small class="field-hint">يفضل أن يكون بين 140 إلى 160 حرفاً ليظهر بشكل كامل في جوجل.</small>
             
             <label>محتوى المقال:</label>
             <textarea id="content" rows="8" placeholder="اكتب تفاصيل الخبر هنا..."></textarea>
+            <small class="field-hint">يفضل ألا يقل عن 300 كلمة لتحسين السيو (SEO).</small>
             
             <label>التصنيف:</label>
             <select id="category"></select>
             
-            <label>صورة رئيسية:</label>
+            <label>صورة رئيسية (للمقال):</label>
             <input type="file" id="image" accept="image/*">
+            <small class="field-hint">النسبة المفضلة أفقية (16:9)، العرض 1200 بكسل تقريباً. الحجم الأقصى 5 ميجابايت.</small>
             
             <label>الحالة:</label>
             <select id="status">
@@ -85,12 +92,8 @@
             supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
         }
 
-        // ✅ دالة تطبيع الـ slug: مسافات → شرطة، بدون تكرار شرطات، بدون حذف شرطات موجودة
         function normalizeSlug(value) {
-            return value
-                .trim()                       // حذف مسافات الأطراف
-                .replace(/\s+/g, '-')         // كل مسافة → شرطة واحدة
-                .replace(/-+/g, '-');         // شرطات متتالية → شرطة واحدة (بدون إضافة)
+            return value.trim().replace(/\s+/g, '-').replace(/-+/g, '-');
         }
 
         function showMsg(id, text, type) {
@@ -103,12 +106,10 @@
         async function login() {
             const email = document.getElementById('email').value;
             const password = document.getElementById('password').value;
-            
             if(!email || !password) return showMsg('loginMsg', 'الرجاء كتابة البريد وكلمة المرور', 'error');
             if(!supabaseClient) return showMsg('loginMsg', 'المكتبة غير محملة، جرب تحديث الصفحة', 'error');
-
-            showMsg('loginMsg', 'جاري الاتصال...', 'success');
             
+            showMsg('loginMsg', 'جاري الاتصال...', 'success');
             try {
                 const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
                 if (error) {
@@ -149,15 +150,18 @@
             list.innerHTML = '';
             if (data && data.length > 0) {
                 data.forEach(a => {
+                    // هنا تم إضافة زر "إضافة قصة"
                     list.innerHTML += `
                         <div class="article-item">
-                            <div>
+                            <div style="flex: 1;">
                                 <b>${a.title}</b><br>
                                 <small style="color:${a.status === 'published' ? 'green' : 'orange'}">${a.status === 'published' ? 'منشور' : 'مسودة'}</small>
                             </div>
-                            <div style="display:flex; gap:5px;">
-                                <button type="button" onclick="editArticle('${a.id}')" style="background:#04722b; width:auto; padding:6px 12px;">تعديل</button>
-                                <button type="button" onclick="deleteArticle('${a.id}')" style="background:#dc3545; width:auto; padding:6px 12px;">حذف</button>
+                            <div style="display:flex; gap:5px; flex-wrap: wrap;">
+                                <button type="button" onclick="editArticle('${a.id}')" style="background:#04722b; width:auto; padding:6px 12px; margin:0;">تعديل</button>
+                                <button type="button" onclick="deleteArticle('${a.id}')" style="background:#dc3545; width:auto; padding:6px 12px; margin:0;">حذف</button>
+                                <!-- زر إضافة القصة (يفتح صفحة جديدة) -->
+                                <button type="button" onclick="window.open('story-editor.html?article_id=${a.id}', '_blank')" style="background:#ff6600; width:auto; padding:6px 12px; margin:0;">إضافة قصة</button>
                             </div>
                         </div>`;
                 });
@@ -173,7 +177,6 @@
             const status = document.getElementById('status').value;
             const imageFile = document.getElementById('image').files[0];
 
-            // ✅ تطبيع الـ slug قبل الحفظ (مسافات → شرطة، بدون إضافة شرطات زائدة)
             let slug = normalizeSlug(document.getElementById('slug').value);
             document.getElementById('slug').value = slug;
 
@@ -181,7 +184,6 @@
                 return showMsg('formMsg', 'العنوان، الرابط (slug)، والمحتوى إلزامية!', 'error');
             }
 
-            // ✅ يقبل العربية والإنجليزية والأرقام والشرطة فقط
             if (!/^[\u0600-\u06FFa-zA-Z0-9\-]+$/.test(slug)) {
                 return showMsg('formMsg', 'الرابط (slug) يقبل العربية والإنجليزية والأرقام والشرطة (-) فقط، بدون رموز!', 'error');
             }
@@ -214,7 +216,6 @@
                 } else {
                     articleData.published_at = null;
                 }
-                
                 const res = await supabaseClient.from('articles').update(articleData).eq('id', id);
                 error = res.error;
             } else {
@@ -223,7 +224,6 @@
                 } else {
                     articleData.published_at = null;
                 }
-                
                 const res = await supabaseClient.from('articles').insert([articleData]);
                 error = res.error;
             }
@@ -271,7 +271,6 @@
             document.getElementById('formTitle').innerText = 'إضافة مقال جديد';
         }
 
-        // ✅ تحويل المسافات إلى شرطات أثناء الكتابة (live) بدون إضافة شرطات زائدة
         document.getElementById('slug').addEventListener('input', function () {
             const pos = this.selectionStart;
             this.value = normalizeSlug(this.value);
