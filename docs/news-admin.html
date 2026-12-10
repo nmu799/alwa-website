@@ -8,7 +8,37 @@
     <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
     <style>
         :root { --primary: #04722b; --orange: #ff6600; --bg: #f6f7f9; --ink: #1c1f26; }
-        body { font-family: 'Cairo', sans-serif; background: var(--bg); color: var(--ink); margin: 0; padding: 15px; }
+        body { font-family: 'Cairo', sans-serif; background: var(--bg); color: var(--ink); margin: 0; padding: 0; }
+        
+        /* شريط التنقل العلوي الثابت */
+        .top-nav {
+            position: sticky;
+            top: 0;
+            background: #fff;
+            padding: 10px 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            margin-bottom: 20px;
+        }
+        .nav-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 15px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 0.9rem;
+            cursor: pointer;
+            border: none;
+        }
+        .nav-btn-back { background: #e8f3ec; color: var(--primary); }
+        .nav-btn-home { background: var(--primary); color: #fff; }
+        
+        .container { padding: 0 15px 20px 15px; max-width: 800px; margin: 0 auto; }
         .card { background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); margin-bottom: 20px; }
         h2 { color: var(--primary); margin-top: 0; text-align: center; }
         input, textarea { width: 100%; padding: 10px; margin: 8px 0; border: 1px solid #ccc; border-radius: 4px; font-family: 'Cairo', sans-serif; box-sizing: border-box; }
@@ -32,75 +62,69 @@
         .action-btns { display: flex; gap: 5px; }
         .action-btns a, .action-btns button { padding: 5px 10px; font-size: 0.85rem; margin: 0; text-decoration: none; border-radius: 4px; color: white; }
         .btn-view { background: #17a2b8; }
-
-        /* تنسيق زر العودة */
-        .back-btn {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            background: #fff;
-            color: var(--primary);
-            padding: 8px 15px;
-            border-radius: 6px;
-            text-decoration: none;
-            font-weight: bold;
-            font-size: 0.9rem;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-            margin-bottom: 15px;
-            transition: background 0.2s;
-        }
-        .back-btn:hover { background: #e8f3ec; }
     </style>
 </head>
 <body>
 
-    <!-- زر العودة للرئيسية -->
-    <a href="news-admin.html" class="back-btn">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M5 12h14M12 5l7 7-7 7"/>
-        </svg>
-        العودة للوحة التحكم
-    </a>
-
-    <!-- قسم القصص الموجودة مسبقاً -->
-    <div class="card" id="existingStoriesCard" style="display: none;">
-        <h2>القصص الحالية لهذا المقال</h2>
-        <div id="existingStoriesList"></div>
+    <!-- شريط التنقل الثابت -->
+    <div class="top-nav">
+        <button class="nav-btn nav-btn-back" onclick="window.location.href='news-admin.html'">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 12h14M12 5l7 7-7 7"/>
+            </svg>
+            عودة للوحة التحكم
+        </button>
+        
+        <button class="nav-btn nav-btn-home" onclick="window.location.href='index.html'">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                <polyline points="9 22 9 12 15 12 15 22"></polyline>
+            </svg>
+            الموقع الرئيسي
+        </button>
     </div>
 
-    <!-- قسم إنشاء قصة جديدة -->
-    <div class="card">
-        <h2>إنشاء قصة جديدة (Web Story)</h2>
-        <div id="msg" class="msg"></div>
-        
-        <input type="hidden" id="articleId">
-        
-        <label>عنوان القصة (يظهر في غلاف القصة):</label>
-        <input type="text" id="storyTitle" placeholder="اكتب عنواناً جذاباً للقصة...">
-        <small class="field-hint">يفضل أن يكون قصيراً وجذاباً (لا يتجاوز 40 حرفاً).</small>
+    <div class="container">
+        <!-- قسم القصص الموجودة مسبقاً -->
+        <div class="card" id="existingStoriesCard" style="display: none;">
+            <h2>القصص الحالية لهذا المقال</h2>
+            <div id="existingStoriesList"></div>
+        </div>
 
-        <label>الرابط الفريد للقصة (Slug):</label>
-        <input type="text" id="storySlug" placeholder="مثال: أسعار-البصل-تسجل-ارتفاعاً">
-        <small class="field-hint">بالعربية أو الإنجليزية، بدون مسافات (استخدم - بدلاً من المسافة). لا تكرر رابطاً موجوداً.</small>
+        <!-- قسم إنشاء قصة جديدة -->
+        <div class="card">
+            <h2>إنشاء قصة جديدة (Web Story)</h2>
+            <div id="msg" class="msg"></div>
+            
+            <input type="hidden" id="articleId">
+            
+            <label>عنوان القصة (يظهر في غلاف القصة):</label>
+            <input type="text" id="storyTitle" placeholder="اكتب عنواناً جذاباً للقصة...">
+            <small class="field-hint">يفضل أن يكون قصيراً وجذاباً (لا يتجاوز 40 حرفاً).</small>
 
-        <label>صورة غلاف القصة (Poster):</label>
-        <input type="file" id="posterImage" accept="image/jpeg,image/png,image/webp">
-        <small class="field-hint">⚠️ <b>مهم جداً:</b> يجب أن تكون عمودية بنسبة <b>3:4</b> (مثلاً 640×853 بكسل). حجم أقصى 5 ميجابايت.</small>
-    </div>
+            <label>الرابط الفريد للقصة (Slug):</label>
+            <input type="text" id="storySlug" placeholder="مثال: أسعار-البصل-تسجل-ارتفاعاً">
+            <small class="field-hint">بالعربية أو الإنجليزية، بدون مسافات (استخدم - بدلاً من المسافة). لا تكرر رابطاً موجوداً.</small>
 
-    <div class="card">
-        <h2>صفحات القصة (Slides)</h2>
-        <small class="field-hint" style="margin-bottom:10px; display:block;">أضف حتى 5 صفحات أو أكثر. كل صفحة تحتاج صورة عمودية ونصاً.</small>
-        
-        <div id="pagesContainer"></div>
+            <label>صورة غلاف القصة (Poster):</label>
+            <input type="file" id="posterImage" accept="image/jpeg,image/png,image/webp">
+            <small class="field-hint">⚠️ <b>مهم جداً:</b> يجب أن تكون عمودية بنسبة <b>3:4</b> (مثلاً 640×853 بكسل). حجم أقصى 5 ميجابايت.</small>
+        </div>
 
-        <button type="button" onclick="addPage()" style="background: var(--orange); margin-bottom: 20px; width: 100%;">+ إضافة صفحة جديدة</button>
-        
-        <hr style="margin: 20px 0; border: 0; border-top: 1px solid #eee;">
+        <div class="card">
+            <h2>صفحات القصة (Slides)</h2>
+            <small class="field-hint" style="margin-bottom:10px; display:block;">أضف حتى 5 صفحات أو أكثر. كل صفحة تحتاج صورة عمودية ونصاً.</small>
+            
+            <div id="pagesContainer"></div>
 
-        <button type="button" onclick="saveStory('draft')" style="background: #6c757d; width: 48%; display: inline-block;">حفظ كمسودة</button>
-        <button type="button" onclick="saveStory('published')" class="btn-orange" style="width: 48%; display: inline-block; float: left;">نشر القصة</button>
-        <div style="clear:both;"></div>
+            <button type="button" onclick="addPage()" style="background: var(--orange); margin-bottom: 20px; width: 100%;">+ إضافة صفحة جديدة</button>
+            
+            <hr style="margin: 20px 0; border: 0; border-top: 1px solid #eee;">
+
+            <button type="button" onclick="saveStory('draft')" style="background: #6c757d; width: 48%; display: inline-block;">حفظ كمسودة</button>
+            <button type="button" onclick="saveStory('published')" class="btn-orange" style="width: 48%; display: inline-block; float: left;">نشر القصة</button>
+            <div style="clear:both;"></div>
+        </div>
     </div>
 
     <script>
