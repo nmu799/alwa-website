@@ -33,12 +33,13 @@ jobs:
       - name: تثبيت الاعتماديات
         run: npm install --no-audit --no-fund
 
-      - name: توليد الصفحات (الخضار، الدول، البقالين، الأخبار)
+      - name: توليد الصفحات (الخضار، الدول، البقالين، الأخبار، القصص)
         run: |
           node generate.js
           node generate-world.js
           node generate-sellers.js
           node generate-news.js
+          node generate-stories.js
 
       - name: نسخ صفحات المؤلفين وصفحة عن علوة
         run: |
@@ -55,6 +56,11 @@ jobs:
           cp robots.txt docs/ 2>/dev/null || true
           cp admin-chat.html docs/ 2>/dev/null || true
           cp news-admin.html docs/ 2>/dev/null || true
+          
+          # نسخ لوحة التحكم ومحرر الستوري الجديد
+          cp admin.html docs/ 2>/dev/null || true
+          cp story-editor.html docs/ 2>/dev/null || true
+
           cp -r chat docs/ 2>/dev/null || true
           cp chat-icon.svg docs/ 2>/dev/null || true
 
@@ -75,7 +81,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
 
-          # إزالة node_modules و package-lock.json من التتبع (مرة واحدة، ولا يضر تكرارها)
+          # إزالة node_modules و package-lock.json من التتبع
           git rm -r --cached --quiet node_modules 2>/dev/null || true
           git rm --cached --quiet package-lock.json 2>/dev/null || true
 
