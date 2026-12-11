@@ -1512,7 +1512,8 @@ function cleanOldArticles(directory) {
 
         const fullPath = path.join(directory, item);
 
-        if (item === 'index.html') continue;
+        // لا تحذف مجلد القصص، فله سكربت خاص
+        if (item === 'index.html' || item === 'stories') continue;
 
         if (fs.lstatSync(fullPath).isDirectory()) {
 
@@ -1724,5 +1725,6 @@ main().catch(error => {
         '❌ حدث خطأ أثناء إنشاء الصفحات:',
         error
     );
+    process.exit(1);
 
 });
