@@ -1,162 +1,106 @@
-const fs = require('fs');
-const path = require('path');
+name: Generate Alwa Pages
 
-// ============================================================
-// إعدادات AdSense
-// ============================================================
-const ADSENSE_CLIENT = 'ca-pub-2158155377078355';
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: '*/15 * * * *'
 
-const ADSENSE_SCRIPT = `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}"
-     crossorigin="anonymous"></script>`;
+permissions:
+  contents: write
+  actions: write
 
-// ضع رقم الوحدة الإعلانية من AdSense إذا أردت وحدات يدوية (Display Responsive)
-// اتركه فارغاً إذا كنت تعتمد على Auto Ads فقط
-const AD_SLOT_ID = '';
+concurrency:
+  group: alwa-build
+  cancel-in-progress: false
 
-// مجلد النشر
-const DOCS_DIR = './docs';
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
 
-// صفحات تُستثنى من الحقن (إدارية أو بدون محتوى)
-const SKIP_FILE_PATTERNS = [
-    'admin.html',
-    'admin-chat.html',
-    'news-admin.html',
-    'story-editor.html'
-];
+      - name: تحميل الملفات
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
-// ============================================================
-// أدوات
-// ============================================================
+      - name: تجهيز Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
 
-function shouldSkipFile(filePath) {
-    const base = path.basename(filePath);
-    return SKIP_FILE_PATTERNS.includes(base);
-}
+      - name: تثبيت الاعتماديات
+        run: npm install --no-audit --no-fund
 
-function walk(dir) {
-    let files = [];
-    if (!fs.existsSync(dir)) return files;
+      - name: توليد الصفحات (الخضار، الدول، البقالين، الأخبار، القصص)
+        run: |
+          node generate.js
+          node generate-world.js
+          node generate-sellers.js
+          node generate-news.js
+          node generate-stories.js
 
-    for (const entry of fs.readdirSync(dir)) {
-        const full = path.join(dir, entry);
-        const stat = fs.lstatSync(full);
+      - name: نسخ صفحات المؤلفين وصفحة عن علوة
+        run: |
+          mkdir -p docs/authors
+          cp -a authors/. docs/authors/ 2>/dev/null || true
+          mkdir -p docs/about-alwa
+          cp -a about-alwa/. docs/about-alwa/ 2>/dev/null || true
 
-        if (stat.isDirectory()) {
-            files = files.concat(walk(full));
-        } else if (entry.endsWith('.html')) {
-            files.push(full);
-        }
-    }
-    return files;
-}
+      - name: نسخ ملفات الموقع الرئيسية إلى docs
+        run: |
+          cp index.html docs/ 2>/dev/null || true
+          cp privacy-policy.html docs/ 2>/dev/null || true
+          cp terms.html docs/ 2>/dev/null || true
+          cp robots.txt docs/ 2>/dev/null || true
+          cp ads.txt docs/ 2>/dev/null || true
+          cp admin-chat.html docs/ 2>/dev/null || true
+          cp news-admin.html docs/ 2>/dev/null || true
 
-function adUnitHtml() {
-    return `
-    <div class="alwa-ad-slot" style="margin:18px auto;text-align:center;max-width:900px;min-height:90px;overflow:hidden;">
-      <ins class="adsbygoogle"
-           style="display:block"
-           data-ad-client="${ADSENSE_CLIENT}"
-           data-ad-slot="${AD_SLOT_ID}"
-           data-ad-format="auto"
-           data-full-width-responsive="true"></ins>
-      <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
-    </div>`;
-}
+          # نسخ لوحة التحكم ومحرر الستوري الجديد
+          cp admin.html docs/ 2>/dev/null || true
+          cp story-editor.html docs/ 2>/dev/null || true
 
-// ============================================================
-// الحقن
-// ============================================================
+          cp -r chat docs/ 2>/dev/null || true
+          cp chat-icon.svg docs/ 2>/dev/null || true
 
-function injectIntoHtml(html) {
+          # الصور
+          cp *.png docs/ 2>/dev/null || true
+          cp *.jpg docs/ 2>/dev/null || true
+          cp *.jpeg docs/ 2>/dev/null || true
+          cp *.webp docs/ 2>/dev/null || true
+          cp *.svg docs/ 2>/dev/null || true
+          cp *.pdf docs/ 2>/dev/null || true
+          cp *.ico docs/ 2>/dev/null || true
 
-    // تجاهل صفحات التحويل القديمة (301 redirects)
-    if (/http-equiv=["']refresh["']/i.test(html) || html.includes('جاري التحويل')) {
-        return html;
-    }
+      # ✅ خطوة جديدة: حقن كود AdSense في كل صفحات HTML المُولّدة
+      - name: حقن إعلانات Google AdSense في جميع الصفحات
+        run: node inject-ads.js
 
-    // تجاهل الصفحات الصغيرة جداً (error / empty)
-    if (html.length < 500) {
-        return html;
-    }
+      - name: توليد خريطة الموقع (بعد نسخ كل الصفحات)
+        run: node sitemap.js
 
-    // (1) حقن سكريبت AdSense في <head> إذا لم يكن موجوداً
-    if (!html.includes(`client=${ADSENSE_CLIENT}`)) {
-        if (/<\/head>/i.test(html)) {
-            html = html.replace(
-                /<\/head>/i,
-                `    ${ADSENSE_SCRIPT}\n</head>`
-            );
-        } else {
-            html = ADSENSE_SCRIPT + '\n' + html;
-        }
-    }
+      - name: حفظ الصفحات المُولّدة في المستودع
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
 
-    // (2) حقن وحدات إعلانية (فقط إذا تم تحديد AD_SLOT_ID ولم تكن موجودة)
-    if (AD_SLOT_ID && !html.includes('alwa-ad-slot') && !html.includes('class="ad-slot"')) {
-        const unit = adUnitHtml();
+          # إزالة node_modules و package-lock.json من التتبع
+          git rm -r --cached --quiet node_modules 2>/dev/null || true
+          git rm --cached --quiet package-lock.json 2>/dev/null || true
 
-        // إعلان أعلى <body>
-        if (/<body[^>]*>/i.test(html)) {
-            html = html.replace(
-                /<body[^>]*>/i,
-                (match) => `${match}\n${unit}`
-            );
-        }
+          git add -A
 
-        // إعلان أسفل </body>
-        html = html.replace(
-            /<\/body>/i,
-            `${unit}\n</body>`
-        );
-    }
+          if git diff --staged --quiet; then
+            echo "لا توجد تغييرات جديدة لحفظها"
+          else
+            git commit -m "تحديث تلقائي للصفحات [skip actions]"
 
-    return html;
-}
+            # تنظيف الملفات المؤقتة (node_modules) لمنع تعارضات Git
+            git clean -fd
 
-// ============================================================
-// التشغيل
-// ============================================================
-
-function main() {
-    console.log('🔍 بدء حقن AdSense في صفحات docs/ ...');
-
-    const files = walk(DOCS_DIR);
-    let injectedScript = 0;
-    let injectedUnits = 0;
-    let skipped = 0;
-    let alreadyHad = 0;
-
-    for (const file of files) {
-
-        if (shouldSkipFile(file)) {
-            skipped++;
-            continue;
-        }
-
-        let html = fs.readFileSync(file, 'utf8');
-        const hadScript = html.includes(`client=${ADSENSE_CLIENT}`);
-        const updated = injectIntoHtml(html);
-
-        if (updated === html) {
-            if (hadScript) alreadyHad++;
-            continue;
-        }
-
-        fs.writeFileSync(file, updated, 'utf8');
-
-        if (!hadScript) injectedScript++;
-        if (updated.includes('alwa-ad-slot')) injectedUnits++;
-    }
-
-    console.log(`✅ اكتمل: ${files.length} صفحة HTML`);
-    console.log(`   • تم حقن سكريبت AdSense في: ${injectedScript} صفحة`);
-    console.log(`   • كانت تحتوي عليه مسبقاً:  ${alreadyHad} صفحة`);
-    console.log(`   • تم تجاهلها (إدارية):     ${skipped} صفحة`);
-    if (AD_SLOT_ID) {
-        console.log(`   • تم حقن وحدات إعلانية في: ${injectedUnits} صفحة`);
-    } else {
-        console.log(`   • وضع Auto Ads (بدون وحدات يدوية)`);
-    }
-}
-
-main();
+            # سحب التحديثات مع الحفاظ على الأولوية لملفاتنا المحلية
+            git pull origin main --no-rebase -X ours
+            git push origin main
+          fi
