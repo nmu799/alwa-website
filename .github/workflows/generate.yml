@@ -58,7 +58,6 @@ jobs:
           cp admin-chat.html docs/ 2>/dev/null || true
           cp news-admin.html docs/ 2>/dev/null || true
 
-          # نسخ لوحة التحكم ومحرر الستوري الجديد
           cp admin.html docs/ 2>/dev/null || true
           cp story-editor.html docs/ 2>/dev/null || true
 
@@ -74,7 +73,7 @@ jobs:
           cp *.pdf docs/ 2>/dev/null || true
           cp *.ico docs/ 2>/dev/null || true
 
-      # ✅ خطوة جديدة: حقن كود AdSense في كل صفحات HTML المُولّدة
+      # ✅ حقن AdSense في كل الصفحات قبل توليد خريطة الموقع
       - name: حقن إعلانات Google AdSense في جميع الصفحات
         run: node inject-ads.js
 
@@ -86,7 +85,6 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
 
-          # إزالة node_modules و package-lock.json من التتبع
           git rm -r --cached --quiet node_modules 2>/dev/null || true
           git rm --cached --quiet package-lock.json 2>/dev/null || true
 
@@ -97,10 +95,8 @@ jobs:
           else
             git commit -m "تحديث تلقائي للصفحات [skip actions]"
 
-            # تنظيف الملفات المؤقتة (node_modules) لمنع تعارضات Git
             git clean -fd
 
-            # سحب التحديثات مع الحفاظ على الأولوية لملفاتنا المحلية
             git pull origin main --no-rebase -X ours
             git push origin main
           fi
