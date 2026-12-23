@@ -12,6 +12,10 @@ const SITE_NAME = 'علوة نيوز';
 const PUBLISHER_LOGO = `${SITE_URL}/alwa.png`;
 const DEFAULT_IMAGE = `${SITE_URL}/alwa-og.jpg`;
 
+// كود Google AdSense (يُحقن في كل الصفحات)
+const ADSENSE_CODE = `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2158155377078355"
+     crossorigin="anonymous"></script>`;
+
 // أسماء الكُتاب وروابط صفحاتهم
 const AUTHOR_1 = 'أحمد وليد عباس';
 const AUTHOR_1_URL = `${SITE_URL}/authors/ahmed-waleed`;
@@ -25,7 +29,6 @@ const RELATED_COUNT = 6;
 // ============================================================
 // ميزة Google Favorite (المصادر المفضلة في Google)
 // ============================================================
-// رابط يفتح صفحة Google لإضافة الموقع كمصدر مفضل (Preferred Sources)
 const SITE_DOMAIN = new URL(SITE_URL).hostname;
 const GOOGLE_FAVORITE_URL = `https://www.google.com/preferences/source?q=${encodeURIComponent(SITE_DOMAIN)}`;
 
@@ -101,10 +104,8 @@ function googleFavoriteHtml(withNote) {
 // ============================================================
 // إعدادات صفحات التحويل (لحل مشكلة الروابط القديمة)
 // ============================================================
-// تاريخ تفعيل الروابط المؤرخة (أقدم 4 مقالات حديثة كانت في ديسمبر)
 const DATED_URLS_LAUNCH = new Date('2026-12-01T00:00:00Z');
 
-// استثناءات: ضع هنا أي slug قديم تعرف أن جوجل فهرسه بالرابط المسطّح
 const FORCE_REDIRECT_SLUGS = new Set([]);
 
 function needsRedirect(article) {
@@ -174,7 +175,6 @@ async function fetchData(endpoint) {
     }
 }
 
-// جلب إحصائيات مشاهدات المقالات باستخدام الدالة الجديدة
 async function fetchViewStats() {
     try {
         const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/get_blog_views`, {
@@ -204,17 +204,15 @@ async function fetchViewStats() {
 // ---------- مسارات المقالات ----------
 
 function getArticlePathData(article) {
-    // إذا لم يوجد تاريخ نشر، نستخدم تاريخ الإنشاء، وإذا لم يوجد نستخدم تاريخ اليوم تلقائياً
     const dateValue = article.published_at || article.created_at || new Date().toISOString();
     const date = new Date(dateValue);
 
-    // التحقق من أن التاريخ صالح
     if (isNaN(date.getTime())) {
         const now = new Date();
         const year = String(now.getUTCFullYear());
         const month = String(now.getUTCMonth() + 1).padStart(2, '0');
         const day = String(now.getUTCDate()).padStart(2, '0');
-        
+
         return {
             year,
             month,
@@ -295,7 +293,6 @@ function generateArticleHtml(article, categoryName, allArticles) {
         allArticles._viewStats?.[article.slug] || 0
     );
 
-    // بيانات NewsArticle Schema
     const articleSchema = {
         "@context": "https://schema.org",
         "@type": "NewsArticle",
@@ -315,13 +312,8 @@ function generateArticleHtml(article, categoryName, allArticles) {
             "acquireLicensePage": `${SITE_URL}/about-alwa/`
         }],
 
-        ...(published ? {
-            "datePublished": published
-        } : {}),
-
-        ...(modified ? {
-            "dateModified": modified
-        } : {}),
+        ...(published ? { "datePublished": published } : {}),
+        ...(modified ? { "dateModified": modified } : {}),
 
         "author": [
             {
@@ -414,6 +406,9 @@ function generateArticleHtml(article, categoryName, allArticles) {
     <meta name="twitter:description" content="${excerpt}">
     <meta name="twitter:image" content="${esc(image)}">
 
+    <!-- Google AdSense -->
+    ${ADSENSE_CODE}
+
     <script type="application/ld+json">${articleSchemaHtml}</script>
     <script type="application/ld+json">${breadcrumbHtml}</script>
 
@@ -444,13 +439,8 @@ function generateArticleHtml(article, categoryName, allArticles) {
             text-align: center;
         }
 
-        header a {
-            display: inline-block;
-        }
-
-        header img {
-            height: 50px;
-        }
+        header a { display: inline-block; }
+        header img { height: 50px; }
 
         .container {
             max-width: 800px;
@@ -531,16 +521,12 @@ function generateArticleHtml(article, categoryName, allArticles) {
             text-decoration: none;
         }
 
-        .author-name:hover {
-            color: var(--primary);
-        }
+        .author-name:hover { color: var(--primary); }
 
         .date-info {
             color: #666;
             font-size: 0.9rem;
         }
-
-        /* عداد المشاهدات وأيقونة العين المتحركة */
 
         .view-stats {
             display: inline-flex;
@@ -565,13 +551,8 @@ function generateArticleHtml(article, categoryName, allArticles) {
         }
 
         @keyframes blinkEye {
-            0%, 85% {
-                background-image: url('${SITE_URL}/eye-open.svg');
-            }
-
-            90%, 100% {
-                background-image: url('${SITE_URL}/eye-blink.svg');
-            }
+            0%, 85% { background-image: url('${SITE_URL}/eye-open.svg'); }
+            90%, 100% { background-image: url('${SITE_URL}/eye-blink.svg'); }
         }
 
         .main-image {
@@ -634,9 +615,7 @@ function generateArticleHtml(article, categoryName, allArticles) {
             transition: transform .2s;
         }
 
-        .related-card:hover {
-            transform: translateY(-3px);
-        }
+        .related-card:hover { transform: translateY(-3px); }
 
         .related-card img {
             width: 100%;
@@ -670,18 +649,9 @@ function generateArticleHtml(article, categoryName, allArticles) {
         }
 
         @media (max-width: 600px) {
-            h1 {
-                font-size: 1.5rem;
-            }
-
-            .container,
-            .related {
-                margin: 10px;
-                padding: 15px;
-            }
+            h1 { font-size: 1.5rem; }
+            .container, .related { margin: 10px; padding: 15px; }
         }
-
-        /* بطاقة اقرأ أيضاً */
 
         .suggest-box {
             position: fixed;
@@ -765,16 +735,10 @@ function generateArticleHtml(article, categoryName, allArticles) {
             padding: 0;
         }
 
-        .sg-close:hover {
-            background: rgba(0,0,0,0.8);
-        }
+        .sg-close:hover { background: rgba(0,0,0,0.8); }
 
         @media (max-width: 600px) {
-            .suggest-box {
-                left: 10px;
-                bottom: 10px;
-                width: 210px;
-            }
+            .suggest-box { left: 10px; bottom: 10px; width: 210px; }
         }
 
         @media (prefers-reduced-motion: reduce) {
@@ -784,10 +748,7 @@ function generateArticleHtml(article, categoryName, allArticles) {
                 transition: none;
                 animation: none;
             }
-
-            .google-fav {
-                transition: none;
-            }
+            .google-fav { transition: none; }
         }
 ${GOOGLE_FAV_CSS}
     </style>
@@ -866,8 +827,6 @@ ${GOOGLE_FAV_CSS}
         </a>
     </aside>
 
-    <!-- تسجيل مشاهدة المقال وتحديث الرقم مباشرة -->
-
     <script>
     (function() {
 
@@ -879,40 +838,28 @@ ${GOOGLE_FAV_CSS}
 
         fetch('${SUPABASE_URL}/rest/v1/rpc/increment_blog_view', {
             method: 'POST',
-
             headers: {
                 'apikey': '${SUPABASE_ANON_KEY}',
                 'Authorization': 'Bearer ${SUPABASE_ANON_KEY}',
                 'Content-Type': 'application/json'
             },
-
-            body: JSON.stringify({
-                p_slug: slug
-            })
+            body: JSON.stringify({ p_slug: slug })
         })
-
         .then(function(response) {
-            if (!response.ok) {
-                throw new Error('HTTP ' + response.status);
-            }
-
+            if (!response.ok) throw new Error('HTTP ' + response.status);
             return response.json();
         })
-
         .then(function(newCount) {
             if (typeof newCount === 'number') {
                 counterEl.textContent = newCount.toLocaleString('ar-EG');
             }
         })
-
         .catch(function(error) {
             console.error('فشل تحديث المشاهدات:', error);
         });
 
     })();
     </script>
-
-    <!-- سكريبت بطاقة اقرأ أيضاً الأصلي -->
 
     <script>
     (function () {
@@ -934,14 +881,12 @@ ${GOOGLE_FAV_CSS}
         var timer = null;
 
         function pick() {
-
             var pool = list.filter(function (a) {
                 return a.url !== CURRENT && shown.indexOf(a.url) === -1;
             });
 
             if (!pool.length) {
                 shown = [];
-
                 pool = list.filter(function (a) {
                     return a.url !== CURRENT;
                 });
@@ -950,20 +895,14 @@ ${GOOGLE_FAV_CSS}
             if (!pool.length) return null;
 
             var a = pool[Math.floor(Math.random() * pool.length)];
-
             shown.push(a.url);
-
             return a;
         }
 
-        function hide() {
-            box.classList.remove('show');
-        }
+        function hide() { box.classList.remove('show'); }
 
         function show() {
-
             if (document.hidden) return;
-
             var a = pick();
             if (!a) return;
 
@@ -971,7 +910,6 @@ ${GOOGLE_FAV_CSS}
             box.querySelector('.sg-title').textContent = a.title;
 
             var img = box.querySelector('img');
-
             if (a.image) {
                 img.src = a.image;
                 img.style.display = '';
@@ -980,42 +918,25 @@ ${GOOGLE_FAV_CSS}
             }
 
             box.classList.add('show');
-
             setTimeout(hide, STAY);
         }
 
         box.querySelector('.sg-close').addEventListener('click', function () {
-
             hide();
             clearInterval(timer);
-
-            try {
-                sessionStorage.setItem('suggestOff', '1');
-            } catch (e) {}
-
+            try { sessionStorage.setItem('suggestOff', '1'); } catch (e) {}
         });
 
         fetch('/news/suggestions.json')
-
-            .then(function (r) {
-                return r.json();
-            })
-
+            .then(function (r) { return r.json(); })
             .then(function (data) {
-
                 list = Array.isArray(data) ? data : [];
-
                 if (!list.length) return;
-
                 setTimeout(function () {
-
                     show();
                     timer = setInterval(show, EVERY);
-
                 }, FIRST_DELAY);
-
             })
-
             .catch(function () {});
 
     })();
@@ -1028,7 +949,6 @@ ${GOOGLE_FAV_CSS}
 // ---------- صفحة تحويل للرابط القديم ----------
 
 function generateRedirectHtml(targetUrl) {
-
     return `<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -1052,11 +972,9 @@ function generateIndexHtml(articles, categories) {
     let sliderHtml = '';
 
     if (articles.length > 0) {
-
         const sliderArticles = articles.slice(0, 5);
 
         sliderArticles.forEach((a, index) => {
-
             const pathData = getArticlePathData(a);
 
             sliderHtml += `
@@ -1066,25 +984,17 @@ function generateIndexHtml(articles, categories) {
                     <h2>${esc(a.title)}</h2>
                 </div>
             </a>`;
-
         });
     }
 
-    // إنشاء بطاقات المقالات
     articles.forEach(a => {
-
         if (!a.slug) return;
 
         const views = Number(articles._viewStats?.[a.slug] || 0);
-
         const dateStr = formatDate(a.published_at);
-
         const cat = categories.find(c => c.id === a.category_id);
-
         const catName = cat ? cat.name : 'عام';
-
         const catId = a.category_id || 'no-cat';
-
         const pathData = getArticlePathData(a);
 
         cards += `
@@ -1094,39 +1004,25 @@ function generateIndexHtml(articles, categories) {
 
             <div class="card-body">
 
-                <!-- نوع التقرير وعدد المشاهدات أسفل الصورة -->
-
                 <div class="card-topline">
-
-                    <span class="cat-badge">
-                        ${esc(catName)}
-                    </span>
+                    <span class="cat-badge">${esc(catName)}</span>
 
                     <span class="archive-views" title="عدد المشاهدات" data-slug="${esc(a.slug)}">
-
                         <span class="eye-icon" aria-hidden="true"></span>
-
                         <span class="views-number">${views.toLocaleString('ar-EG')}</span>
-
                     </span>
-
                 </div>
 
                 <h3>${esc(a.title)}</h3>
-
                 <p>${esc(a.excerpt || '')}</p>
 
-                <div class="card-meta">
-                    📅 ${dateStr}
-                </div>
+                <div class="card-meta">📅 ${dateStr}</div>
 
             </div>
 
         </a>`;
-
     });
 
-    // أزرار التصنيفات
     let filterButtons = `
         <button class="filter-btn active" onclick="filterNews('all', this)">
             كل الأخبار
@@ -1134,13 +1030,11 @@ function generateIndexHtml(articles, categories) {
     `;
 
     categories.forEach(c => {
-
         filterButtons += `
             <button class="filter-btn" onclick="filterNews('${esc(c.id)}', this)">
                 ${esc(c.name)}
             </button>
         `;
-
     });
 
     return `<!DOCTYPE html>
@@ -1149,7 +1043,6 @@ function generateIndexHtml(articles, categories) {
 <head>
 
     <meta charset="UTF-8">
-
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>علوة نيوز | أخبار وأسواق الخضار والفواكه في العراق</title>
@@ -1157,29 +1050,22 @@ function generateIndexHtml(articles, categories) {
     <meta name="description" content="تابع أحدث أخبار الزراعة والإنتاج الزراعي وأسواق الخضار والفواكه والتجارة الزراعية والأمن الغذائي في العراق والوطن العربي عبر علوة نيوز.">
 
     <meta name="robots" content="index, follow, max-image-preview:large">
-
     <meta name="theme-color" content="#04722b">
-
     <link rel="canonical" href="${SITE_URL}/news/">
 
     <meta property="og:title" content="علوة نيوز | أخبار الزراعة والأسواق">
-
     <meta property="og:description" content="أخبار الزراعة والإنتاج وأسواق الخضار والفواكه في العراق والوطن العربي.">
-
     <meta property="og:image" content="${DEFAULT_IMAGE}">
-
     <meta property="og:url" content="${SITE_URL}/news/">
-
     <meta property="og:type" content="website">
-
     <meta property="og:locale" content="ar_IQ">
-
     <meta name="twitter:card" content="summary_large_image">
 
+    <!-- Google AdSense -->
+    ${ADSENSE_CODE}
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
-
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 
     <style>
@@ -1243,10 +1129,7 @@ function generateIndexHtml(articles, categories) {
             align-items: flex-end;
         }
 
-        .slide.active {
-            opacity: 1;
-            z-index: 2;
-        }
+        .slide.active { opacity: 1; z-index: 2; }
 
         .slide-img {
             position: absolute;
@@ -1328,9 +1211,7 @@ function generateIndexHtml(articles, categories) {
             flex-direction: column;
         }
 
-        .card:hover {
-            transform: translateY(-5px);
-        }
+        .card:hover { transform: translateY(-5px); }
 
         .card img {
             width: 100%;
@@ -1345,8 +1226,6 @@ function generateIndexHtml(articles, categories) {
             flex-direction: column;
         }
 
-        /* نوع التقرير وعدد المشاهدات في سطر واحد */
-
         .card-topline {
             display: flex;
             justify-content: space-between;
@@ -1355,9 +1234,7 @@ function generateIndexHtml(articles, categories) {
             margin-bottom: 12px;
         }
 
-        .card-topline .cat-badge {
-            margin: 0;
-        }
+        .card-topline .cat-badge { margin: 0; }
 
         .cat-badge {
             display: inline-block;
@@ -1389,8 +1266,6 @@ function generateIndexHtml(articles, categories) {
             margin-top: auto;
         }
 
-        /* عداد المشاهدات في الأرشيف */
-
         .archive-views {
             display: inline-flex;
             align-items: center;
@@ -1421,18 +1296,9 @@ function generateIndexHtml(articles, categories) {
         }
 
         @media (max-width: 768px) {
-
-            .slider {
-                height: 250px;
-            }
-
-            .slide-content h2 {
-                font-size: 1.2rem;
-            }
-
+            .slider { height: 250px; }
+            .slide-content h2 { font-size: 1.2rem; }
         }
-
-        /* حركة العين */
 
         .eye-icon {
             display: inline-block;
@@ -1445,25 +1311,13 @@ function generateIndexHtml(articles, categories) {
         }
 
         @keyframes blinkEye {
-
-            0%, 85% {
-                background-image: url('${SITE_URL}/eye-open.svg');
-            }
-
-            90%, 100% {
-                background-image: url('${SITE_URL}/eye-blink.svg');
-            }
-
+            0%, 85% { background-image: url('${SITE_URL}/eye-open.svg'); }
+            90%, 100% { background-image: url('${SITE_URL}/eye-blink.svg'); }
         }
 
         @media (prefers-reduced-motion: reduce) {
-            .eye-icon {
-                animation: none;
-            }
-
-            .google-fav {
-                transition: none;
-            }
+            .eye-icon { animation: none; }
+            .google-fav { transition: none; }
         }
 ${GOOGLE_FAV_CSS}
     </style>
@@ -1492,9 +1346,7 @@ ${GOOGLE_FAV_CSS}
     </div>
 
     <div class="container" id="news-container">
-
         ${cards || '<p style="text-align:center; grid-column: 1/-1;">لا توجد مقالات منشورة بعد.</p>'}
-
     </div>
 
     <footer>
@@ -1509,53 +1361,34 @@ ${GOOGLE_FAV_CSS}
     </footer>
 
     <script>
-
         let currentSlide = 0;
-
         const slides = document.querySelectorAll('.slide');
 
         if (slides.length > 1) {
-
             setInterval(() => {
-
                 slides[currentSlide].classList.remove('active');
-
                 currentSlide = (currentSlide + 1) % slides.length;
-
                 slides[currentSlide].classList.add('active');
-
             }, 3000);
-
         }
 
         function filterNews(categoryId, btn) {
-
             document.querySelectorAll('.filter-btn').forEach(b => {
                 b.classList.remove('active');
             });
-
             btn.classList.add('active');
 
             const cards = document.querySelectorAll('.card');
-
             cards.forEach(card => {
-
-                if (
-                    categoryId === 'all' ||
-                    card.getAttribute('data-category') === categoryId
-                ) {
+                if (categoryId === 'all' || card.getAttribute('data-category') === categoryId) {
                     card.style.display = 'flex';
                 } else {
                     card.style.display = 'none';
                 }
-
             });
-
         }
-
     </script>
 
-    <!-- سكريبت تحديث أرقام المشاهدات في الأرشيف باستخدام الدالة الجديدة -->
     <script>
     document.addEventListener("DOMContentLoaded", function() {
         fetch('${SUPABASE_URL}/rest/v1/rpc/get_blog_views', {
@@ -1570,7 +1403,7 @@ ${GOOGLE_FAV_CSS}
         .then(function(res) { return res.json(); })
         .then(function(data) {
             if (!data || typeof data !== 'object') return;
-            
+
             document.querySelectorAll('.archive-views').forEach(function(el) {
                 var slug = el.getAttribute('data-slug');
                 if (slug && data[slug] !== undefined) {
@@ -1594,29 +1427,19 @@ ${GOOGLE_FAV_CSS}
 // ---------- تنظيف المقالات القديمة ----------
 
 function cleanOldArticles(directory) {
-
     if (!fs.existsSync(directory)) return;
 
     const items = fs.readdirSync(directory);
 
     for (const item of items) {
-
         const fullPath = path.join(directory, item);
 
-        // لا تحذف مجلد القصص، فله سكربت خاص
         if (item === 'index.html' || item === 'stories') continue;
 
         if (fs.lstatSync(fullPath).isDirectory()) {
-
-            fs.rmSync(fullPath, {
-                recursive: true,
-                force: true
-            });
-
+            fs.rmSync(fullPath, { recursive: true, force: true });
         } else if (item.endsWith('.html')) {
-
             fs.unlinkSync(fullPath);
-
         }
     }
 }
@@ -1631,47 +1454,26 @@ async function main() {
         'articles?status=eq.published&select=*&order=published_at.desc'
     );
 
-    const categories = await fetchData(
-        'categories?select=*'
-    );
+    const categories = await fetchData('categories?select=*');
 
-    // حماية المقالات من الحذف إذا فشل جلبها
     if (articles === null || articles.length === 0) {
-
-        console.error(
-            '❌ لم يتم جلب أي مقالات. تم إيقاف العملية لحماية المقالات.'
-        );
-
+        console.error('❌ لم يتم جلب أي مقالات. تم إيقاف العملية لحماية المقالات.');
         return;
     }
 
-    // جلب إحصائيات المشاهدات
     const stats = await fetchViewStats();
-    articles._viewStats = stats; // stats is now an object { slug: views }
+    articles._viewStats = stats;
 
-    console.log(
-        `تم جلب إحصائيات المشاهدات لـ ${Object.keys(stats).length} مقال.`
-    );
-
-    console.log(
-        `تم العثور على ${articles.length} مقال و ${categories ? categories.length : 0} تصنيف.`
-    );
+    console.log(`تم جلب إحصائيات المشاهدات لـ ${Object.keys(stats).length} مقال.`);
+    console.log(`تم العثور على ${articles.length} مقال و ${categories ? categories.length : 0} تصنيف.`);
 
     if (!fs.existsSync(NEWS_DIR)) {
-
-        fs.mkdirSync(NEWS_DIR, {
-            recursive: true
-        });
-
+        fs.mkdirSync(NEWS_DIR, { recursive: true });
     }
 
-    // تنظيف المقالات القديمة
     cleanOldArticles(NEWS_DIR);
 
-    // إنشاء صفحات المقالات في مجلدات التاريخ
-
     articles.forEach(article => {
-
         if (!article.slug) return;
 
         const cat = categories
@@ -1689,18 +1491,8 @@ async function main() {
         let targetDir = NEWS_DIR;
 
         if (pathData.year) {
-
-            targetDir = path.join(
-                NEWS_DIR,
-                pathData.year,
-                pathData.month,
-                pathData.day
-            );
-
-            fs.mkdirSync(targetDir, {
-                recursive: true
-            });
-
+            targetDir = path.join(NEWS_DIR, pathData.year, pathData.month, pathData.day);
+            fs.mkdirSync(targetDir, { recursive: true });
         }
 
         fs.writeFileSync(
@@ -1709,33 +1501,18 @@ async function main() {
             'utf8'
         );
 
-        // صفحة تحويل للرابط القديم - فقط للمقالات القديمة
         if (pathData.year && needsRedirect(article)) {
-
             fs.writeFileSync(
                 path.join(NEWS_DIR, `${article.slug}.html`),
-
-                generateRedirectHtml(
-                    `${SITE_URL}/${pathData.urlPath}`
-                ),
-
+                generateRedirectHtml(`${SITE_URL}/${pathData.urlPath}`),
                 'utf8'
             );
-
         }
 
-        console.log(
-            `✅ تم إنشاء صفحة: ${pathData.urlPath}.html`
-        );
-
+        console.log(`✅ تم إنشاء صفحة: ${pathData.urlPath}.html`);
     });
 
-    // إنشاء صفحة الأرشيف
-
-    const indexHtml = generateIndexHtml(
-        articles,
-        categories || []
-    );
+    const indexHtml = generateIndexHtml(articles, categories || []);
 
     fs.writeFileSync(
         path.join(NEWS_DIR, 'index.html'),
@@ -1743,28 +1520,15 @@ async function main() {
         'utf8'
     );
 
-    console.log(
-        '✅ تم إنشاء صفحة الأرشيف الرئيسية news/index.html'
-    );
-
-    // ملف الاقتراحات لبطاقة اقرأ أيضاً (آخر 60 مقالاً)
+    console.log('✅ تم إنشاء صفحة الأرشيف الرئيسية news/index.html');
 
     const suggestions = articles
-
         .filter(a => a.slug)
-
         .slice(0, 60)
-
         .map(a => ({
-
             title: a.title,
-
             url: `${SITE_URL}/${getArticlePathData(a).urlPath}`,
-
-            image: a.image_url
-                ? absImage(a.image_url)
-                : ''
-
+            image: a.image_url ? absImage(a.image_url) : ''
         }));
 
     fs.writeFileSync(
@@ -1773,29 +1537,21 @@ async function main() {
         'utf8'
     );
 
-    console.log(
-        `✅ تم إنشاء suggestions.json (${suggestions.length} مقال)`
-    );
-
-    // ملف _redirects (يعمل على Netlify)
+    console.log(`✅ تم إنشاء suggestions.json (${suggestions.length} مقال)`);
 
     let redirectsContent = '';
     let redirectsCount = 0;
 
     articles.forEach(article => {
-
         if (!article.slug) return;
 
         const pathData = getArticlePathData(article);
 
         if (pathData.year && needsRedirect(article)) {
-
             redirectsContent +=
                 `/news/${article.slug}  /${pathData.urlPath}  301!\n`;
             redirectsCount++;
-
         }
-
     });
 
     fs.writeFileSync(
@@ -1804,18 +1560,10 @@ async function main() {
         'utf8'
     );
 
-    console.log(
-        `✅ تم إنشاء ملف _redirects (${redirectsCount} تحويل فقط)`
-    );
-
+    console.log(`✅ تم إنشاء ملف _redirects (${redirectsCount} تحويل فقط)`);
 }
 
 main().catch(error => {
-
-    console.error(
-        '❌ حدث خطأ أثناء إنشاء الصفحات:',
-        error
-    );
+    console.error('❌ حدث خطأ أثناء إنشاء الصفحات:', error);
     process.exit(1);
-
 });
