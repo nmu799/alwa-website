@@ -12,9 +12,31 @@ const SITE_NAME = 'علوة نيوز';
 const PUBLISHER_LOGO = `${SITE_URL}/alwa.png`;
 const DEFAULT_IMAGE = `${SITE_URL}/alwa-og.jpg`;
 
-// كود Google AdSense (يُحقن في كل الصفحات)
-const ADSENSE_CODE = `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2158155377078355"
+// ============================================================
+// إعدادات Google AdSense
+// ============================================================
+const ADSENSE_CLIENT = 'ca-pub-2158155377078355';
+
+const ADSENSE_SCRIPT = `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}"
      crossorigin="anonymous"></script>`;
+
+// ضع هنا رقم الوحدة الإعلانية (data-ad-slot) من AdSense إذا أردت وحدات يدوية
+// اتركه فارغاً إذا كنت تعتمد على الإعلانات التلقائية Auto Ads فقط
+const AD_SLOT_ID = '';
+
+function adSlotHtml() {
+    if (!AD_SLOT_ID) return '';
+    return `
+        <div class="ad-slot" aria-label="إعلان">
+            <ins class="adsbygoogle"
+                 style="display:block"
+                 data-ad-client="${ADSENSE_CLIENT}"
+                 data-ad-slot="${AD_SLOT_ID}"
+                 data-ad-format="auto"
+                 data-full-width-responsive="true"></ins>
+            <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+        </div>`;
+}
 
 // أسماء الكُتاب وروابط صفحاتهم
 const AUTHOR_1 = 'أحمد وليد عباس';
@@ -83,6 +105,16 @@ const GOOGLE_FAV_CSS = `
         }
 `;
 
+const AD_CSS = `
+        .ad-slot {
+            margin: 20px auto;
+            text-align: center;
+            max-width: 800px;
+            min-height: 90px;
+            overflow: hidden;
+        }
+`;
+
 function googleFavoriteHtml(withNote) {
     return `<div class="google-fav-wrap">
             <a class="google-fav" href="${GOOGLE_FAVORITE_URL}" target="_blank" rel="noopener" aria-label="أضف ${SITE_NAME} كمصدر مفضل في Google">
@@ -105,7 +137,6 @@ function googleFavoriteHtml(withNote) {
 // إعدادات صفحات التحويل (لحل مشكلة الروابط القديمة)
 // ============================================================
 const DATED_URLS_LAUNCH = new Date('2026-12-01T00:00:00Z');
-
 const FORCE_REDIRECT_SLUGS = new Set([]);
 
 function needsRedirect(article) {
@@ -406,8 +437,7 @@ function generateArticleHtml(article, categoryName, allArticles) {
     <meta name="twitter:description" content="${excerpt}">
     <meta name="twitter:image" content="${esc(image)}">
 
-    <!-- Google AdSense -->
-    ${ADSENSE_CODE}
+    ${ADSENSE_SCRIPT}
 
     <script type="application/ld+json">${articleSchemaHtml}</script>
     <script type="application/ld+json">${breadcrumbHtml}</script>
@@ -751,6 +781,7 @@ function generateArticleHtml(article, categoryName, allArticles) {
             .google-fav { transition: none; }
         }
 ${GOOGLE_FAV_CSS}
+${AD_CSS}
     </style>
 </head>
 
@@ -799,9 +830,13 @@ ${GOOGLE_FAV_CSS}
 
         ${article.image_url ? `<img src="${esc(image)}" alt="${title}" class="main-image" fetchpriority="high">` : ''}
 
+        ${adSlotHtml()}
+
         <div class="content">
             ${article.content || ''}
         </div>
+
+        ${adSlotHtml()}
 
         ${googleFavoriteHtml(true)}
 
@@ -1061,8 +1096,7 @@ function generateIndexHtml(articles, categories) {
     <meta property="og:locale" content="ar_IQ">
     <meta name="twitter:card" content="summary_large_image">
 
-    <!-- Google AdSense -->
-    ${ADSENSE_CODE}
+    ${ADSENSE_SCRIPT}
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1320,6 +1354,7 @@ function generateIndexHtml(articles, categories) {
             .google-fav { transition: none; }
         }
 ${GOOGLE_FAV_CSS}
+${AD_CSS}
     </style>
 
 </head>
@@ -1333,6 +1368,8 @@ ${GOOGLE_FAV_CSS}
 
     ${googleFavoriteHtml(true)}
 
+    ${adSlotHtml()}
+
     ${articles.length > 0 ? `
         <div class="slider-wrapper">
             <div class="slider">
@@ -1344,6 +1381,8 @@ ${GOOGLE_FAV_CSS}
     <div class="filters">
         ${filterButtons}
     </div>
+
+    ${adSlotHtml()}
 
     <div class="container" id="news-container">
         ${cards || '<p style="text-align:center; grid-column: 1/-1;">لا توجد مقالات منشورة بعد.</p>'}
