@@ -1,3 +1,4 @@
+
 name: Generate Alwa Pages
 
 on:
@@ -54,9 +55,10 @@ jobs:
           cp privacy-policy.html docs/ 2>/dev/null || true
           cp terms.html docs/ 2>/dev/null || true
           cp robots.txt docs/ 2>/dev/null || true
+          cp ads.txt docs/ 2>/dev/null || true
           cp admin-chat.html docs/ 2>/dev/null || true
           cp news-admin.html docs/ 2>/dev/null || true
-          
+
           # نسخ لوحة التحكم ومحرر الستوري الجديد
           cp admin.html docs/ 2>/dev/null || true
           cp story-editor.html docs/ 2>/dev/null || true
