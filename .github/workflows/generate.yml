@@ -1,4 +1,3 @@
-
 name: Generate Alwa Pages
 
 on:
@@ -74,6 +73,10 @@ jobs:
           cp *.svg docs/ 2>/dev/null || true
           cp *.pdf docs/ 2>/dev/null || true
           cp *.ico docs/ 2>/dev/null || true
+
+      # ✅ خطوة جديدة: حقن كود AdSense في كل صفحات HTML المُولّدة
+      - name: حقن إعلانات Google AdSense في جميع الصفحات
+        run: node inject-ads.js
 
       - name: توليد خريطة الموقع (بعد نسخ كل الصفحات)
         run: node sitemap.js
