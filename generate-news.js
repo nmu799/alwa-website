@@ -1550,11 +1550,53 @@ function cleanOldArticles(directory) {
     }
 }
 
+// ---------- خريطة موقع خاصة بصفحة الأسعار ----------
+
+async function writePricesSitemap() {
+    const prices = await fetchData('price_records?select=*&market=eq.wholesale&order=observed_on.desc,id.desc');
+    const forecasts = await fetchData('price_forecasts?select=*&market=eq.wholesale&order=published_on.desc,id.desc');
+
+    // عند فشل الجلب أو غياب الأسعار تبقى الخريطة السابقة كما هي
+    if (!prices || !forecasts || !prices.length) {
+        console.error('⚠️ لم تُحدَّث خريطة الأسعار');
+        return;
+    }
+
+    const file = path.join('./docs', 'sitemap-prices.xml');
+    // بصمة البيانات: تتغير مع أي إضافة أو تعديل أو حذف
+    const hash = require('crypto').createHash('sha1').update(JSON.stringify([prices, forecasts])).digest('hex');
+    const old = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
+
+    if (!old.includes(hash)) {
+        fs.writeFileSync(file, `<?xml version="1.0" encoding="UTF-8"?>
+<!-- ${hash} -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>${SITE_URL}/prices.html</loc>
+    <lastmod>${new Date().toISOString()}</lastmod>
+  </url>
+</urlset>
+`, 'utf8');
+        console.log('✅ تم تحديث sitemap-prices.xml');
+    }
+
+    const robots = path.join('./docs', 'robots.txt');
+    const line = `Sitemap: ${SITE_URL}/sitemap-prices.xml`;
+    const text = fs.existsSync(robots) ? fs.readFileSync(robots, 'utf8') : 'User-agent: *\nAllow: /\n';
+
+    if (!text.includes(line)) {
+        fs.writeFileSync(robots, `${text.trimEnd()}\n\n${line}\n`, 'utf8');
+    }
+}
+
 // ---------- تشغيل عملية إنشاء الصفحات ----------
 
 async function main() {
 
     console.log('جاري جلب البيانات...');
+
+    if (!fs.existsSync('./docs')) fs.mkdirSync('./docs', { recursive: true });
+    await writePricesSitemap();
 
     const articles = await fetchData(
         'articles?status=eq.published&select=*&order=published_at.desc'
