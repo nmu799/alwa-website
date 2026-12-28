@@ -211,6 +211,7 @@ $("save").onclick=async()=>{
         const {error}=await sb.from("price_records").insert(row);
         if(error){$("status").textContent="تعذر حفظ سعر "+e.country+": "+error.message;return}
         savedPrices++;
+        document.querySelector(`.country[data-country="${e.country}"] .price`).value="";
       }
       if(e.forecast!==""){
         const toDate=new Date(new Date(date+"T12:00:00").getTime()+7*86400000).toISOString().slice(0,10);
@@ -220,6 +221,7 @@ $("save").onclick=async()=>{
         const {error}=await sb.from("price_forecasts").insert(row);
         if(error){$("status").textContent="تعذر حفظ التوقع "+e.country+": "+error.message;return}
         savedForecasts++;
+        document.querySelector(`.country[data-country="${e.country}"] .forecast`).value="";
       }
     }
     $("status").textContent=`تم إرسال ${savedPrices} سعراً و${savedForecasts} توقعاً إلى Supabase.`;
@@ -259,7 +261,7 @@ document.head.append(css);
 const panel=document.createElement("section");
 panel.className="panel";
 panel.innerHTML=`<h2 id="hTitle"></h2>
-<div class="actions"><button type="button" id="hToggle">عرض المنشورات القديمة</button><button type="button" class="primary" id="hNew">إنشاء منشور جديد</button></div>
+<div class="actions"><button type="button" id="hToggle">المنشورات القديمة وتغيير الصنف</button><button type="button" class="primary" id="hNew">إنشاء منشور جديد</button></div>
 <div id="hBody" class="hidden"><div class="grid" style="margin-top:12px">
 <select id="hKind"><option value="price">الأسعار</option><option value="forecast">التوقعات</option></select>
 <input id="hSearch" type="search" placeholder="تصفية حسب الدولة"></div>
@@ -295,7 +297,10 @@ function render(){
   const q=$("hSearch").value.trim();
   const shown=posts.filter(p=>p.country.includes(q));
   say(shown.length?`عدد المنشورات: ${shown.length}. اضغط على منشور لتعديله.`:"لا توجد منشورات. استخدم «إنشاء منشور جديد».");
-  $("hList").innerHTML=shown.map(p=>`<details class="post"><summary>${safe(p.country)} — $${Number(p.value).toFixed(2)} — ${safe(p.date)}</summary>
+  const bar=d=>`<div class="notice"><strong>منشور ${safe(d)}</strong> (كل الدول)
+  <label>الصنف الصحيح</label><select>${opts(PRODUCTS.filter(x=>x[0]!==$("product").value),"")}</select>
+  <button type="button" class="primary move" data-date="${safe(d)}" style="width:100%;margin-top:8px">تغيير صنف المنشور كامل</button></div>`;
+  $("hList").innerHTML=shown.map((p,i)=>`${i===0||shown[i-1].date!==p.date?bar(p.date):""}<details class="post"><summary>${safe(p.country)} — $${Number(p.value).toFixed(2)} — ${safe(p.date)}</summary>
   <form data-id="${safe(p.id)}">
   <div><label>المنتج</label><select name="product">${opts(PRODUCTS,p.product)}</select></div>
   <div><label>الدولة</label><select name="country">${opts(C_COUNTRIES.map(c=>[c,c]),p.country)}</select></div>
@@ -326,9 +331,49 @@ $("hList").addEventListener("submit",async ev=>{
   say(v.product===$("product").value?"تم حفظ التعديل.":"تم نقل المنشور إلى "+productName(v.product)+".");
 });
 
+async function moveAll(btn){
+  const from=$("product").value, to=btn.parentElement.querySelector("select").value, date=btn.dataset.date;
+  const kinds=Object.entries(T);
+  const count=async prod=>{
+    const out={};
+    for(const [k,t] of kinds){
+      if(USE_SUPABASE){
+        const {count:n,error}=await sb.from(t.table).select("*",{count:"exact",head:true}).eq("product_id",prod).eq("market",MARKET).eq(t.date,date);
+        if(error)throw error;
+        out[k]=n;
+      }else out[k]=localDB()[t.key].filter(r=>r.product===prod&&r[t.ldate]===date).length;
+    }
+    return out;
+  };
+  btn.disabled=true;
+  try{
+    const a=await count(from), b=await count(to);
+    let msg=`تغيير الصنف من ${productName(from)} إلى ${productName(to)} لتاريخ ${date}:\n${a.price} سعر و${a.forecast} توقع.`;
+    if(b.price+b.forecast) msg+=`\nتنبيه: يوجد في ${productName(to)} بنفس التاريخ ${b.price} سعر و${b.forecast} توقع، وستندمج معها.`;
+    if(!confirm(msg))return;
+    if(USE_SUPABASE){
+      for(const [k,t] of kinds){
+        if(!a[k])continue;
+        const {data,error}=await sb.from(t.table).update({product_id:to}).eq("product_id",from).eq("market",MARKET).eq(t.date,date).select();
+        if(error)throw error;
+        if(data.length<a[k])throw new Error("لم تتغير كل السجلات. سجّل الدخول وتأكد من صلاحية UPDATE.");
+      }
+    }else{
+      const db=localDB();
+      for(const [,t] of kinds) db[t.key].forEach(r=>{if(r.product===from&&r[t.ldate]===date)r.product=to});
+      localSave(db);
+    }
+    $("product").value=to;
+    await load(); refreshLast();
+    say("تم تغيير صنف المنشور إلى "+productName(to)+".");
+  }catch(e){alert("تعذر تغيير الصنف: "+e.message)}
+  finally{btn.disabled=false}
+}
+$("hList").addEventListener("click",e=>{const b=e.target.closest(".move");if(b)moveAll(b)});
+
 $("hToggle").onclick=()=>{
   $("hBody").classList.toggle("hidden");
-  $("hToggle").textContent=isOpen()?"إخفاء المنشورات القديمة":"عرض المنشورات القديمة";
+  $("hToggle").textContent=isOpen()?"إخفاء المنشورات القديمة":"المنشورات القديمة وتغيير الصنف";
   load();
 };
 $("hNew").onclick=()=>{
@@ -342,5 +387,63 @@ $("product").addEventListener("change",load);
 const oldSave=$("save").onclick;
 $("save").onclick=async e=>{await oldSave(e); load()};
 load();
+})();
+</script><script>
+(()=>{
+const st=document.createElement("style");
+st.textContent=`body{padding-bottom:150px}#bar{position:fixed;bottom:0;inset-inline:0;background:#fff;border-top:2px solid var(--g);padding:10px 14px;z-index:20}#bar .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;max-width:1250px;margin:auto}#bar strong{flex:1}#bar .status{margin:4px 0 0;max-height:48px;overflow:auto}.country.filled{border:2px solid var(--g);background:#f1f8f3}.sources summary{cursor:pointer;font-size:12px;color:var(--muted)}.sources input{margin-top:6px}`;
+document.head.append(st);
+document.querySelectorAll(".sources").forEach(box=>{
+  const d=document.createElement("details"); d.className="sources";
+  d.innerHTML="<summary>المصادر (اختياري)</summary>";
+  d.append(...box.querySelectorAll("input")); box.replaceWith(d);
+});
+const save=$("save"), bar=document.createElement("div");
+bar.id="bar";
+bar.innerHTML='<div class="row"><strong id="sum"></strong><button type="button" id="only">عرض المعبأة فقط</button></div>';
+bar.firstChild.append(save); bar.append($("status")); $("status").setAttribute("role","status");
+document.body.append(bar);
+let only=false, busy=false;
+const cards=[...document.querySelectorAll(".country")];
+const filled=c=>[...c.querySelectorAll(".price,.forecast")].some(i=>i.value!==""||i.validity.badInput);
+const count=()=>cards.filter(filled).length;
+function update(){
+  cards.forEach(c=>c.classList.toggle("filled",filled(c)));
+  const n=count();
+  $("sum").textContent=`${productName($("product").value)}: ${n} دولة معبأة`;
+  save.textContent=busy?"جارٍ الحفظ...":"نشر أسعار "+productName($("product").value);
+  save.disabled=busy||!n;
+}
+function show(){
+  const q=$("countrySearch").value.trim();
+  cards.forEach(c=>c.style.display=c.dataset.country.includes(q)&&(!only||filled(c))?"":"none");
+}
+$("only").onclick=()=>{only=!only;$("only").textContent=only?"عرض كل الدول":"عرض المعبأة فقط";show()};
+$("countrySearch").addEventListener("input",show);
+document.addEventListener("input",update);
+document.addEventListener("change",update);
+document.addEventListener("click",()=>setTimeout(update));
+const old=save.onclick;
+save.onclick=async e=>{
+  if(!confirm(`نشر أسعار ${productName($("product").value)}\nالتاريخ: ${$("date").value}\nعدد الدول: ${count()}\nهل الصنف صحيح؟`))return;
+  busy=true; update();
+  try{await old(e)}catch(err){$("status").textContent="تعذر الحفظ: "+err.message}
+  finally{busy=false; update(); show()}
+};
+$("password").addEventListener("keydown",e=>{if(e.key==="Enter")$("login").click()});
+window.addEventListener("beforeunload",e=>{if(count()){e.preventDefault();e.returnValue=""}});
+if(USE_SUPABASE)$("export").onclick=async()=>{
+  const all=[];
+  for(let i=0;;i+=1000){
+    const {data,error}=await sb.from("price_records").select("*").order("observed_on").order("id").range(i,i+999);
+    if(error){$("status").textContent="تعذر التنزيل: "+error.message;return}
+    all.push(...data); if(data.length<1000)break;
+  }
+  const rows=[["التاريخ","الدولة","المنتج","السعر USD/kg","المصادر"],...all.map(r=>[r.observed_on,r.country,productName(r.product_id),r.price,(r.sources||[]).join(" | ")])];
+  const csv="\uFEFF"+rows.map(row=>row.map(v=>`"${String(v??"").replaceAll('"','""')}"`).join(",")).join("\n");
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));
+  a.download="alwa-wholesale-prices.csv";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+update();
 })();
 </script></body></html>
