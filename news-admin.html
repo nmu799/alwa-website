@@ -21,6 +21,7 @@
         .msg.success { background: #d4edda; color: #155724; display: block; }
         .msg.error { background: #f8d7da; color: #721c24; display: block; }
         .field-hint { display: block; font-size: 0.8rem; color: #666; margin-top: -5px; margin-bottom: 15px; }
+        .btn-prices { background: var(--orange); color: #fff; padding: 6px 14px; border-radius: 4px; text-decoration: none; font-weight: bold; }
     </style>
 </head>
 <body>
@@ -34,8 +35,9 @@
     </div>
 
     <div id="dashboardView" class="hidden">
-        <div class="card" style="display: flex; justify-content: space-between; align-items: center;">
+        <div class="card" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
             <b>مرحباً بك في لوحة تحكم الأخبار</b>
+            <a href="price-admin.html" class="btn-prices">إدارة الأسعار</a>
             <button type="button" onclick="logout()" style="width: auto; padding: 5px 15px; background: #dc3545; margin: 0;">خروج</button>
         </div>
 
@@ -43,36 +45,36 @@
             <h2 id="formTitle">إضافة مقال جديد</h2>
             <div id="formMsg" class="msg"></div>
             <input type="hidden" id="articleId">
-            
+
             <label>عنوان المقال (إلزامي):</label>
             <input type="text" id="title" placeholder="اكتب عنوان الخبر هنا...">
             <small class="field-hint">يفضل أن يكون العنوان جذاباً ولا يتجاوز 60 حرفاً لمحركات البحث.</small>
-            
+
             <label>الرابط (Slug) - إلزامي:</label>
             <input type="text" id="slug" placeholder="مثال: iraq-onion-prices أو أسعار-البصل-في-العراق">
             <small class="field-hint">يقبل العربية والإنجليزية والأرقام والشرطة (-) فقط، بدون مسافات أو رموز.</small>
-            
+
             <label>الوصف القصير (Meta Description):</label>
             <textarea id="excerpt" rows="2" placeholder="اكتب وصفاً قصيراً للخبر..."></textarea>
             <small class="field-hint">يفضل أن يكون بين 140 إلى 160 حرفاً ليظهر بشكل كامل في جوجل.</small>
-            
+
             <label>محتوى المقال:</label>
             <textarea id="content" rows="8" placeholder="اكتب تفاصيل الخبر هنا..."></textarea>
             <small class="field-hint">يفضل ألا يقل عن 300 كلمة لتحسين السيو (SEO).</small>
-            
+
             <label>التصنيف:</label>
             <select id="category"></select>
-            
+
             <label>صورة رئيسية (للمقال):</label>
             <input type="file" id="image" accept="image/*">
             <small class="field-hint">النسبة المفضلة أفقية (16:9)، العرض 1200 بكسل تقريباً. الحجم الأقصى 5 ميجابايت.</small>
-            
+
             <label>الحالة:</label>
             <select id="status">
                 <option value="draft">مسودة (لن تظهر للزوار)</option>
                 <option value="published">نشر (ستظهر في الموقع)</option>
             </select>
-            
+
             <button type="button" id="saveBtn" onclick="saveArticle()" class="btn-orange">حفظ المقال</button>
             <button type="button" onclick="resetForm()" style="background: #6c757d;">إفراغ الحقول (مقال جديد)</button>
         </div>
@@ -86,7 +88,7 @@
     <script>
         const SUPABASE_URL = 'https://biaasenkbydtmyqbtvzx.supabase.co';
         const SUPABASE_ANON_KEY = 'sb_publishable__aROsRno3ozsTymS1KTuGg_yazb3C_U';
-        
+
         let supabaseClient;
         if (typeof supabase !== 'undefined') {
             supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
@@ -119,7 +121,7 @@
             const password = document.getElementById('password').value;
             if(!email || !password) return showMsg('loginMsg', 'الرجاء كتابة البريد وكلمة المرور', 'error');
             if(!supabaseClient) return showMsg('loginMsg', 'المكتبة غير محملة، جرب تحديث الصفحة', 'error');
-            
+
             showMsg('loginMsg', 'جاري الاتصال...', 'success');
             try {
                 const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
