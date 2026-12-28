@@ -401,7 +401,8 @@ document.querySelectorAll(".sources").forEach(box=>{
 const save=$("save"), bar=document.createElement("div");
 bar.id="bar";
 bar.innerHTML='<div class="row"><strong id="sum"></strong><button type="button" id="only">عرض المعبأة فقط</button></div>';
-bar.firstChild.append(save); bar.append($("status")); $("status").setAttribute("role","status");
+const status=$("status"); status.setAttribute("role","status");
+bar.firstChild.append(save); bar.append(status);
 document.body.append(bar);
 let only=false, busy=false;
 const cards=[...document.querySelectorAll(".country")];
@@ -411,8 +412,8 @@ function update(){
   cards.forEach(c=>c.classList.toggle("filled",filled(c)));
   const n=count();
   $("sum").textContent=`${productName($("product").value)}: ${n} دولة معبأة`;
-  save.textContent=busy?"جارٍ الحفظ...":"نشر أسعار "+productName($("product").value);
-  save.disabled=busy||!n;
+  save.textContent=busy?"جارٍ الحفظ...":"حفظ ونشر "+productName($("product").value);
+  save.disabled=busy;
 }
 function show(){
   const q=$("countrySearch").value.trim();
@@ -423,8 +424,20 @@ $("countrySearch").addEventListener("input",show);
 document.addEventListener("input",update);
 document.addEventListener("change",update);
 document.addEventListener("click",()=>setTimeout(update));
+save.style.cssText="width:100%;font-size:17px;font-weight:bold;order:3";
+const second=document.createElement("button");
+second.type="button";second.className="primary";second.textContent="حفظ ونشر";second.style.cssText="width:100%;font-size:17px";
+second.onclick=()=>save.click();
+$("countries").after(second);
+// قبول الأرقام العربية والفاصلة
+document.querySelectorAll(".price,.forecast").forEach(i=>{i.type="text";i.dir="ltr";i.inputMode="decimal"});
+document.addEventListener("input",e=>{
+  if(!e.target.matches(".price,.forecast"))return;
+  e.target.value=e.target.value.replace(/[٠-٩]/g,d=>d.charCodeAt(0)-1632).replace(/[۰-۹]/g,d=>d.charCodeAt(0)-1776).replace(/[٫,،]/g,".");
+},true);
 const old=save.onclick;
 save.onclick=async e=>{
+  if(!count()){$("status").textContent="اكتب سعراً لدولة واحدة على الأقل ثم احفظ.";return}
   if(!confirm(`نشر أسعار ${productName($("product").value)}\nالتاريخ: ${$("date").value}\nعدد الدول: ${count()}\nهل الصنف صحيح؟`))return;
   busy=true; update();
   try{await old(e)}catch(err){$("status").textContent="تعذر الحفظ: "+err.message}
