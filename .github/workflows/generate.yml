@@ -1,3 +1,4 @@
+
 name: Generate Alwa Pages
 
 on:
@@ -53,6 +54,7 @@ jobs:
           cp index.html docs/ 2>/dev/null || true
           cp privacy-policy.html docs/ 2>/dev/null || true
           cp terms.html docs/ 2>/dev/null || true
+          cp delete-account.html docs/ 2>/dev/null || true
           cp robots.txt docs/ 2>/dev/null || true
           cp ads.txt docs/ 2>/dev/null || true
           cp admin-chat.html docs/ 2>/dev/null || true
@@ -75,7 +77,7 @@ jobs:
           cp *.pdf docs/ 2>/dev/null || true
           cp *.ico docs/ 2>/dev/null || true
 
-      # ✅ حقن AdSense في كل الصفحات قبل توليد خريطة الموقع
+      # حقن AdSense في كل الصفحات قبل توليد خريطة الموقع
       - name: حقن إعلانات Google AdSense في جميع الصفحات
         run: node inject-ads.js
 
