@@ -1556,16 +1556,14 @@
         @media(max-width:760px){.alwa-ticker-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}
         @media(max-width:420px){.alwa-ticker-card{padding:8px 9px}.alwa-ticker-product{font-size:.8rem}.alwa-ticker-price b{font-size:.86rem}.alwa-ticker-head-left span{display:none}}
         @media(prefers-reduced-motion:reduce){.alwa-ticker-card,.alwa-ticker-flash{animation:none!important}}
-        /* المؤشر مندمج مع خلفية الموقع ويُسحب أفقياً */
-        .alwa-ticker-section{cursor:pointer;border-bottom:0}
+        .alwa-ticker-section{cursor:pointer}
         .alwa-ticker{background:transparent;border:0;padding:0}
-        .alwa-ticker-grid{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;overscroll-behavior-x:contain}
+        .alwa-ticker-grid{display:flex;gap:16px;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}
         .alwa-ticker-grid::-webkit-scrollbar{display:none}
-        .alwa-ticker-card{flex:0 0 42%;scroll-snap-align:start;border:0;border-radius:0;padding:0;background:transparent;animation:none}
+        .alwa-ticker-card{flex:0 0 42%;border:0;padding:0;background:transparent;animation:none}
         .alwa-ticker-img{height:auto;aspect-ratio:1/1;object-fit:contain;background:transparent;mix-blend-mode:multiply}
         .alwa-ticker-empty{flex:1 0 100%}
         @media(min-width:761px){.alwa-ticker-card{flex-basis:18%}}
-        @media(max-width:420px){.alwa-ticker-card{padding:0}}
         /* الهيدر على الهاتف يرتفع مع النزول ولا يحجب المحتوى */
         @media (max-width: 768px) {
             header { position: static; }
@@ -2310,4 +2308,6 @@
                 <div class="policy-card">
                     <div class="policy-icon" aria-hidden="true"><i class="fas fa-shield-halved"></i></div>
                     <h3 class="ar">علوة منصة عرض فقط</h3>
-                    <h3 class="ku">عەلوە تەنها پلاتفۆرمی 
+                    <h3 class="ku">عەلوە تەنها پلاتفۆرمی پیشاندانە</h3>
+                    <p class="ar">لا نتدخل في عمليات البيع والشراء ولا نتحمل مسؤولية المعاملات أو الخلافات.</p>
+                    <p class="ku">دەستتێوەردان ناکەین لە پرۆسەی فرۆشتن و کڕین
