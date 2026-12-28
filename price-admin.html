@@ -75,36 +75,12 @@ const C_COUNTRIES=[
 ];
 
 const PRODUCTS=[
-  ["tomato","الطماطم"],
-  ["potato","البطاطس"],
-  ["onion","البصل"],
-  ["cucumber","الخيار"],
-  ["carrot","الجزر"],
-  ["cabbage","الملفوف"],
-  ["eggplant","الباذنجان"],
-  ["zucchini","الكوسا"],
-  ["lettuce","الخس"],
-  ["garlic","الثوم"],
-  ["sweet_pepper","الفلفل الحلو"],
-  ["hot_pepper","الفلفل الحار"],
-  ["green_beans","الفاصوليا الخضراء"],
-  ["peas","البازلاء"],
-  ["spinach","السبانخ"],
-  ["cauliflower","القرنبيط"],
-  ["broccoli","البروكلي"],
-  ["pumpkin","اليقطين"],
-  ["radish","الفجل"],
-  ["beetroot","الشمندر"],
-  ["apple","التفاح"],
-  ["banana","الموز"],
-  ["orange","البرتقال"],
-  ["lemon","الليمون"],
-  ["grapes","العنب"],
-  ["watermelon","البطيخ"],
-  ["strawberry","الفراولة"],
-  ["mango","المانجو"],
-  ["peach","الخوخ"],
-  ["pear","الإجاص"]
+  ["tomato","الطماطم"],["potato","البطاطس"],["onion","البصل"],["cucumber","الخيار"],["carrot","الجزر"],
+  ["cabbage","الملفوف"],["eggplant","الباذنجان"],["zucchini","الكوسا"],["lettuce","الخس"],["garlic","الثوم"],
+  ["sweet_pepper","الفلفل الحلو"],["hot_pepper","الفلفل الحار"],["green_beans","الفاصوليا الخضراء"],["peas","البازلاء"],["spinach","السبانخ"],
+  ["cauliflower","القرنبيط"],["broccoli","البروكلي"],["pumpkin","اليقطين"],["radish","الفجل"],["beetroot","الشمندر"],
+  ["apple","التفاح"],["banana","الموز"],["orange","البرتقال"],["lemon","الليمون"],["grapes","العنب"],
+  ["watermelon","البطيخ"],["strawberry","الفراولة"],["mango","المانجو"],["peach","الخوخ"],["pear","الإجاص"]
 ];
 
 const $=id=>document.getElementById(id);
@@ -270,4 +246,99 @@ $("export").onclick=()=>{
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
   a.download="alwa-wholesale-prices.csv";a.click();URL.revokeObjectURL(a.href);
 };
+</script>
+<script>
+// سجل المنشورات القابل للتعديل - علوة نيوز
+(()=>{
+const css=document.createElement("style");
+css.textContent=`.post{border:1px solid var(--line);border-radius:8px;margin-top:8px}.post summary{padding:10px;cursor:pointer;font-size:14px}.post form{padding:0 10px 10px;display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:9px}.post .wide{grid-column:1/-1}.post textarea{width:100%;direction:ltr;font:12px monospace;padding:8px;border:1px solid var(--line);border-radius:6px}`;
+document.head.append(css);
+
+const panel=document.createElement("section");
+panel.className="panel";
+panel.innerHTML=`<h2 id="hTitle"></h2>
+<div class="actions"><button type="button" id="hToggle">عرض المنشورات القديمة</button><button type="button" class="primary" id="hNew">إنشاء منشور جديد</button></div>
+<div id="hBody" class="hidden"><div class="grid" style="margin-top:12px">
+<select id="hKind"><option value="price">الأسعار</option><option value="forecast">التوقعات</option></select>
+<input id="hSearch" type="search" placeholder="تصفية حسب الدولة"></div>
+<div class="status" id="hStatus" role="status"></div><div id="hList"></div></div>`;
+$("countries").closest(".panel").before(panel);
+
+const T={price:{table:"price_records",key:"prices",date:"observed_on",ldate:"date",val:"price"},
+         forecast:{table:"price_forecasts",key:"forecasts",date:"forecast_from",ldate:"from",val:"value"}};
+let posts=[], run=0;
+const isOpen=()=>!$("hBody").classList.contains("hidden");
+const say=m=>$("hStatus").textContent=m;
+const plus7=d=>new Date(Date.parse(d+"T12:00:00Z")+7*86400000).toISOString().slice(0,10);
+const opts=(list,sel)=>list.map(([v,n])=>`<option value="${safe(v)}"${v===sel?" selected":""}>${safe(n)}</option>`).join("");
+
+async function load(){
+  $("hTitle").textContent="منشورات "+productName($("product").value);
+  if(!isOpen())return;
+  const k=$("hKind").value, t=T[k], prod=$("product").value, me=++run;
+  posts=[]; $("hList").innerHTML=""; say("جارٍ التحميل...");
+  let rows;
+  if(USE_SUPABASE){
+    const {data,error}=await sb.from(t.table).select("*").eq("product_id",prod).eq("market",MARKET).order(t.date,{ascending:false}).limit(300);
+    if(me!==run)return;
+    if(error){say("تعذر تحميل السجل: "+error.message);return}
+    rows=data.map(r=>({id:r.id,product:r.product_id,country:r.country,date:r[t.date],value:r[t.val],sources:r.sources||[]}));
+  }else{
+    rows=localDB()[t.key].filter(r=>r.product===prod).map(r=>({id:r.id,product:r.product,country:r.country,date:r[t.ldate],value:r[t.val],sources:(r.sources||[]).map(s=>s.url||s)})).sort((a,b)=>b.date.localeCompare(a.date));
+  }
+  posts=rows; render();
+}
+
+function render(){
+  const q=$("hSearch").value.trim();
+  const shown=posts.filter(p=>p.country.includes(q));
+  say(shown.length?`عدد المنشورات: ${shown.length}. اضغط على منشور لتعديله.`:"لا توجد منشورات. استخدم «إنشاء منشور جديد».");
+  $("hList").innerHTML=shown.map(p=>`<details class="post"><summary>${safe(p.country)} — $${Number(p.value).toFixed(2)} — ${safe(p.date)}</summary>
+  <form data-id="${safe(p.id)}">
+  <div><label>المنتج</label><select name="product">${opts(PRODUCTS,p.product)}</select></div>
+  <div><label>الدولة</label><select name="country">${opts(C_COUNTRIES.map(c=>[c,c]),p.country)}</select></div>
+  <div><label>التاريخ</label><input type="date" name="date" value="${safe(p.date)}" required></div>
+  <div><label>السعر ($/كغم)</label><input type="number" name="value" min="0" step="0.01" value="${safe(p.value)}" required></div>
+  <div class="wide"><label>المصادر (رابط في كل سطر، حتى 4)</label><textarea name="sources" rows="3">${safe(p.sources.join("\n"))}</textarea></div>
+  <button class="primary wide">حفظ التعديل</button></form></details>`).join("");
+}
+
+$("hList").addEventListener("submit",async ev=>{
+  ev.preventDefault();
+  const f=ev.target, k=$("hKind").value, t=T[k], v=Object.fromEntries(new FormData(f));
+  const value=Number(Number(v.value).toFixed(2));
+  const sources=v.sources.split("\n").map(s=>s.trim()).filter(Boolean).slice(0,4);
+  const btn=f.querySelector("button"); btn.disabled=true;
+  if(USE_SUPABASE){
+    const row={product_id:v.product,country:v.country,[t.date]:v.date,[t.val]:value,sources};
+    if(k==="forecast")row.forecast_to=plus7(v.date);
+    const {data,error}=await sb.from(t.table).update(row).eq("id",f.dataset.id).select();
+    if(error||!data.length){btn.disabled=false;alert(error?"تعذر التعديل: "+error.message:"لم يتم التعديل. سجّل الدخول وتأكد من صلاحية UPDATE في Supabase.");return}
+  }else{
+    const db=localDB(), r=db[t.key].find(x=>x.id===f.dataset.id);
+    Object.assign(r,{product:v.product,country:v.country,[t.ldate]:v.date,[t.val]:value,sources:sources.map((url,i)=>({url,label:"المصدر "+(i+1)}))});
+    if(k==="forecast")r.to=plus7(v.date);
+    localSave(db);
+  }
+  await load(); refreshLast();
+  say(v.product===$("product").value?"تم حفظ التعديل.":"تم نقل المنشور إلى "+productName(v.product)+".");
+});
+
+$("hToggle").onclick=()=>{
+  $("hBody").classList.toggle("hidden");
+  $("hToggle").textContent=isOpen()?"إخفاء المنشورات القديمة":"عرض المنشورات القديمة";
+  load();
+};
+$("hNew").onclick=()=>{
+  document.querySelectorAll(".price,.forecast,.source").forEach(x=>x.value="");
+  $("date").value=today();
+  $("countrySearch").scrollIntoView({behavior:"smooth"}); $("countrySearch").focus();
+};
+$("hKind").onchange=load;
+$("hSearch").oninput=render;
+$("product").addEventListener("change",load);
+const oldSave=$("save").onclick;
+$("save").onclick=async e=>{await oldSave(e); load()};
+load();
+})();
 </script></body></html>
