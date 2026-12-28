@@ -1,208 +1,144 @@
 <!doctype html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>علوة نيوز | مرصد أسعار الجملة</title>
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<title>وسّع مبيعات شركتك | علوة للشركات والمصدّرين</title>
+<meta name="description" content="منصة علوة للشركات المصدّرة: حساب شركة مجاني ومؤشر أسعار الجملة العالمية للخضار والفواكه.">
+<link rel="icon" type="image/png" href="/alwa.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap">
 <style>
-:root{--g:#04722b;--ink:#1c1f26;--muted:#767b88;--line:#dde1e7;--bg:#f6f7f9}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:'Cairo',Tahoma,Arial,sans-serif;line-height:1.65}
-header{background:#fff;border-bottom:1px solid var(--line)}.top,main,footer{max-width:1350px;margin:auto;padding:15px 20px}
-.brand{font-size:23px;color:var(--g);font-weight:bold}.brand small{display:block;font-size:11px;color:var(--muted);font-weight:normal}
-h1{font-size:26px;margin:20px 0 5px}h2{font-size:18px;margin:0 0 13px}.muted{font-size:12px;color:var(--muted)}
-.panel{background:white;border:1px solid var(--line);border-radius:9px;padding:16px;margin:14px 0}
-.controls{display:flex;gap:12px;flex-wrap:wrap;align-items:end}.field{flex:1;min-width:160px}
-label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
-select{width:100%;padding:10px;border:1px solid #d7ded6;border-radius:6px;background:white;font:inherit;font-family:inherit}
-.chartbox{height:360px;position:relative}
-.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:13px}
-th,td{text-align:right;padding:10px;border-bottom:1px solid var(--line)}
-th{background:#f4f7f3;color:#526054}a{color:var(--g)}
-footer{border-top:1px solid var(--line);color:var(--muted);font-size:11px}
-.notice{font-size:12px;color:#765326;background:#fff4df;padding:10px;border-radius:6px}
-@media(max-width:650px){.top,main,footer{padding:12px}.chartbox{height:290px}h1{font-size:22px}}
+:root{--g:#04722b;--d:#063d1b;--o:#ff6600;--ink:#1c1f26;--muted:#676d7a;--line:#dde1e7}
+*{box-sizing:border-box}body{margin:0;background:#f6f7f9;color:var(--ink);font-family:Cairo,Tahoma,Arial,sans-serif;line-height:1.65}
+.wrap{max-width:1100px;margin:auto;padding:0 16px}a{color:var(--g)}
+header{background:#fff;border-bottom:1px solid var(--line)}header .wrap{display:flex;justify-content:space-between;align-items:center;padding-block:10px}
+header img{height:44px}header a.home{font-weight:700;text-decoration:none;border:1px solid var(--g);border-radius:6px;padding:6px 14px}
+h1{font-size:24px;color:var(--g);margin:22px 0 2px}h2{font-size:18px;margin:28px 0 10px}p{margin:0;color:var(--muted);font-size:13px}
+.controls{display:grid;grid-template-columns:2fr 1fr;gap:10px;margin-top:16px}
+select{width:100%;padding:11px;border:1px solid var(--line);border-radius:6px;background:#fff;font:inherit;font-weight:600}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-block:6px}
+.chips button{flex:none;font:inherit;font-size:13px;border:1px solid var(--line);background:#fff;border-radius:20px;padding:5px 14px;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--g);border-color:var(--g);color:#fff}
+.chartbox{height:330px;position:relative}
+.tablewrap{overflow:auto;background:#fff;border-block:2px solid var(--g)}table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:14px}
+th,td{text-align:right;padding:11px 10px;border-bottom:1px solid var(--line)}th{font-size:12px;color:var(--muted)}td b{font-size:16px}
+.up{color:#c62828}.down{color:#2e7d32}.flat{color:var(--muted)}
+.app{background:var(--d);color:#fff;margin-top:36px;padding:26px 0;text-align:center}.app h2{margin:0 0 4px}.app p{color:#cfe3d5}
+.stores{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.stores a{background:#1c1f26;color:#fff;text-decoration:none;border-radius:6px;padding:8px 24px;min-width:150px;font-weight:700;line-height:1.4}.stores small{display:block;font-weight:400;font-size:11px}
+a:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid var(--o);outline-offset:2px}
+header{border-top:4px solid var(--d)}
+.hero{background:var(--d);color:#fff;padding:40px 0}.hero h1{color:#fff;font-size:28px;line-height:1.5;margin:0 0 10px}.hero p{color:#d6e6db;font-size:15px;max-width:62ch}
+.cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}.cta a{padding:10px 22px;border-radius:4px;font-weight:700;text-decoration:none;border:1px solid #fff;color:#fff}.cta a.main{background:#fff;color:var(--d)}
+.info{display:grid;grid-template-columns:1fr 1fr;gap:28px}.info ul,.info ol{margin:0;padding-inline-start:22px}.info li{padding:7px 0;border-bottom:1px solid var(--line)}
+.stores a{border:1px solid #fff;background:transparent}
+@media(max-width:650px){.info{grid-template-columns:1fr;gap:0}.hero h1{font-size:23px}}
+.hero{padding:20px 0}.hero h1{margin-bottom:4px}.cta{margin-top:12px}.cta a{padding:6px 16px;font-size:14px}.chips{flex-wrap:nowrap}.controls{margin-top:12px}
+@media(max-width:650px){.hero{padding:10px 0}.hero h1{font-size:18px}.hero p{display:none}.cta{margin-top:6px}.chartbox{height:250px}header .wrap{padding-block:6px}header img{height:36px}}
+.chartbox{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 4px}
 </style></head><body>
-<header><div class="top"><div class="brand">علوة نيوز<small>مرصد أسعار الخضار والفواكه</small></div></div></header>
-<main>
-<h1>أسعار الجملة للخضار والفواكه</h1>
-<p class="muted">مقارنة أسعار المنتج نفسه بين الدول، مع سجل تاريخي وتوقعات الأسبوع القادم.</p>
-<div class="notice" id="notice">الأسعار تظهر بعد إدخالها من لوحة الإدارة. نوع السوق: الجملة فقط.</div>
-
-<section class="panel"><div class="controls">
-  <div class="field"><label>المنتج</label><select id="product"></select></div>
-  <div class="field"><label>الفترة</label><select id="period">
-    <option value="7">7 أيام</option><option value="14">14 يوماً</option>
-    <option value="30" selected>30 يوماً</option><option value="90">90 يوماً</option>
-  </select></div>
+<header><div class="wrap"><a href="/"><img src="/AlwaLogo.svg" alt="علوة"></a><a class="home" href="/">العودة للرئيسية</a></div></header>
+<section class="hero"><div class="wrap">
+<h1>وسّع مبيعات شركتك في الأسواق العالمية</h1>
+<p>علوة منصة لتجارة الخضار والفواكه. سجّل شركتك المصدّرة أو المورّدة، واعرض منتجاتك، واستقبل تواصل المهتمين عبر واتساب.</p>
+<div class="cta"><a class="main" href="#join">سجّل شركتك مجاناً</a><a href="#prices">اطّلع على أسعار الجملة</a></div>
 </div></section>
+<main class="wrap">
+<div class="controls"><select id="product" aria-label="المنتج"></select>
+<select id="period" aria-label="الفترة"><option value="7">7 أيام</option><option value="30" selected>30 يوماً</option><option value="90">90 يوماً</option></select></div>
+<p id="status" role="status">جارٍ تحميل الأسعار...</p>
+<div class="chips" id="chips"></div><div class="chartbox"><canvas id="chart"></canvas></div>
 
-<section class="panel">
-<h2>مقارنة حركة الأسعار بين الدول</h2>
-<p class="muted">كل نقطة تمثل تحديثاً سعرياً محفوظاً، حتى إذا كان السعر مطابقاً للتحديث السابق.</p>
-<div class="field"><label>الدول (يمكن اختيار أكثر من دولة)</label>
-<select id="countries" multiple size="8"></select>
-<div class="muted">على الهاتف اضغط لاختيار أكثر من دولة.</div></div>
-<div class="chartbox"><canvas id="chart"></canvas></div>
-</section>
+<div>
+<section><h2>خطوات التسجيل</h2><ol>
+<li>حمّل تطبيق علوة على هاتفك.</li>
+<li>أنشئ حساباً من نوع "شركة".</li>
+<li>أدخل بيانات شركتك ورقم واتساب.</li>
+<li>ابدأ بعرض منتجاتك.</li></ol></section>
+</div>
+<h2 id="prices">مؤشر أسعار الجملة العالمية</h2>
+<p>بالدولار الأمريكي لكل كغم. تساعدك المقارنة بين دول المنشأ على تقييم سعرك، والمتوقع تقدير للأسبوع القادم وليس سعراً مضموناً.</p>
 
-<section class="panel"><h2>السعر الحالي والتوقع للأسبوع القادم</h2>
-<div class="tablewrap"><table><thead><tr>
-<th>الدولة</th><th>السعر الحالي ($/كغم)</th><th>السعر المتوقع ($/كغم)</th><th>الاتجاه</th><th>آخر تحديث</th><th>المصادر</th>
-</tr></thead><tbody id="latestRows"></tbody></table></div></section>
+<h2>الأسعار الحالية</h2>
+<div class="tablewrap"><table><thead><tr><th>الدولة</th><th>السعر</th><th>المتوقع</th><th>التغير</th><th>آخر تحديث</th><th>المصادر</th></tr></thead><tbody id="latest"></tbody></table></div>
 
-<section class="panel"><h2>السجل التاريخي</h2>
-<div class="controls"><div class="field"><label>الدولة</label><select id="historyCountry"></select></div></div>
-<div class="tablewrap"><table><thead><tr><th>التاريخ</th><th>السعر ($/كغم)</th><th>المصادر</th></tr></thead>
-<tbody id="historyRows"></tbody></table></div></section>
+<h2>السجل التاريخي</h2><select id="country" aria-label="الدولة"></select>
+<div class="tablewrap"><table><thead><tr><th>التاريخ</th><th>السعر</th><th>المصادر</th></tr></thead><tbody id="history"></tbody></table></div>
 </main>
-<footer>علوة نيوز – الأسعار المعروضة هي الأسعار التي تم إدخالها وتوثيق مصادرها.</footer>
-
+<section class="app" id="join"><div class="wrap"><h2>سجّل شركتك في علوة</h2><p>حمّل التطبيق وأنشئ حساب "شركة".</p>
+<div class="stores"><a href="https://play.google.com/store/apps/details?id=com.alwaa.app" target="_blank" rel="noopener"><small>أندرويد</small>جوجل بلاي</a><a href="https://apps.apple.com/us/app/%D8%B9%D9%84%D9%88%D8%A9/id6766648439" target="_blank" rel="noopener"><small>آيفون</small>آب ستور</a></div>
+<p style="margin-top:18px">للاستفسار: <a style="color:#fff" href="https://wa.me/9647813130254" target="_blank" rel="noopener">واتساب <bdi dir="ltr">+964 781 313 0254</bdi></a> أو <a style="color:#fff" href="mailto:alwairaqe@gmail.com">alwairaqe@gmail.com</a></p></div></section>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const SUPABASE_URL="https://biaasenkbydtmyqbtvzx.supabase.co";
-const SUPABASE_ANON_KEY="sb_publishable__aROsRno3ozsTymS1KTuGg_yazb3C_U";
-const USE_SUPABASE=SUPABASE_URL.startsWith("https://") && (SUPABASE_ANON_KEY.startsWith("ey") || SUPABASE_ANON_KEY.startsWith("sb_publishable_"));
-const sb=USE_SUPABASE?window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY):null;
-const KEY="alwa_prices_v1";
-
-const COUNTRIES=[
-  "مصر","تركيا","إيران","الأردن","المغرب","الهند","باكستان","إسبانيا",
-  "الإكوادور","سوريا","لبنان","اليمن","سلطنة عمان","الصين","الفلبين",
-  "إيطاليا","هولندا","كينيا","تونس","السودان","العراق","الأرجنتين","تشيلي",
-  "البرازيل","الولايات المتحدة","أستراليا","نيوزيلندا","اليونان","فرنسا",
-  "بلجيكا","ألمانيا","بولندا","البرتغال","كولومبيا","كوستاريكا","تايلاند",
-  "فيتنام","أوزبكستان","أذربيجان","جورجيا","أرمينيا","كازاخستان","أوكرانيا",
-  "روسيا","رومانيا","بلغاريا","صربيا","ألبانيا","قبرص","كرواتيا","المجر",
-  "التشيك","النمسا","المكسيك","بيرو","إندونيسيا","ماليزيا","سريلانكا",
-  "بنغلاديش","اليابان"
-];
-
-const PRODUCTS=[
-  ["tomato","الطماطم"],["potato","البطاطس"],["onion","البصل"],["cucumber","الخيار"],
-  ["carrot","الجزر"],["cabbage","الملفوف"],["eggplant","الباذنجان"],["zucchini","الكوسا"],
-  ["lettuce","الخس"],["garlic","الثوم"],["sweet_pepper","الفلفل الحلو"],["hot_pepper","الفلفل الحار"],
-  ["green_beans","الفاصوليا الخضراء"],["peas","البازلاء"],["spinach","السبانخ"],
-  ["cauliflower","القرنبيط"],["broccoli","البروكلي"],["pumpkin","اليقطين"],
-  ["radish","الفجل"],["beetroot","الشمندر"],["apple","التفاح"],["banana","الموز"],
-  ["orange","البرتقال"],["lemon","الليمون"],["grapes","العنب"],["watermelon","البطيخ"],
-  ["strawberry","الفراولة"],["mango","المانجو"],["peach","الخوخ"],["pear","الإجاص"]
-];
-
+const sb=window.supabase.createClient("https://biaasenkbydtmyqbtvzx.supabase.co","sb_publishable__aROsRno3ozsTymS1KTuGg_yazb3C_U");
+const PRODUCTS=[["tomato", "الطماطم"], ["potato", "البطاطس"], ["onion", "البصل"], ["cucumber", "الخيار"], ["carrot", "الجزر"], ["cabbage", "الملفوف"], ["eggplant", "الباذنجان"], ["zucchini", "الكوسا"], ["lettuce", "الخس"], ["garlic", "الثوم"], ["sweet_pepper", "الفلفل الحلو"], ["hot_pepper", "الفلفل الحار"], ["green_beans", "الفاصوليا الخضراء"], ["peas", "البازلاء"], ["spinach", "السبانخ"], ["cauliflower", "القرنبيط"], ["broccoli", "البروكلي"], ["pumpkin", "اليقطين"], ["radish", "الفجل"], ["beetroot", "الشمندر"], ["apple", "التفاح"], ["banana", "الموز"], ["orange", "البرتقال"], ["lemon", "الليمون"], ["grapes", "العنب"], ["watermelon", "البطيخ"], ["strawberry", "الفراولة"], ["mango", "المانجو"], ["peach", "الخوخ"], ["pear", "الإجاص"]];
 const $=id=>document.getElementById(id);
 const safe=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const money=n=>Number(n).toFixed(2);
-const minusDays=n=>{const d=new Date();d.setDate(d.getDate()-n+1);return d.toISOString().slice(0,10)};
+const money=n=>"$"+Number(n).toFixed(2);
+const links=s=>(Array.isArray(s)?s:[]).map(x=>x.url||x).filter(u=>/^https?:/i.test(u)).map((u,i)=>`<a href="${safe(u)}" target="_blank" rel="noopener">${i+1}</a>`).join("، ")||"—";
+const options=(list,sel)=>list.map(([v,n])=>`<option value="${safe(v)}"${v===sel?" selected":""}>${safe(n)}</option>`).join("");
+let prices=[],forecasts=[],chosen=[],chart;
 
-function localDB(){try{return JSON.parse(localStorage.getItem(KEY))||{prices:[],forecasts:[]}}catch{return {prices:[],forecasts:[]}}}
-
-function sourcesHTML(s){
-  const a=Array.isArray(s)?s:[];
-  return a.map((x,i)=>{const u=typeof x==="string"?x:x.url;return u?`<a href="${safe(u)}" target="_blank" rel="noopener">المصدر ${i+1}</a>`:""}).filter(Boolean).join("، ")||"—";
-}
-
-async function fetchData(){
-  if(USE_SUPABASE){
-    const [p,f]=await Promise.all([
-      sb.from("price_records").select("*").eq("market","wholesale"),
-      sb.from("price_forecasts").select("*").eq("market","wholesale")
-    ]);
-    if(p.error||f.error){$("notice").textContent="تعذر جلب البيانات: "+(p.error||f.error).message;return {prices:[],forecasts:[]}}
-    return {prices:p.data||[], forecasts:f.data||[]};
+async function all(table,col){
+  const out=[];
+  for(let i=0;;i+=1000){
+    const {data,error}=await sb.from(table).select("*").eq("market","wholesale").order(col,{ascending:false}).order("id",{ascending:false}).range(i,i+999);
+    if(error)throw error;
+    out.push(...data); if(data.length<1000)return out;
   }
-  return localDB();
 }
-
-$("product").innerHTML=PRODUCTS.map(p=>`<option value="${p[0]}">${p[1]}</option>`).join("");
-$("countries").innerHTML=COUNTRIES.map(c=>`<option value="${safe(c)}">${safe(c)}</option>`).join("");
-$("historyCountry").innerHTML=COUNTRIES.map(c=>`<option value="${safe(c)}">${safe(c)}</option>`).join("");
-["العراق","مصر","تركيا","الأردن","سوريا"].forEach(c=>{
-  const o=[...$("countries").options].find(x=>x.value===c);
-  if(o)o.selected=true;
-});
-$("historyCountry").value="العراق";
-
-let chart;
-async function render(){
-  const db=await fetchData();
-  const prod=$("product").value;
-  const days=Number($("period").value);
-  const chosen=[...$("countries").selectedOptions].map(o=>o.value);
-
-  const allPrices=db.prices.map(r=>({...r, product_id: r.product_id||r.product, observed_on: r.observed_on||r.date}));
-  const allForecasts=db.forecasts.map(r=>({...r, product_id: r.product_id||r.product, published_on: r.published_on||r.published}));
-
-  const from=minusDays(days);
-  const rows=allPrices.filter(r=>r.product_id===prod);
-
-  const points=rows
-    .filter(r=>r.observed_on>=from && chosen.includes(r.country))
-    .sort((a,b)=>String(a.observed_on).localeCompare(String(b.observed_on))||String(a.created_at||a.id).localeCompare(String(b.created_at||b.id)));
-
-  const perDay={};
-  const labels=points.map(r=>{
-    perDay[r.observed_on]=(perDay[r.observed_on]||0)+1;
-    return perDay[r.observed_on]>1 ? `${r.observed_on} · ${perDay[r.observed_on]}` : r.observed_on;
-  });
-
-  const palette=["#04722b","#ff6600","#426b9a","#8c668f","#7c873e","#b34f4f","#4f8585","#8b704c"];
-  const datasets=chosen.map((c,i)=>({
-    label:c,
-    data:points.map(r=>r.country===c?Number(r.price):null),
-    borderColor:palette[i%palette.length],
-    backgroundColor:palette[i%palette.length],
-    pointRadius:4, showLine:true, spanGaps:true
-  }));
-
-  if(chart)chart.destroy();
-  chart=new Chart($("chart"),{
-    type:"line",
-    data:{labels, datasets},
-    options:{
-      responsive:true, maintainAspectRatio:false,
-      interaction:{mode:"index",intersect:false},
-      plugins:{legend:{position:"bottom"},tooltip:{callbacks:{label:c=>`${c.dataset.label}: $${money(c.parsed.y)} / كغم`}}},
-      scales:{y:{title:{display:true,text:"دولار لكل كغم"}},x:{ticks:{maxTicksLimit:10}}}
-    }
-  });
-
-  const latestRows=COUNTRIES.map(c=>{
-    const p=rows.filter(r=>r.country===c).sort((a,b)=>String(b.observed_on).localeCompare(String(a.observed_on))||String(b.created_at||b.id).localeCompare(String(a.created_at||a.id)));
-    const r=p[0]||null;
-    const prev=p[1]||null;
-    const fs=allForecasts.filter(x=>x.product_id===prod && x.country===c).sort((a,b)=>String(b.published_on).localeCompare(String(a.published_on)));
-    const f=fs[0]||null;
-    let trend="—";
-    if(r && prev){
-      const diff=Number(r.price)-Number(prev.price);
-      trend = diff>0 ? '<span style="color:#d32f2f;font-weight:700">↑ صاعد</span>' : diff<0 ? '<span style="color:#2e7d32;font-weight:700">↓ هابط</span>' : '<span style="color:#767b88">= ثابت</span>';
-    }
-    return {c, r, f, trend};
-  });
-  $("latestRows").innerHTML=latestRows.map(x=>`<tr>
-    <td>${safe(x.c)}</td>
-    <td>${x.r?"$"+money(x.r.price):"—"}</td>
-    <td>${x.f?"$"+money(x.f.value):"—"}</td>
-    <td>${x.trend}</td>
-    <td>${x.r?x.r.observed_on:"—"}</td>
-    <td>${sourcesHTML(x.r?.sources)}</td>
-  </tr>`).join("");
-
-  renderHistory(allPrices);
+async function load(){
+  try{[prices,forecasts]=await Promise.all([all("price_records","observed_on"),all("price_forecasts","published_on")])}
+  catch(e){$("status").textContent="تعذر تحميل الأسعار: "+e.message;return}
+  const have=PRODUCTS.filter(p=>prices.some(r=>r.product_id===p[0]));
+  const now=$("product").value||prices.find(r=>have.some(p=>p[0]===r.product_id))?.product_id;
+  $("product").innerHTML=options(have,now);
+  $("status").textContent=have.length?"":"لا توجد أسعار منشورة حالياً.";
+  render();
 }
-
-function renderHistory(allPrices){
-  const prod=$("product").value, c=$("historyCountry").value;
-  const rows=allPrices
-    .filter(r=>r.product_id===prod && r.country===c)
-    .sort((a,b)=>String(b.observed_on).localeCompare(String(a.observed_on))||String(b.id).localeCompare(String(a.id)));
-  $("historyRows").innerHTML=rows.map(r=>`<tr>
-    <td>${r.observed_on}</td>
-    <td>$${money(r.price)}</td>
-    <td>${sourcesHTML(r.sources)}</td>
-  </tr>`).join("");
+function render(){
+  const rows=prices.filter(r=>r.product_id===$("product").value);
+  const countries=[...new Set(rows.map(r=>r.country))];
+  chosen=chosen.filter(c=>countries.includes(c));
+  if(!chosen.length)chosen=countries.includes("العراق")?["العراق",...countries.filter(c=>c!=="العراق").slice(0,3)]:countries.slice(0,4);
+  $("latest").innerHTML=countries.map(c=>{
+    const [r,prev]=rows.filter(x=>x.country===c);
+    const f=forecasts.find(x=>x.product_id===r.product_id&&x.country===c);
+    const d=prev?r.price-prev.price:null;
+    const t=d===null?"—":d>0?'<span class="up">↑ صاعد</span>':d<0?'<span class="down">↓ هابط</span>':'<span class="flat">= ثابت</span>';
+    return `<tr><td>${safe(c)}</td><td><b>${money(r.price)}</b></td><td>${f?money(f.value):"—"}</td><td>${t}</td><td>${safe(r.observed_on)}</td><td>${links(r.sources)}</td></tr>`;
+  }).join("");
+  $("chips").innerHTML=countries.map(c=>`<button type="button" aria-pressed="${chosen.includes(c)}">${safe(c)}</button>`).join("");
+  const cur=countries.includes($("country").value)?$("country").value:chosen[0];
+  $("country").innerHTML=options(countries.map(c=>[c,c]),cur);
+  history();draw(rows);
 }
-
-["product","period","countries"].forEach(id=>$(id).addEventListener("change",render));
-$("historyCountry").addEventListener("change",render);
-
-render();
-if(USE_SUPABASE) setInterval(render,60000);
+function history(){
+  $("history").innerHTML=prices.filter(r=>r.product_id===$("product").value&&r.country===$("country").value)
+    .map(r=>`<tr><td>${safe(r.observed_on)}</td><td><b>${money(r.price)}</b></td><td>${links(r.sources)}</td></tr>`).join("");
+}
+function draw(rows){
+  if(!window.Chart)return;
+  const d=new Date();d.setDate(d.getDate()-$("period").value+1);
+  const from=d.toISOString().slice(0,10);
+  const pts=rows.filter(r=>r.observed_on>=from&&chosen.includes(r.country));
+  const labels=[...new Set(pts.map(r=>r.observed_on))].sort();
+  const colors=["#04722b","#d9822b","#2b6c9f","#8a5a83","#2a9d8f","#b3474f","#6b7a2f","#56607a"];
+  const color=c=>colors[Math.max(0,chosen.indexOf(c))%colors.length];
+  // أزرار الدول هي مفتاح الألوان
+  $("chips").querySelectorAll("button").forEach(b=>{const on=chosen.includes(b.textContent);b.style.background=b.style.borderColor=on?color(b.textContent):""});
+  Chart.defaults.font.family="Cairo, Tahoma, sans-serif";Chart.defaults.color="#676d7a";
+  chart?.destroy();
+  chart=new Chart($("chart"),{type:"line",data:{labels,datasets:chosen.map(c=>({label:c,data:labels.map(l=>pts.find(r=>r.country===c&&r.observed_on===l)?.price??null),
+      borderColor:color(c),borderWidth:3,cubicInterpolationMode:"monotone",spanGaps:true,pointRadius:labels.length>15?0:4,pointHoverRadius:7,pointBackgroundColor:"#fff",pointBorderColor:color(c),pointBorderWidth:2.5,
+      fill:chosen.length===1?"start":false,backgroundColor:color(c)+"1a"}))},
+    options:{maintainAspectRatio:false,locale:"en-US",layout:{padding:{top:8}},interaction:{mode:"index",intersect:false},
+      plugins:{legend:{display:false},tooltip:{rtl:true,textDirection:"rtl",backgroundColor:"#063d1b",padding:12,cornerRadius:6,usePointStyle:true,callbacks:{label:c=>` ${c.dataset.label}: ${money(c.parsed.y)}`}}},
+      scales:{x:{reverse:true,offset:true,grid:{display:false},ticks:{maxTicksLimit:5,maxRotation:0,callback(v){const [,m,day]=this.getLabelForValue(v).split("-");return +day+"/"+ +m}}},
+        y:{position:"right",grace:"10%",border:{display:false,dash:[4,4]},grid:{color:"#e6e9ee"},ticks:{maxTicksLimit:5,callback:v=>money(v)}}}}});
+}
+$("chips").onclick=e=>{const b=e.target.closest("button");if(!b)return;const c=b.textContent;
+  chosen=chosen.includes(c)?chosen.filter(x=>x!==c):[...chosen,c];
+  b.setAttribute("aria-pressed",chosen.includes(c));draw(prices.filter(r=>r.product_id===$("product").value))};
+$("product").onchange=$("period").onchange=render;
+$("country").onchange=history;
+load();setInterval(load,60000);
 </script></body></html>
