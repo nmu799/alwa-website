@@ -33,6 +33,10 @@ header{border-top:4px solid var(--d)}
 .hero{padding:20px 0}.hero h1{margin-bottom:4px}.cta{margin-top:12px}.cta a{padding:6px 16px;font-size:14px}.chips{flex-wrap:nowrap}.controls{margin-top:12px}
 @media(max-width:650px){.hero{padding:10px 0}.hero h1{font-size:18px}.hero p{display:none}.cta{margin-top:6px}.chartbox{height:250px}header .wrap{padding-block:6px}header img{height:36px}}
 .chartbox{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 4px}
+.figure{display:flex;justify-content:space-between;align-items:baseline;background:#fff;border-top:3px solid #0b2e4f;border-bottom:1px solid var(--line);padding:6px 10px;font-size:14px;color:#0b2e4f}.figure span{font-size:11px;color:var(--muted)}
+.chartbox{border-radius:0;border-width:0 0 1px}
+.chips button{border-radius:2px;padding:3px 12px}
+.chips button:disabled{opacity:.45;cursor:default}.tablewrap{max-height:420px}
 </style>    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2158155377078355"
      crossorigin="anonymous"></script>
 </head><body>
@@ -46,7 +50,7 @@ header{border-top:4px solid var(--d)}
 <div class="controls"><select id="product" aria-label="المنتج"></select>
 <select id="period" aria-label="الفترة"><option value="7">7 أيام</option><option value="30" selected>30 يوماً</option><option value="90">90 يوماً</option></select></div>
 <p id="status" role="status">جارٍ تحميل الأسعار...</p>
-<div class="chips" id="chips"></div><div class="chartbox"><canvas id="chart"></canvas></div>
+<div class="chips" id="chips"></div><div class="figure"><strong>أسعار الجملة حسب الدولة</strong><span>دولار أمريكي / كغم</span></div><div class="chartbox"><canvas id="chart"></canvas></div>
 
 <div>
 <section><h2>خطوات التسجيل</h2><ol>
@@ -72,6 +76,7 @@ header{border-top:4px solid var(--d)}
 <script>
 const sb=window.supabase.createClient("https://biaasenkbydtmyqbtvzx.supabase.co","sb_publishable__aROsRno3ozsTymS1KTuGg_yazb3C_U");
 const PRODUCTS=[["tomato", "الطماطم"], ["potato", "البطاطس"], ["onion", "البصل"], ["cucumber", "الخيار"], ["carrot", "الجزر"], ["cabbage", "الملفوف"], ["eggplant", "الباذنجان"], ["zucchini", "الكوسا"], ["lettuce", "الخس"], ["garlic", "الثوم"], ["sweet_pepper", "الفلفل الحلو"], ["hot_pepper", "الفلفل الحار"], ["green_beans", "الفاصوليا الخضراء"], ["peas", "البازلاء"], ["spinach", "السبانخ"], ["cauliflower", "القرنبيط"], ["broccoli", "البروكلي"], ["pumpkin", "اليقطين"], ["radish", "الفجل"], ["beetroot", "الشمندر"], ["apple", "التفاح"], ["banana", "الموز"], ["orange", "البرتقال"], ["lemon", "الليمون"], ["grapes", "العنب"], ["watermelon", "البطيخ"], ["strawberry", "الفراولة"], ["mango", "المانجو"], ["peach", "الخوخ"], ["pear", "الإجاص"]];
+const ALL="مصر,تركيا,إيران,الأردن,المغرب,الهند,باكستان,إسبانيا,الإكوادور,سوريا,لبنان,اليمن,سلطنة عمان,الصين,الفلبين,إيطاليا,هولندا,كينيا,تونس,السودان,العراق,الأرجنتين,تشيلي,البرازيل,الولايات المتحدة,أستراليا,نيوزيلندا,اليونان,فرنسا,بلجيكا,ألمانيا,بولندا,البرتغال,كولومبيا,كوستاريكا,تايلاند,فيتنام,أوزبكستان,أذربيجان,جورجيا,أرمينيا,كازاخستان,أوكرانيا,روسيا,رومانيا,بلغاريا,صربيا,ألبانيا,قبرص,كرواتيا,المجر,التشيك,النمسا,المكسيك,بيرو,إندونيسيا,ماليزيا,سريلانكا,بنغلاديش,اليابان".split(",");
 const $=id=>document.getElementById(id);
 const safe=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money=n=>"$"+Number(n).toFixed(2);
@@ -92,7 +97,7 @@ async function load(){
   catch(e){$("status").textContent="تعذر تحميل الأسعار: "+e.message;return}
   const have=PRODUCTS.filter(p=>prices.some(r=>r.product_id===p[0]));
   const now=$("product").value||prices.find(r=>have.some(p=>p[0]===r.product_id))?.product_id;
-  $("product").innerHTML=options(have,now);
+  $("product").innerHTML=options(PRODUCTS,now||"tomato");
   $("status").textContent=have.length?"":"لا توجد أسعار منشورة حالياً.";
   render();
 }
@@ -107,10 +112,10 @@ function render(){
     const d=prev?r.price-prev.price:null;
     const t=d===null?"—":d>0?'<span class="up">↑ صاعد</span>':d<0?'<span class="down">↓ هابط</span>':'<span class="flat">= ثابت</span>';
     return `<tr><td>${safe(c)}</td><td><b>${money(r.price)}</b></td><td>${f?money(f.value):"—"}</td><td>${t}</td><td>${safe(r.observed_on)}</td><td>${links(r.sources)}</td></tr>`;
-  }).join("");
-  $("chips").innerHTML=countries.map(c=>`<button type="button" aria-pressed="${chosen.includes(c)}">${safe(c)}</button>`).join("");
+  }).join("")+ALL.filter(c=>!countries.includes(c)).map(c=>`<tr><td>${c}</td><td colspan="5" class="flat">لا يوجد سعر بعد</td></tr>`).join("");
+  $("chips").innerHTML=[...countries,...ALL.filter(c=>!countries.includes(c))].map(c=>`<button type="button" aria-pressed="${chosen.includes(c)}"${countries.includes(c)?"":' disabled title="لا يوجد سعر بعد"'}>${safe(c)}</button>`).join("");
   const cur=countries.includes($("country").value)?$("country").value:chosen[0];
-  $("country").innerHTML=options(countries.map(c=>[c,c]),cur);
+  $("country").innerHTML=options(ALL.map(c=>[c,c]),$("country").value||cur);
   history();draw(rows);
 }
 function history(){
@@ -123,19 +128,19 @@ function draw(rows){
   const from=d.toISOString().slice(0,10);
   const pts=rows.filter(r=>r.observed_on>=from&&chosen.includes(r.country));
   const labels=[...new Set(pts.map(r=>r.observed_on))].sort();
-  const colors=["#04722b","#d9822b","#2b6c9f","#8a5a83","#2a9d8f","#b3474f","#6b7a2f","#56607a"];
+  const colors=["#0b2e4f","#14532d","#7a1f2b","#8a6d1d","#4a5568","#2f6f73","#5b3a6e","#7c4a2d"];
   const color=c=>colors[Math.max(0,chosen.indexOf(c))%colors.length];
   // أزرار الدول هي مفتاح الألوان
   $("chips").querySelectorAll("button").forEach(b=>{const on=chosen.includes(b.textContent);b.style.background=b.style.borderColor=on?color(b.textContent):""});
   Chart.defaults.font.family="Cairo, Tahoma, sans-serif";Chart.defaults.color="#676d7a";
   chart?.destroy();
   chart=new Chart($("chart"),{type:"line",data:{labels,datasets:chosen.map(c=>({label:c,data:labels.map(l=>pts.find(r=>r.country===c&&r.observed_on===l)?.price??null),
-      borderColor:color(c),borderWidth:3,cubicInterpolationMode:"monotone",spanGaps:true,pointRadius:labels.length>15?0:4,pointHoverRadius:7,pointBackgroundColor:"#fff",pointBorderColor:color(c),pointBorderWidth:2.5,
-      fill:chosen.length===1?"start":false,backgroundColor:color(c)+"1a"}))},
+      borderColor:color(c),borderWidth:2,tension:0,spanGaps:true,pointRadius:labels.length>15?0:2.5,pointHoverRadius:5,pointBackgroundColor:color(c),
+      fill:false,backgroundColor:color(c)}))},
     options:{maintainAspectRatio:false,locale:"en-US",layout:{padding:{top:8}},interaction:{mode:"index",intersect:false},
-      plugins:{legend:{display:false},tooltip:{rtl:true,textDirection:"rtl",backgroundColor:"#063d1b",padding:12,cornerRadius:6,usePointStyle:true,callbacks:{label:c=>` ${c.dataset.label}: ${money(c.parsed.y)}`}}},
-      scales:{x:{reverse:true,offset:true,grid:{display:false},ticks:{maxTicksLimit:5,maxRotation:0,callback(v){const [,m,day]=this.getLabelForValue(v).split("-");return +day+"/"+ +m}}},
-        y:{position:"right",grace:"10%",border:{display:false,dash:[4,4]},grid:{color:"#e6e9ee"},ticks:{maxTicksLimit:5,callback:v=>money(v)}}}}});
+      plugins:{legend:{display:false},tooltip:{rtl:true,textDirection:"rtl",backgroundColor:"#0b2e4f",padding:10,cornerRadius:0,callbacks:{label:c=>` ${c.dataset.label}: ${money(c.parsed.y)}`}}},
+      scales:{x:{reverse:true,offset:true,border:{color:"#1c1f26"},grid:{display:false},ticks:{maxTicksLimit:5,maxRotation:0,callback(v){const [,m,day]=this.getLabelForValue(v).split("-");return +day+"/"+ +m}}},
+        y:{position:"right",grace:"10%",border:{display:false},grid:{color:"#d9dce1",lineWidth:1},ticks:{maxTicksLimit:5,callback:v=>money(v)}}}}});
 }
 $("chips").onclick=e=>{const b=e.target.closest("button");if(!b)return;const c=b.textContent;
   chosen=chosen.includes(c)?chosen.filter(x=>x!==c):[...chosen,c];
