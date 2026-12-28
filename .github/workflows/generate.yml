@@ -57,6 +57,8 @@ jobs:
           cp ads.txt docs/ 2>/dev/null || true
           cp admin-chat.html docs/ 2>/dev/null || true
           cp news-admin.html docs/ 2>/dev/null || true
+          cp prices.html docs/ 2>/dev/null || true
+          cp price-admin.html docs/ 2>/dev/null || true
 
           cp admin.html docs/ 2>/dev/null || true
           cp story-editor.html docs/ 2>/dev/null || true
