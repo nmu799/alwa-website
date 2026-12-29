@@ -33,6 +33,38 @@ function shouldSkipFile(filePath) {
     return SKIP_FILE_PATTERNS.includes(base);
 }
 
+// التحقق مما إذا كانت الصفحة من نوع AMP
+function isAmpHtml(html) {
+    return /<html[^>]*\b(amp|⚡)\b/i.test(html) ||
+           /<amp-story\b/i.test(html) ||
+           /amp-boilerplate/i.test(html) ||
+           /cdn\.ampproject\.org/i.test(html);
+}
+
+// إزالة أي سكربت أو وحدة إعلانية عادية من صفحات AMP
+function removeAdsFromAmp(html) {
+    // 1) إزالة سكربت adsbygoogle.js (يدعم الأسطر المتعددة)
+    html = html.replace(
+        /<script[^>]*src=["']https?:\/\/pagead2\.googlesyndication\.com\/pagead\/js\/adsbygoogle\.js[^"']*["'][^>]*>[\s\S]*?<\/script>\s*/gi,
+        ''
+    );
+
+    // 2) إزالة وحدات الإعلان اليدوية إن وجدت
+    html = html.replace(
+        /<div[^>]*class=["'][^"']*alwa-ad-slot[^"']*["'][^>]*>[\s\S]*?<\/div>\s*/gi,
+        ''
+    );
+
+    // 3) إزالة amp-auto-ads إن وجدت
+    html = html.replace(/<amp-auto-ads[^>]*>[\s\S]*?<\/amp-auto-ads>\s*/gi, '');
+    html = html.replace(
+        /<script[^>]*custom-element=["']amp-auto-ads["'][^>]*>[\s\S]*?<\/script>\s*/gi,
+        ''
+    );
+
+    return html;
+}
+
 function walk(dir) {
     let files = [];
     if (!fs.existsSync(dir)) return files;
@@ -64,10 +96,15 @@ function adUnitHtml() {
 }
 
 // ============================================================
-// الحقن
+// الحقن والتنظيف
 // ============================================================
 
 function injectIntoHtml(html) {
+
+    // صفحات AMP: إزالة الإعلانات العادية منها وعدم حقن أي شيء
+    if (isAmpHtml(html)) {
+        return removeAdsFromAmp(html);
+    }
 
     // تجاهل صفحات التحويل القديمة (301 redirects)
     if (/http-equiv=["']refresh["']/i.test(html) || html.includes('جاري التحويل')) {
@@ -118,13 +155,15 @@ function injectIntoHtml(html) {
 // ============================================================
 
 function main() {
-    console.log('🔍 بدء حقن AdSense في صفحات docs/ ...');
+    console.log('🔍 بدء معالجة AdSense في صفحات docs/ ...');
 
     const files = walk(DOCS_DIR);
     let injectedScript = 0;
     let injectedUnits = 0;
     let skipped = 0;
     let alreadyHad = 0;
+    let ampCleaned = 0;
+    let ampAlreadyClean = 0;
 
     for (const file of files) {
 
@@ -134,6 +173,19 @@ function main() {
         }
 
         let html = fs.readFileSync(file, 'utf8');
+
+        // معالجة خاصة لصفحات AMP: تنظيف فقط بدون حقن
+        if (isAmpHtml(html)) {
+            const updated = removeAdsFromAmp(html);
+            if (updated !== html) {
+                fs.writeFileSync(file, updated, 'utf8');
+                ampCleaned++;
+            } else {
+                ampAlreadyClean++;
+            }
+            continue;
+        }
+
         const hadScript = html.includes(`client=${ADSENSE_CLIENT}`);
         const updated = injectIntoHtml(html);
 
@@ -149,13 +201,15 @@ function main() {
     }
 
     console.log(`✅ اكتمل: ${files.length} صفحة HTML`);
-    console.log(`   • تم حقن سكريبت AdSense في: ${injectedScript} صفحة`);
-    console.log(`   • كانت تحتوي عليه مسبقاً:  ${alreadyHad} صفحة`);
-    console.log(`   • تم تجاهلها (إدارية):     ${skipped} صفحة`);
+    console.log(`   • صفحات AMP تم تنظيفها من الإعلان: ${ampCleaned} صفحة`);
+    console.log(`   • صفحات AMP نظيفة مسبقاً:         ${ampAlreadyClean} صفحة`);
+    console.log(`   • تم حقن سكريبت AdSense في:        ${injectedScript} صفحة`);
+    console.log(`   • كانت تحتوي عليه مسبقاً:          ${alreadyHad} صفحة`);
+    console.log(`   • تم تجاهلها (إدارية):            ${skipped} صفحة`);
     if (AD_SLOT_ID) {
-        console.log(`   • تم حقن وحدات إعلانية في: ${injectedUnits} صفحة`);
+        console.log(`   • تم حقن وحدات إعلانية في:         ${injectedUnits} صفحة`);
     } else {
-        console.log(`   • وضع Auto Ads (بدون وحدات يدوية)`);
+        console.log(`   • وضع Auto Ads للصفحات العادية (بدون وحدات يدوية)`);
     }
 }
 
