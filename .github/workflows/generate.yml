@@ -1,4 +1,3 @@
-
 name: Generate Alwa Pages
 
 on:
@@ -34,6 +33,9 @@ jobs:
       - name: تثبيت الاعتماديات
         run: npm install --no-audit --no-fund
 
+      # ═══════════════════════════════════════════════════════
+      # 1) توليد الصفحات الأساسية (الخضار، الدول، البقالين، الأخبار، القصص)
+      # ═══════════════════════════════════════════════════════
       - name: توليد الصفحات (الخضار، الدول، البقالين، الأخبار، القصص)
         run: |
           node generate.js
@@ -49,6 +51,9 @@ jobs:
           mkdir -p docs/about-alwa
           cp -a about-alwa/. docs/about-alwa/ 2>/dev/null || true
 
+      # ═══════════════════════════════════════════════════════
+      # 2) نسخ ملفات الموقع الرئيسية إلى docs
+      # ═══════════════════════════════════════════════════════
       - name: نسخ ملفات الموقع الرئيسية إلى docs
         run: |
           cp index.html docs/ 2>/dev/null || true
@@ -77,13 +82,63 @@ jobs:
           cp *.pdf docs/ 2>/dev/null || true
           cp *.ico docs/ 2>/dev/null || true
 
-      # حقن AdSense في كل الصفحات قبل توليد خريطة الموقع
+      # ═══════════════════════════════════════════════════════
+      # 3) 🆕 توليد صفحات أسعار الجملة الثابتة (HTML + JSON-LD Offer)
+      #    - /prices/{product}/index.html         (hub المنتج)
+      #    - /prices/{product}/{country}/index.html (صفحة المنتج×الدولة)
+      # ═══════════════════════════════════════════════════════
+      - name: توليد صفحات أسعار الجملة (HTML + JSON-LD)
+        run: node generate-price-pages.js
+
+      # ═══════════════════════════════════════════════════════
+      # 4) حقن AdSense في كل الصفحات (بعد توليد صفحات الأسعار
+      #    ليتم حقنها في /prices/** أيضاً)
+      # ═══════════════════════════════════════════════════════
       - name: حقن إعلانات Google AdSense في جميع الصفحات
         run: node inject-ads.js
 
-      - name: توليد خريطة الموقع (بعد نسخ كل الصفحات)
+      # ═══════════════════════════════════════════════════════
+      # 5) توليد خرائط الموقع
+      #    - sitemap.js          → docs/sitemap.xml (مؤقتاً)
+      #                          → docs/news-sitemap.xml
+      #    - generate-price-sitemaps.js → docs/sitemaps/prices-{product}.xml
+      #    - generate-sitemap-index.js  → ينقل الخرائط القديمة إلى sitemaps/
+      #                                   ثم ينشئ sitemap.xml كفهرس شامل
+      # ═══════════════════════════════════════════════════════
+      - name: توليد خريطة الموقع الرئيسية
         run: node sitemap.js
 
+      - name: 🆕 توليد شظايا خرائط الأسعار (لكل منتج)
+        run: node generate-price-sitemaps.js
+
+      - name: 🆕 تحويل sitemap.xml إلى فهرس شامل
+        run: node generate-sitemap-index.js
+
+      # ═══════════════════════════════════════════════════════
+      # 6) التحقق من النتائج (يفشل البناء إن كانت الملفات مفقودة)
+      # ═══════════════════════════════════════════════════════
+      - name: التحقق من وجود خرائط الموقع
+        run: |
+          echo "── sitemap.xml (فهرس) ──"
+          head -5 docs/sitemap.xml
+          test -f docs/sitemap.xml || (echo "❌ sitemap.xml مفقود" && exit 1)
+          test -f docs/sitemaps/main.xml || (echo "❌ sitemaps/main.xml مفقود" && exit 1)
+          test -f docs/sitemaps/news.xml || (echo "❌ sitemaps/news.xml مفقود" && exit 1)
+
+          echo "── عدد شظايا الأسعار ──"
+          COUNT=$(ls docs/sitemaps/prices-*.xml 2>/dev/null | wc -l)
+          echo "✅ ${COUNT} شظية أسعار"
+          if [ "$COUNT" -eq 0 ]; then
+            echo "⚠️ تحذير: لم تُولَّد أي شظية أسعار. تحقق من اتصال Supabase."
+          fi
+
+          echo "── عينة من صفحات الأسعار ──"
+          find docs/prices -name "index.html" | head -5
+          test -d docs/prices || (echo "❌ مجلد docs/prices مفقود" && exit 1)
+
+      # ═══════════════════════════════════════════════════════
+      # 7) حفظ التغييرات في المستودع
+      # ═══════════════════════════════════════════════════════
       - name: حفظ الصفحات المُولّدة في المستودع
         run: |
           git config user.name "github-actions[bot]"
