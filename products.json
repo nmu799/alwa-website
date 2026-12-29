@@ -1,0 +1,10 @@
+[
+  ["tomato","الطماطم"],["potato","البطاطس"],["onion","البصل"],["cucumber","الخيار"],
+  ["carrot","الجزر"],["cabbage","الملفوف"],["eggplant","الباذنجان"],["zucchini","الكوسا"],
+  ["lettuce","الخس"],["garlic","الثوم"],["sweet_pepper","الفلفل الحلو"],["hot_pepper","الفلفل الحار"],
+  ["green_beans","الفاصوليا الخضراء"],["peas","البازلاء"],["spinach","السبانخ"],
+  ["cauliflower","القرنبيط"],["broccoli","البروكلي"],["pumpkin","اليقطين"],["radish","الفجل"],
+  ["beetroot","الشمندر"],["apple","التفاح"],["banana","الموز"],["orange","البرتقال"],
+  ["lemon","الليمون"],["grapes","العنب"],["watermelon","البطيخ"],["strawberry","الفراولة"],
+  ["mango","المانجو"],["peach","الخوخ"],["pear","الإجاص"]
+]
