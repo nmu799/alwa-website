@@ -1,7 +1,7 @@
 // generate-price-pages.js
 // يقرأ من Supabase ويولّد:
 //   docs/prices/{product}/index.html          (hub المنتج)
-//   docs/prices/{product}/{country}/index.html (صفحة المنتج×الدولة مع Schema.org Offer)
+//   docs/prices/{product}/{country}/index.html (صفحة المنتج×الدولة مع Schema.org)
 const fs = require('fs');
 const path = require('path');
 const COUNTRIES = require('./countries.json');
@@ -11,18 +11,25 @@ const SITE = 'https://alwairaq.com';
 const SB_URL = 'https://biaasenkbydtmyqbtvzx.supabase.co';
 const SB_KEY = 'sb_publishable__aROsRno3ozsTymS1KTuGg_yazb3C_U';
 const MARKET = 'wholesale';
+const STALE_DAYS = 60;   // أقدم من هذا → تنبيه "بيانات قديمة"
+const COMPARISON_COUNT = 5;
 
+// ---------- أدوات ----------
 const pName = id => (PRODUCTS.find(p => p[0] === id) || [id, id])[1];
+const pExists = id => PRODUCTS.some(p => p[0] === id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money = n => '$' + Number(n).toFixed(2);
+const today = () => new Date().toISOString().slice(0, 10);
+const addDays = (d, n) => new Date(new Date(d).getTime() + n * 86400000).toISOString().slice(0, 10);
+const daysAgo = (d) => Math.round((Date.now() - new Date(d).getTime()) / 86400000);
 
-async function fetchAll(table, order) {
+// ---------- جلب البيانات ----------
+async function fetchAll(table, orderCols) {
+  // ✅ orderCols مثل "observed_on.desc,id.desc" (لا معامل order مكرر)
   const out = [];
   for (let i = 0; ; i += 1000) {
-    const res = await fetch(
-      `${SB_URL}/rest/v1/${table}?market=eq.${MARKET}&select=*&order=${order}.desc&order=id.desc&limit=1000&offset=${i}`,
-      { headers: { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}` } }
-    );
+    const url = `${SB_URL}/rest/v1/${table}?market=eq.${MARKET}&select=*&order=${orderCols}&limit=1000&offset=${i}`;
+    const res = await fetch(url, { headers: { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}` } });
     if (!res.ok) throw new Error(`${table}: HTTP ${res.status}`);
     const data = await res.json();
     out.push(...data);
@@ -30,57 +37,87 @@ async function fetchAll(table, order) {
   }
 }
 
-// بناء JSON-LD — أهم قطعة للـ AI Search
-function buildJsonLd(p, cInfo, latest, forecast) {
-  const offer = {
-    '@type': 'Offer',
-    url: `${SITE}/prices/${p}/${cInfo.slug}/`,
-    priceCurrency: latest.currency || 'USD',
-    price: Number(latest.price).toFixed(2),
-    priceValidUntil: new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10),
-    availability: 'https://schema.org/InStock',
-    businessFunction: 'http://purl.org/goodrelations/v1#Sell',
-    areaServed: { '@type': 'Country', name: cInfo.en },
-    eligibleQuantity: { '@type': 'QuantitativeValue', value: 1, unitText: 'kg' },
-    seller: { '@type': 'Organization', name: 'علوة', url: SITE }
-  };
-  const props = [
-    { '@type': 'PropertyValue', name: 'سعر الجملة', value: Number(latest.price).toFixed(2), unitText: 'USD/kg' },
-    { '@type': 'PropertyValue', name: 'تاريخ الرصد', value: latest.observed_on }
-  ];
-  if (forecast) props.push({
-    '@type': 'PropertyValue', name: 'التوقع الأسبوعي',
-    value: Number(forecast.value).toFixed(2), unitText: 'USD/kg'
-  });
-  return {
+// ---------- JSON-LD (دقيق تجارياً) ----------
+function buildJsonLd({ product, cInfo, latest, forecast, firstObserved, isStale }) {
+  const pAr = pName(product);
+  const currency = (latest.currency || 'USD').toUpperCase();
+
+  // priceValidUntil: للبيانات الحديثة أسبوع، للقديمة يوم الرصد نفسه
+  const validUntil = isStale ? latest.observed_on : addDays(latest.observed_on, 7);
+
+  const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Product',
-    name: `${pName(p)} (جملة)`,
+    name: `${pAr} (سعر الجملة)`,
     category: 'Fresh Produce',
-    description: `آخر سعر جملة لـ${pName(p)} في ${cInfo.en}: ${money(latest.price)}/kg بتاريخ ${latest.observed_on}.`,
-    offers: offer,
-    additionalProperty: props
+    description: `آخر سعر جملة مسجّل لـ${pAr} في ${cInfo.en}: ${money(latest.price)}/kg بتاريخ ${latest.observed_on}.`,
+    url: `${SITE}/prices/${product}/${cInfo.slug}/`,
+    datePublished: firstObserved,
+    dateModified: latest.observed_on,
+    offers: {
+      '@type': 'Offer',
+      url: `${SITE}/prices/${product}/${cInfo.slug}/`,
+      price: Number(latest.price).toFixed(2),
+      priceCurrency: currency,
+      priceValidUntil: validUntil,
+      eligibleQuantity: { '@type': 'QuantitativeValue', value: 1, unitText: 'kg' },
+      areaServed: { '@type': 'Country', name: cInfo.en }
+      // ❌ أزلنا availability (لسنا بائعاً فعلياً)
+      // ❌ أزلنا seller (علوة منصة وليست البائع)
+      // ❌ أزلنا businessFunction (لا نستخدمه)
+    },
+    additionalProperty: [
+      { '@type': 'PropertyValue', name: 'آخر تحديث', value: latest.observed_on }
+    ]
   };
+
+  if (forecast && forecast.value && !isStale) {
+    jsonLd.additionalProperty.push({
+      '@type': 'PropertyValue',
+      name: 'التوقع الأسبوعي',
+      value: Number(forecast.value).toFixed(2),
+      unitText: 'USD/kg'
+    });
+  }
+
+  return jsonLd;
 }
 
+// ---------- صفحة المنتج × الدولة ----------
 function buildCountryPage({ product, countryAr, countrySlug, countryEn, records, forecasts, otherCountries }) {
+  const todayStr = today();
+
+  // ✅ تصفية التوقعات المنتهية
+  const validForecasts = forecasts.filter(f => !f.forecast_to || f.forecast_to >= todayStr);
+
   const latest = records[0];
   const prev = records[1];
-  const forecast = forecasts[0];
+  const forecast = validForecasts[0];
+  const firstObserved = records[records.length - 1].observed_on;
+
   const change = prev ? latest.price - prev.price : null;
   const chgCls = change === null ? '' : change > 0 ? 'up' : change < 0 ? 'down' : 'flat';
   const chgTxt = change === null ? '' : change > 0 ? `↑ +${money(change)}` : change < 0 ? `↓ ${money(change)}` : '= ثابت';
+
   const pAr = pName(product);
   const cInfo = { slug: countrySlug, en: countryEn };
 
-  // history: آخر 90 يوم
-  const cutoff = new Date(Date.now() - 90 * 86400000).toISOString().slice(0, 10);
+  // ✅ كشف البيانات القديمة
+  const staleDays = daysAgo(latest.observed_on);
+  const isStale = staleDays > STALE_DAYS;
+
+  // آخر 90 يوماً
+  const cutoff = addDays(todayStr, -90);
   const hist = records.filter(r => r.observed_on >= cutoff);
 
-  // مقارنة: نفس المنتج في أهم 5 دول أخرى
+  // ✅ مقارنة مع دول معرّفة فقط
   const comparison = otherCountries
-    .filter(x => x.countryAr !== countryAr && x.latest)
-    .slice(0, 8);
+    .filter(x =>
+      x.countryAr !== countryAr &&
+      x.latest &&
+      COUNTRIES[x.countryAr]          // ← الحماية الحاسمة
+    )
+    .slice(0, COMPARISON_COUNT);
 
   const historyRows = hist.map(r => `
     <tr>
@@ -96,7 +133,17 @@ function buildCountryPage({ product, countryAr, countrySlug, countryEn, records,
       <td>${esc(x.latest.observed_on)}</td>
     </tr>`).join('');
 
-  const jsonLd = buildJsonLd(product, cInfo, latest, forecast);
+  const jsonLd = buildJsonLd({ product, cInfo, latest, forecast, firstObserved, isStale });
+  // ✅ escape لتفادي اختراق </script>
+  const jsonLdStr = JSON.stringify(jsonLd).replace(/</g, '\\u003c');
+
+  const staleWarning = isStale ? `
+<div style="background:#fff4df;border:1px solid #ead8b7;border-radius:8px;padding:12px;margin:12px 0;color:#765326;font-size:13px">
+  ⚠️ <strong>تنبيه:</strong> آخر تحديث لهذا السعر قبل <strong>${staleDays} يوماً</strong> (${esc(latest.observed_on)}). قد لا يعكس السعر الحالي في السوق.
+</div>` : '';
+
+  const forecastNote = forecast && !isStale ? `
+<span>التوقع الأسبوعي: <b>${money(forecast.value)}</b></span>` : '';
 
   return `<!doctype html>
 <html lang="ar" dir="rtl">
@@ -104,7 +151,7 @@ function buildCountryPage({ product, countryAr, countrySlug, countryEn, records,
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>سعر ${esc(pAr)} بالجملة في ${esc(countryAr)} — ${money(latest.price)}/كغم | علوة</title>
-<meta name="description" content="آخر سعر جملة لـ${esc(pAr)} في ${esc(countryAr)}: ${money(latest.price)} للكيلوغرام بتاريخ ${latest.observed_on}.${forecast ? ` التوقع للأسبوع القادم: ${money(forecast.value)}.` : ''} مقارنة مع ${comparison.length + 1} دولة ومصادر موثقة.">
+<meta name="description" content="آخر سعر جملة لـ${esc(pAr)} في ${esc(countryAr)}: ${money(latest.price)} للكيلوغرام بتاريخ ${latest.observed_on}.${forecast && !isStale ? ` التوقع للأسبوع القادم: ${money(forecast.value)}.` : ''} مقارنة مع ${comparison.length + 1} دولة ومصادر موثقة.">
 <link rel="canonical" href="${SITE}/prices/${product}/${countrySlug}/">
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
 <meta property="og:type" content="product">
@@ -113,7 +160,7 @@ function buildCountryPage({ product, countryAr, countrySlug, countryEn, records,
 <link rel="alternate" hreflang="ar" href="${SITE}/prices/${product}/${countrySlug}/">
 <link rel="alternate" hreflang="x-default" href="${SITE}/prices/${product}/${countrySlug}/">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap">
-<script type="application/ld+json">${JSON.stringify(jsonLd)}</script>
+<script type="application/ld+json">${jsonLdStr}</script>
 <style>
 :root{--g:#04722b;--d:#063d1b;--o:#ff6600;--ink:#1c1f26;--muted:#676d7a;--line:#dde1e7}
 *{box-sizing:border-box}body{margin:0;background:#f6f7f9;color:var(--ink);font-family:Cairo,Tahoma,Arial,sans-serif;line-height:1.65}
@@ -147,8 +194,9 @@ footer a{color:#fff}
 <div class="meta">
   <span>آخر تحديث: <b>${esc(latest.observed_on)}</b></span>
   ${change !== null ? `<span class="${chgCls}">${chgTxt}</span>` : ''}
-  ${forecast ? `<span>التوقع الأسبوعي: <b>${money(forecast.value)}</b></span>` : ''}
+  ${forecastNote}
 </div>
+${staleWarning}
 <section>
 <h2>تاريخ الأسعار (آخر 90 يوماً)</h2>
 <table><thead><tr><th>التاريخ</th><th>السعر ($/كغم)</th><th>المصادر</th></tr></thead><tbody>${historyRows}</tbody></table>
@@ -169,6 +217,7 @@ ${comparison.length ? `<section>
 </html>`;
 }
 
+// ---------- hub المنتج ----------
 function buildProductHub({ product, countriesData, hubDate }) {
   const pAr = pName(product);
   const rows = countriesData
@@ -204,51 +253,89 @@ header .wrap{display:flex;justify-content:space-between;align-items:center;paddi
 </main></body></html>`;
 }
 
+// ---------- التشغيل ----------
 async function main() {
   console.log('Fetching from Supabase...');
   const [records, forecasts] = await Promise.all([
-    fetchAll('price_records', 'observed_on'),
-    fetchAll('price_forecasts', 'published_on')
+    fetchAll('price_records', 'observed_on.desc,id.desc'),       // ✅ ترتيب مصحّح
+    fetchAll('price_forecasts', 'published_on.desc,id.desc')     // ✅ ترتيب مصحّح
   ]);
   console.log(`Records: ${records.length}, Forecasts: ${forecasts.length}`);
 
+  // ✅ تصفية السجلات غير الصالحة
+  const validRecords = records.filter(r => {
+    const p = Number(r.price);
+    if (!Number.isFinite(p) || p <= 0) {
+      console.warn(`Skip invalid price: ${r.product_id}/${r.country}=${r.price}`);
+      return false;
+    }
+    return true;
+  });
+  console.log(`Valid records: ${validRecords.length}`);
+
   // تجميع حسب (منتج، دولة)
   const recBy = {}, fcBy = {};
-  for (const r of records) (recBy[`${r.product_id}|${r.country}`] ||= []).push(r);
-  for (const f of forecasts) (fcBy[`${f.product_id}|${f.country}`] ||= []).push(f);
+  for (const r of validRecords) (recBy[`${r.product_id}|${r.country}`] ||= []).push(r);
+  for (const f of forecasts)    (fcBy[`${f.product_id}|${f.country}`] ||= []).push(f);
 
-  // تجميع حسب المنتج للـ hubs والمقارنة
+  // تجميع حسب المنتج
   const byProduct = {};
   for (const [key, recs] of Object.entries(recBy)) {
     const [prod, country] = key.split('|');
     (byProduct[prod] ||= []).push({ countryAr: country, latest: recs[0], records: recs });
   }
 
-  let pages = 0, hubs = 0;
+  let pages = 0, hubs = 0, skippedProducts = 0, skippedCountries = 0;
+
   for (const [product, list] of Object.entries(byProduct)) {
+    // ✅ تخطّي منتج غير معرّف
+    if (!pExists(product)) {
+      console.warn(`Skip unknown product "${product}" (${list.length} records)`);
+      skippedProducts++;
+      continue;
+    }
+
     // صفحة المنتج×الدولة
     for (const item of list) {
       const cInfo = COUNTRIES[item.countryAr];
-      if (!cInfo) { console.warn(`Skip: unknown country "${item.countryAr}"`); continue; }
+      if (!cInfo) {
+        console.warn(`Skip unknown country "${item.countryAr}"`);
+        skippedCountries++;
+        continue;
+      }
+
       const fc = fcBy[`${product}|${item.countryAr}`] || [];
       const html = buildCountryPage({
-        product, countryAr: item.countryAr, countrySlug: cInfo.slug, countryEn: cInfo.en,
-        records: item.records, forecasts: fc, otherCountries: list
+        product,
+        countryAr: item.countryAr,
+        countrySlug: cInfo.slug,
+        countryEn: cInfo.en,
+        records: item.records,
+        forecasts: fc,
+        otherCountries: list
       });
+
       const dir = path.join('./docs/prices', product, cInfo.slug);
       fs.mkdirSync(dir, { recursive: true });
       fs.writeFileSync(path.join(dir, 'index.html'), html, 'utf8');
       pages++;
     }
-    // صفحة hub المنتج
-    const hubDate = list.reduce((m, x) => x.latest.observed_on > m ? x.latest.observed_on : m, '2026-01-01');
-    const hubHtml = buildProductHub({ product, countriesData: list, hubDate });
-    const hubDir = path.join('./docs/prices', product);
-    fs.mkdirSync(hubDir, { recursive: true });
-    fs.writeFileSync(path.join(hubDir, 'index.html'), hubHtml, 'utf8');
-    hubs++;
+
+    // hub المنتج (فقط الدول المعرّفة)
+    const validList = list.filter(x => COUNTRIES[x.countryAr]);
+    if (validList.length) {
+      const hubDate = validList.reduce((m, x) => x.latest.observed_on > m ? x.latest.observed_on : m, '2026-01-01');
+      const hubHtml = buildProductHub({ product, countriesData: validList, hubDate });
+      const hubDir = path.join('./docs/prices', product);
+      fs.mkdirSync(hubDir, { recursive: true });
+      fs.writeFileSync(path.join(hubDir, 'index.html'), hubHtml, 'utf8');
+      hubs++;
+    }
   }
+
   console.log(`✅ Generated ${pages} country pages + ${hubs} product hubs`);
+  if (skippedProducts) console.log(`⚠️  Skipped unknown products: ${skippedProducts}`);
+  if (skippedCountries) console.log(`⚠️  Skipped unknown countries: ${skippedCountries}`);
 }
 
 main().catch(e => { console.error(e); process.exit(1); });
