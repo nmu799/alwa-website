@@ -14,9 +14,46 @@ const MARKET = 'wholesale';
 const STALE_DAYS = 60;   // أقدم من هذا → تنبيه "بيانات قديمة"
 const COMPARISON_COUNT = 5;
 
+// ---------- صور المنتجات (موجودة في docs/ لأن workflow ينسخ *.webp) ----------
+const PRODUCT_IMAGE = {
+  tomato: 'alwa-iraq-tomato-01.webp',
+  potato: 'alwa-iraq-potato-01.webp',
+  onion: 'alwa-iraq-onion-01.webp',
+  cucumber: 'alwa-iraq-cucumber-01.webp',
+  carrot: 'alwa-iraq-carrot-01.webp',
+  cabbage: 'alwa-iraq-cabbage-01.webp',
+  eggplant: 'alwa-iraq-eggplant-01.webp',
+  zucchini: 'alwa-iraq-zucchini-01.webp',
+  lettuce: 'alwa-iraq-lettuce-01.webp',
+  garlic: 'alwa-iraq-garlic-01.webp',
+  sweet_pepper: 'alwa-iraq-colored-bell-pepper-01.webp',
+  hot_pepper: 'alwa-iraq-chili-01.webp',
+  green_beans: 'alwa-iraq-green-beans-01.webp',
+  peas: 'alwa-iraq-peas-01.webp',
+  spinach: 'alwa-iraq-spinach-01.webp',
+  cauliflower: 'alwa-iraq-cauliflower-01.webp',
+  broccoli: 'alwa-iraq-broccoli-01.webp',
+  pumpkin: 'alwa-iraq-pumpkin-01.webp',
+  radish: 'alwa-iraq-red-radish-01.webp',
+  beetroot: 'alwa-iraq-beetroot-01.webp',
+  apple: 'alwa-iraq-apple-01.webp',
+  banana: 'alwa-iraq-banana-01.webp',
+  orange: 'alwa-iraq-orange-01.webp',
+  lemon: 'alwa-iraq-lemon-01.webp',
+  grapes: 'alwa-iraq-grape-01.webp',
+  watermelon: 'alwa-iraq-watermelon-01.webp',
+  strawberry: 'alwa-iraq-strawberry-01.webp',
+  mango: 'alwa-iraq-mango-01.webp',
+  peach: 'alwa-iraq-peach-01.webp',
+  pear: 'alwa-iraq-pear-01.webp'
+};
+const FALLBACK_IMAGE = 'alwa-og.jpg';
+
 // ---------- أدوات ----------
 const pName = id => (PRODUCTS.find(p => p[0] === id) || [id, id])[1];
 const pExists = id => PRODUCTS.some(p => p[0] === id);
+const pImageFile = id => PRODUCT_IMAGE[id] || FALLBACK_IMAGE;
+const pImageUrl = id => `${SITE}/${pImageFile(id)}`;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money = n => '$' + Number(n).toFixed(2);
 const today = () => new Date().toISOString().slice(0, 10);
@@ -25,7 +62,6 @@ const daysAgo = (d) => Math.round((Date.now() - new Date(d).getTime()) / 8640000
 
 // ---------- جلب البيانات ----------
 async function fetchAll(table, orderCols) {
-  // ✅ orderCols مثل "observed_on.desc,id.desc" (لا معامل order مكرر)
   const out = [];
   for (let i = 0; ; i += 1000) {
     const url = `${SB_URL}/rest/v1/${table}?market=eq.${MARKET}&select=*&order=${orderCols}&limit=1000&offset=${i}`;
@@ -37,12 +73,10 @@ async function fetchAll(table, orderCols) {
   }
 }
 
-// ---------- JSON-LD (دقيق تجارياً) ----------
+// ---------- JSON-LD ----------
 function buildJsonLd({ product, cInfo, latest, forecast, firstObserved, isStale }) {
   const pAr = pName(product);
   const currency = (latest.currency || 'USD').toUpperCase();
-
-  // priceValidUntil: للبيانات الحديثة أسبوع، للقديمة يوم الرصد نفسه
   const validUntil = isStale ? latest.observed_on : addDays(latest.observed_on, 7);
 
   const jsonLd = {
@@ -50,6 +84,8 @@ function buildJsonLd({ product, cInfo, latest, forecast, firstObserved, isStale 
     '@type': 'Product',
     name: `${pAr} (سعر الجملة)`,
     category: 'Fresh Produce',
+    // ✅ حقل إلزامي في بيانات التاجر — يحل الخطأ الأحمر في GSC
+    image: [pImageUrl(product)],
     description: `آخر سعر جملة مسجّل لـ${pAr} في ${cInfo.en}: ${money(latest.price)}/kg بتاريخ ${latest.observed_on}.`,
     url: `${SITE}/prices/${product}/${cInfo.slug}/`,
     datePublished: firstObserved,
@@ -62,9 +98,6 @@ function buildJsonLd({ product, cInfo, latest, forecast, firstObserved, isStale 
       priceValidUntil: validUntil,
       eligibleQuantity: { '@type': 'QuantitativeValue', value: 1, unitText: 'kg' },
       areaServed: { '@type': 'Country', name: cInfo.en }
-      // ❌ أزلنا availability (لسنا بائعاً فعلياً)
-      // ❌ أزلنا seller (علوة منصة وليست البائع)
-      // ❌ أزلنا businessFunction (لا نستخدمه)
     },
     additionalProperty: [
       { '@type': 'PropertyValue', name: 'آخر تحديث', value: latest.observed_on }
@@ -86,8 +119,6 @@ function buildJsonLd({ product, cInfo, latest, forecast, firstObserved, isStale 
 // ---------- صفحة المنتج × الدولة ----------
 function buildCountryPage({ product, countryAr, countrySlug, countryEn, records, forecasts, otherCountries }) {
   const todayStr = today();
-
-  // ✅ تصفية التوقعات المنتهية
   const validForecasts = forecasts.filter(f => !f.forecast_to || f.forecast_to >= todayStr);
 
   const latest = records[0];
@@ -101,22 +132,17 @@ function buildCountryPage({ product, countryAr, countrySlug, countryEn, records,
 
   const pAr = pName(product);
   const cInfo = { slug: countrySlug, en: countryEn };
+  const imgFile = pImageFile(product);
+  const imgUrl = pImageUrl(product);
 
-  // ✅ كشف البيانات القديمة
   const staleDays = daysAgo(latest.observed_on);
   const isStale = staleDays > STALE_DAYS;
 
-  // آخر 90 يوماً
   const cutoff = addDays(todayStr, -90);
   const hist = records.filter(r => r.observed_on >= cutoff);
 
-  // ✅ مقارنة مع دول معرّفة فقط
   const comparison = otherCountries
-    .filter(x =>
-      x.countryAr !== countryAr &&
-      x.latest &&
-      COUNTRIES[x.countryAr]          // ← الحماية الحاسمة
-    )
+    .filter(x => x.countryAr !== countryAr && x.latest && COUNTRIES[x.countryAr])
     .slice(0, COMPARISON_COUNT);
 
   const historyRows = hist.map(r => `
@@ -134,7 +160,6 @@ function buildCountryPage({ product, countryAr, countrySlug, countryEn, records,
     </tr>`).join('');
 
   const jsonLd = buildJsonLd({ product, cInfo, latest, forecast, firstObserved, isStale });
-  // ✅ escape لتفادي اختراق </script>
   const jsonLdStr = JSON.stringify(jsonLd).replace(/</g, '\\u003c');
 
   const staleWarning = isStale ? `
@@ -156,7 +181,13 @@ function buildCountryPage({ product, countryAr, countrySlug, countryEn, records,
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
 <meta property="og:type" content="product">
 <meta property="og:title" content="سعر ${esc(pAr)} بالجملة في ${esc(countryAr)} — ${money(latest.price)}/كغم">
+<meta property="og:description" content="آخر سعر جملة لـ${esc(pAr)} في ${esc(countryAr)} بتاريخ ${latest.observed_on}.">
+<meta property="og:image" content="${imgUrl}">
 <meta property="og:url" content="${SITE}/prices/${product}/${countrySlug}/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="سعر ${esc(pAr)} بالجملة في ${esc(countryAr)} — ${money(latest.price)}/كغم">
+<meta name="twitter:image" content="${imgUrl}">
+<link rel="preload" as="image" href="/${imgFile}">
 <link rel="alternate" hreflang="ar" href="${SITE}/prices/${product}/${countrySlug}/">
 <link rel="alternate" hreflang="x-default" href="${SITE}/prices/${product}/${countrySlug}/">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap">
@@ -170,6 +201,10 @@ header .wrap{display:flex;justify-content:space-between;align-items:center;paddi
 header img{height:40px}header a.home{font-weight:700;text-decoration:none;border:1px solid var(--g);border-radius:6px;padding:6px 14px;color:var(--g)}
 nav.bc{padding:12px 0;font-size:13px;color:var(--muted)}nav.bc a{color:var(--g);text-decoration:none}
 h1{font-size:22px;color:var(--g);margin:8px 0}
+.hero-row{display:flex;gap:14px;align-items:center;margin:8px 0}
+.hero-row img{width:96px;height:96px;object-fit:cover;border-radius:10px;border:1px solid var(--line);background:#fff;flex:none}
+.hero-row > div{flex:1;min-width:0}
+@media(max-width:520px){.hero-row img{width:64px;height:64px}}
 .price-big{font-size:38px;font-weight:800;color:var(--d);line-height:1.1}
 .price-big span{font-size:14px;color:var(--muted);font-weight:400;margin-inline-start:4px}
 .meta{display:flex;gap:16px;flex-wrap:wrap;margin:12px 0;font-size:14px;color:var(--muted)}
@@ -189,12 +224,17 @@ footer a{color:#fff}
 <header><div class="wrap"><a href="/"><img src="/AlwaLogo.svg" alt="علوة"></a><a class="home" href="/prices.html">كل الأسعار</a></div></header>
 <main class="wrap">
 <nav class="bc"><a href="/">الرئيسية</a> / <a href="/prices.html">أسعار الجملة</a> / <a href="/prices/${product}/">${esc(pAr)}</a> / ${esc(countryAr)}</nav>
-<h1>سعر ${esc(pAr)} بالجملة في ${esc(countryAr)}</h1>
-<div class="price-big">${money(latest.price)}<span>/كغم</span></div>
-<div class="meta">
-  <span>آخر تحديث: <b>${esc(latest.observed_on)}</b></span>
-  ${change !== null ? `<span class="${chgCls}">${chgTxt}</span>` : ''}
-  ${forecastNote}
+<div class="hero-row">
+  <img src="/${imgFile}" alt="${esc(pAr)}" width="96" height="96" loading="eager" decoding="async">
+  <div>
+    <h1>سعر ${esc(pAr)} بالجملة في ${esc(countryAr)}</h1>
+    <div class="price-big">${money(latest.price)}<span>/كغم</span></div>
+    <div class="meta">
+      <span>آخر تحديث: <b>${esc(latest.observed_on)}</b></span>
+      ${change !== null ? `<span class="${chgCls}">${chgTxt}</span>` : ''}
+      ${forecastNote}
+    </div>
+  </div>
 </div>
 ${staleWarning}
 <section>
@@ -220,8 +260,12 @@ ${comparison.length ? `<section>
 // ---------- hub المنتج ----------
 function buildProductHub({ product, countriesData, hubDate }) {
   const pAr = pName(product);
+  const imgFile = pImageFile(product);
+  const imgUrl = pImageUrl(product);
+
   const rows = countriesData
     .filter(x => x.latest)
+    .sort((a, b) => b.latest.observed_on.localeCompare(a.latest.observed_on))
     .map(x => `<tr><td><a href="/prices/${product}/${COUNTRIES[x.countryAr].slug}/">${esc(x.countryAr)}</a></td>
       <td><b>${money(x.latest.price)}</b></td>
       <td>${esc(x.latest.observed_on)}</td></tr>`).join('');
@@ -234,10 +278,17 @@ function buildProductHub({ product, countriesData, hubDate }) {
 <meta name="description" content="أسعار الجملة لـ${esc(pAr)} في ${countriesData.length} دولة. آخر تحديث ${hubDate}. قارن الأسعار واعرف التوقعات الأسبوعية.">
 <link rel="canonical" href="${SITE}/prices/${product}/">
 <meta name="robots" content="index, follow">
+<meta property="og:type" content="website">
+<meta property="og:title" content="أسعار ${esc(pAr)} بالجملة عالمياً">
+<meta property="og:image" content="${imgUrl}">
+<meta property="og:url" content="${SITE}/prices/${product}/">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap">
 <style>body{margin:0;background:#f6f7f9;font-family:Cairo,Tahoma,sans-serif;color:#1c1f26;line-height:1.65}
 .wrap{max-width:920px;margin:auto;padding:0 16px}
-h1{font-size:24px;color:#04722b;margin:22px 0 6px}
+.hero-row{display:flex;gap:14px;align-items:center;margin:16px 0 4px}
+.hero-row img{width:72px;height:72px;object-fit:cover;border-radius:10px;border:1px solid #dde1e7;background:#fff;flex:none}
+h1{font-size:24px;color:#04722b;margin:0}
 table{border-collapse:collapse;width:100%;background:#fff;font-size:14px}
 th,td{text-align:right;padding:10px;border-bottom:1px solid #dde1e7}th{background:#f9fafb;font-size:12px;color:#676d7a}
 a{color:#04722b}header{background:#fff;border-bottom:1px solid #dde1e7;border-top:4px solid #063d1b}
@@ -247,8 +298,13 @@ header .wrap{display:flex;justify-content:space-between;align-items:center;paddi
 <header><div class="wrap"><a href="/"><img src="/AlwaLogo.svg" alt="علوة"></a><a href="/prices.html">كل الأسعار</a></div></header>
 <main class="wrap">
 <nav style="padding:12px 0;font-size:13px"><a href="/">الرئيسية</a> / <a href="/prices.html">أسعار الجملة</a> / ${esc(pAr)}</nav>
-<h1>أسعار ${esc(pAr)} بالجملة عالمياً</h1>
-<p style="color:#676d7a;font-size:14px">آخر تحديث: ${hubDate} — ${countriesData.length} دولة</p>
+<div class="hero-row">
+  <img src="/${imgFile}" alt="${esc(pAr)}" width="72" height="72" loading="eager" decoding="async">
+  <div>
+    <h1>أسعار ${esc(pAr)} بالجملة عالمياً</h1>
+    <p style="color:#676d7a;font-size:14px;margin:4px 0 0">آخر تحديث: ${hubDate} — ${countriesData.length} دولة</p>
+  </div>
+</div>
 <table><thead><tr><th>الدولة</th><th>السعر ($/كغم)</th><th>آخر تحديث</th></tr></thead><tbody>${rows}</tbody></table>
 </main></body></html>`;
 }
@@ -257,12 +313,11 @@ header .wrap{display:flex;justify-content:space-between;align-items:center;paddi
 async function main() {
   console.log('Fetching from Supabase...');
   const [records, forecasts] = await Promise.all([
-    fetchAll('price_records', 'observed_on.desc,id.desc'),       // ✅ ترتيب مصحّح
-    fetchAll('price_forecasts', 'published_on.desc,id.desc')     // ✅ ترتيب مصحّح
+    fetchAll('price_records', 'observed_on.desc,id.desc'),
+    fetchAll('price_forecasts', 'published_on.desc,id.desc')
   ]);
   console.log(`Records: ${records.length}, Forecasts: ${forecasts.length}`);
 
-  // ✅ تصفية السجلات غير الصالحة
   const validRecords = records.filter(r => {
     const p = Number(r.price);
     if (!Number.isFinite(p) || p <= 0) {
@@ -273,12 +328,10 @@ async function main() {
   });
   console.log(`Valid records: ${validRecords.length}`);
 
-  // تجميع حسب (منتج، دولة)
   const recBy = {}, fcBy = {};
   for (const r of validRecords) (recBy[`${r.product_id}|${r.country}`] ||= []).push(r);
   for (const f of forecasts)    (fcBy[`${f.product_id}|${f.country}`] ||= []).push(f);
 
-  // تجميع حسب المنتج
   const byProduct = {};
   for (const [key, recs] of Object.entries(recBy)) {
     const [prod, country] = key.split('|');
@@ -288,14 +341,12 @@ async function main() {
   let pages = 0, hubs = 0, skippedProducts = 0, skippedCountries = 0;
 
   for (const [product, list] of Object.entries(byProduct)) {
-    // ✅ تخطّي منتج غير معرّف
     if (!pExists(product)) {
       console.warn(`Skip unknown product "${product}" (${list.length} records)`);
       skippedProducts++;
       continue;
     }
 
-    // صفحة المنتج×الدولة
     for (const item of list) {
       const cInfo = COUNTRIES[item.countryAr];
       if (!cInfo) {
@@ -321,7 +372,6 @@ async function main() {
       pages++;
     }
 
-    // hub المنتج (فقط الدول المعرّفة)
     const validList = list.filter(x => COUNTRIES[x.countryAr]);
     if (validList.length) {
       const hubDate = validList.reduce((m, x) => x.latest.observed_on > m ? x.latest.observed_on : m, '2026-01-01');
