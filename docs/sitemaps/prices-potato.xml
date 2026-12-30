@@ -7,13 +7,7 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://alwairaq.com/prices/potato/turkey/</loc>
-    <lastmod>2026-12-28</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://alwairaq.com/prices/potato/iran/</loc>
+    <loc>https://alwairaq.com/prices/potato/egypt/</loc>
     <lastmod>2026-12-28</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
@@ -25,7 +19,13 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://alwairaq.com/prices/potato/egypt/</loc>
+    <loc>https://alwairaq.com/prices/potato/iran/</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://alwairaq.com/prices/potato/turkey/</loc>
     <lastmod>2026-12-28</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
