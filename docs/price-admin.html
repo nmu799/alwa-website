@@ -57,7 +57,7 @@ button{border:1px solid var(--line);background:white;padding:10px 15px;border-ra
     <input id="priceImportFile" type="file" accept=".csv,.txt,text/csv">
   </div>
   <div class="status" id="importStatus" role="status"></div>
-  <p class="hint">الأعمدة: الدولة، السعر الحالي، السعر المتوقع، المصادر. رفع الملف لا ينشر ولا يحفظ أي بيانات في قاعدة البيانات.</p>
+  <p class="hint">الأعمدة: الدولة، السعر الحالي، السعر المتوقع بعد أسبوع، رابط المصدر. رفع الملف لا ينشر ولا يحفظ أي بيانات في قاعدة البيانات.</p>
 </section>
 
 <section class="panel">
@@ -159,7 +159,7 @@ function importCsvCell(value){
 }
 
 $("downloadPriceTemplate").onclick=()=>{
-  const rows=[["الدولة","السعر الحالي","السعر المتوقع","المصادر"]];
+  const rows=[["الدولة","السعر الحالي","السعر المتوقع بعد أسبوع","رابط المصدر"]];
   C_COUNTRIES.forEach(country=>rows.push([country,"","",""]));
   const csv="\uFEFF"+rows.map(row=>row.map(importCsvCell).join(",")).join("\r\n");
   const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
@@ -208,7 +208,7 @@ function importNumber(v){
   let x=String(v??"").trim();
   x=x.replace(/[٠-٩]/g,d=>d.charCodeAt(0)-1632)
      .replace(/[۰-۹]/g,d=>d.charCodeAt(0)-1776)
-     .replace(/[٫،]/g,".").replace(/,/g,"").replace(/[$]/g,"").trim();
+     .replace(/[٫،,]/g,".").replace(/[$]/g,"").trim();
   if(!x)return "";
   const n=Number(x);
   return Number.isFinite(n)&&n>=0?n.toFixed(2):null;
@@ -223,8 +223,8 @@ $("priceImportFile").addEventListener("change",async function(){
     const headers=rows[0].map(normalizeImportHeader);
     const countryCol=importHeaderIndex(headers,["الدولة","الدوله","country"]);
     const priceCol=importHeaderIndex(headers,["السعر الحالي","السعر","price","current price","current_price"]);
-    const forecastCol=importHeaderIndex(headers,["السعر المتوقع","التوقع","forecast","forecast price","forecast_price"]);
-    const sourceCol=importHeaderIndex(headers,["المصادر","المصدر","sources","source"]);
+    const forecastCol=importHeaderIndex(headers,["السعر المتوقع بعد اسبوع","السعر المتوقع","التوقع","forecast","forecast price","forecast_price"]);
+    const sourceCol=importHeaderIndex(headers,["رابط المصدر","المصادر","المصدر","sources","source"]);
     if(countryCol<0)throw new Error("عمود الدولة غير موجود.");
     if(priceCol<0&&forecastCol<0)throw new Error("عمود السعر الحالي أو المتوقع غير موجود.");
 
@@ -261,7 +261,7 @@ $("priceImportFile").addEventListener("change",async function(){
       if(sourceCol>=0 && String(r[sourceCol]??"").trim()!==""){
         const links=String(r[sourceCol]).split(/\s*[|;\n]\s*/).filter(Boolean).slice(0,4);
         const inputs=[...card.querySelectorAll(".source")];
-        links.forEach((link,j)=>{if(inputs[j])inputs[j].value=link;});
+        links.forEach((link,j)=>{if(inputs[j]){inputs[j].value=link;inputs[j].dispatchEvent(new Event("input",{bubbles:true}));}});
         if(links.length)changed=true;
       }
       if(changed)imported++;
@@ -270,8 +270,7 @@ $("priceImportFile").addEventListener("change",async function(){
     document.querySelectorAll(".country").forEach(card=>card.style.display="");
     const onlyButton=$("only");
     if(onlyButton && onlyButton.textContent.trim()==="عرض كل الدول")onlyButton.click();
-    document.dispatchEvent(new Event("input",{bubbles:true}));
-    document.dispatchEvent(new Event("change",{bubbles:true}));
+    $("countries").dispatchEvent(new Event("input",{bubbles:true}));
     refreshLast();
     $("status").textContent="تم تحميل البيانات في خانات لوحة الإدخال. راجعها وعدّلها قبل النشر.";
     status.textContent="تمت تعبئة "+imported+" دولة. الصفوف غير المطابقة: "+skipped+
@@ -301,27 +300,16 @@ $("priceImportFile").addEventListener("change",async function(){
       }
       const value=input.value.trim();
       if(/^https?:\/\/[^\s]+$/i.test(value)){
-        if(preview.dataset.url===value)return;
-        preview.dataset.url=value;
         const a=document.createElement("a");
         a.href=value;a.target="_blank";a.rel="noopener noreferrer";
         a.textContent="فتح المصدر ↗";
         preview.replaceChildren(a);
-      }else{
-        if(!preview.dataset.url)return;
-        delete preview.dataset.url;
-        preview.replaceChildren();
-      }
+      }else preview.replaceChildren();
     });
   }
   document.addEventListener("input",e=>{
     if(e.target.matches(".source"))updateSourceLinks(e.target.closest(".country")||document);
   });
-  const countries=$("countries");
-  if(countries){
-    new MutationObserver(()=>updateSourceLinks(countries))
-      .observe(countries,{childList:true,subtree:true});
-  }
   updateSourceLinks();
 })();
 
@@ -426,8 +414,6 @@ $("save").onclick=async()=>{
     $("status").textContent=`تم حفظ ${saved} سعراً محلياً.`;
   }
   document.querySelectorAll(".price,.forecast,.source").forEach(x=>x.value="");
-  $("importStatus").textContent="";
-  $("priceImportFile").value="";
   refreshLast();
 };
 
@@ -458,7 +444,7 @@ $("countries").closest(".panel").before(panel);
 
 const T={price:{table:"price_records",key:"prices",date:"observed_on",ldate:"date",val:"price"},
          forecast:{table:"price_forecasts",key:"forecasts",date:"forecast_from",ldate:"from",val:"value"}};
-let posts=[], run=0;
+let posts=[], run=0, page=0;
 const isOpen=()=>!$("hBody").classList.contains("hidden");
 const say=m=>$("hStatus").textContent=m;
 const plus7=d=>new Date(Date.parse(d+"T12:00:00Z")+7*86400000).toISOString().slice(0,10);
@@ -471,7 +457,7 @@ async function load(){
   posts=[]; $("hList").innerHTML=""; say("جارٍ التحميل...");
   let rows;
   if(USE_SUPABASE){
-    const {data,error}=await sb.from(t.table).select("*").eq("product_id",prod).eq("market",MARKET).order(t.date,{ascending:false}).limit(300);
+    const {data,error}=await sb.from(t.table).select("*").eq("product_id",prod).eq("market",MARKET).order(t.date,{ascending:false}).order("id").limit(1000);
     if(me!==run)return;
     if(error){say("تعذر تحميل السجل: "+error.message);return}
     rows=data.map(r=>({id:r.id,product:r.product_id,country:r.country,date:r[t.date],value:r[t.val],sources:r.sources||[]}));
@@ -483,12 +469,16 @@ async function load(){
 
 function render(){
   const q=$("hSearch").value.trim();
-  const shown=posts.filter(p=>p.country.includes(q));
+  const found=posts.filter(p=>p.country.includes(q));
+  const dates=[...new Set(found.map(p=>p.date))];
+  page=Math.max(0,Math.min(page,dates.length-1));
+  const shown=found.filter(p=>p.date===dates[page]);
   say(shown.length?`عدد المنشورات: ${shown.length}. اضغط على منشور لتعديله.`:"لا توجد منشورات. استخدم «إنشاء منشور جديد».");
   const bar=d=>`<div class="notice"><strong>منشور ${safe(d)}</strong> (كل الدول)
   <label>الصنف الصحيح</label><select>${opts(PRODUCTS.filter(x=>x[0]!==$("product").value),"")}</select>
   <button type="button" class="primary move" data-date="${safe(d)}" style="width:100%;margin-top:8px">تغيير صنف المنشور كامل</button></div>`;
-  $("hList").innerHTML=shown.map((p,i)=>`${i===0||shown[i-1].date!==p.date?bar(p.date):""}<details class="post"><summary>${safe(p.country)} — $${Number(p.value).toFixed(2)} — ${safe(p.date)}</summary>
+  const nav=dates.length?`<div class="actions"><button type="button" data-step="1"${page>=dates.length-1?" disabled":""}>السابق (أقدم)</button><select id="hDate">${opts(dates.map(d=>[d,d]),dates[page])}</select><button type="button" data-step="-1"${page?"":" disabled"}>التالي (أحدث)</button></div>`:"";
+  $("hList").innerHTML=nav+shown.map((p,i)=>`${i===0||shown[i-1].date!==p.date?bar(p.date):""}<details class="post"><summary>${safe(p.country)} — $${Number(p.value).toFixed(2)} — ${safe(p.date)}</summary>
   <form data-id="${safe(p.id)}">
   <div><label>المنتج</label><select name="product">${opts(PRODUCTS,p.product)}</select></div>
   <div><label>الدولة</label><select name="country">${opts(C_COUNTRIES.map(c=>[c,c]),p.country)}</select></div>
@@ -503,6 +493,8 @@ $("hList").addEventListener("submit",async ev=>{
   const f=ev.target, k=$("hKind").value, t=T[k], v=Object.fromEntries(new FormData(f));
   const value=Number(Number(v.value).toFixed(2));
   const sources=v.sources.split("\n").map(s=>s.trim()).filter(Boolean).slice(0,4);
+  const older=posts.find(p=>p.country===v.country&&v.product===$("product").value&&p.date<v.date);
+  if(older&&Math.abs(value-older.value)>older.value*0.3&&!confirm(`تنبيه: ${value} يختلف أكثر من 30% عن ${older.value} بتاريخ ${older.date}. هل تحفظه؟`))return;
   const btn=f.querySelector("button"); btn.disabled=true;
   if(USE_SUPABASE){
     const row={product_id:v.product,country:v.country,[t.date]:v.date,[t.val]:value,sources};
@@ -557,6 +549,8 @@ async function moveAll(btn){
   }catch(e){alert("تعذر تغيير الصنف: "+e.message)}
   finally{btn.disabled=false}
 }
+$("hList").addEventListener("click",e=>{const n=e.target.closest("[data-step]");if(n){page+=Number(n.dataset.step);render()}});
+$("hList").addEventListener("change",e=>{if(e.target.id==="hDate"){page=e.target.selectedIndex;render()}});
 $("hList").addEventListener("click",e=>{const b=e.target.closest(".move");if(b)moveAll(b)});
 
 $("hToggle").onclick=()=>{
@@ -569,8 +563,8 @@ $("hNew").onclick=()=>{
   $("date").value=today();
   $("countrySearch").scrollIntoView({behavior:"smooth"}); $("countrySearch").focus();
 };
-$("hKind").onchange=load;
-$("hSearch").oninput=render;
+$("hKind").onchange=()=>{page=0;load()};
+$("hSearch").oninput=()=>{page=0;render()};
 $("product").addEventListener("change",load);
 const oldSave=$("save").onclick;
 $("save").onclick=async e=>{await oldSave(e); load()};
@@ -626,8 +620,11 @@ document.addEventListener("input",e=>{
 const old=save.onclick;
 save.onclick=async e=>{
   if(!count()){$("status").textContent="اكتب سعراً لدولة واحدة على الأقل ثم احفظ.";return}
-  if(!confirm(`نشر أسعار ${productName($("product").value)}\nالتاريخ: ${$("date").value}\nعدد الدول: ${count()}\nهل الصنف صحيح؟`))return;
   busy=true; update();
+  let ok=false;
+  try{ok=await window.alwaReview()}catch(err){$("status").textContent="تعذر فحص البيانات: "+err.message}
+  if(!ok){busy=false; update(); return}
+  
   try{await old(e)}catch(err){$("status").textContent="تعذر الحفظ: "+err.message}
   finally{busy=false; update(); show()}
 };
@@ -646,5 +643,116 @@ if(USE_SUPABASE)$("export").onclick=async()=>{
   a.download="alwa-wholesale-prices.csv";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 };
 update();
+})();
+</script><script>
+// تنبيه السعر الشاذ، منع التكرار، المسودة، ملخص النشر، آخر مصدر
+(()=>{
+const DRAFT="alwa_draft_v1", LIMIT=0.3;
+const css=document.createElement("style");
+css.textContent=`input.odd{border:2px solid #c62828;background:#fdecec}dialog{width:min(95vw,600px);max-height:85vh;border:1px solid var(--line);border-radius:10px;padding:14px}dialog table{width:100%;border-collapse:collapse;font-size:13px}dialog td,dialog th{border-bottom:1px solid var(--line);padding:5px;text-align:right}dialog tr.odd{background:#fdecec}`;
+document.head.append(css);
+const cards=[...document.querySelectorAll(".country")];
+let last={}, seq=0;
+
+async function records(table,dateCol,key,prod){
+  if(USE_SUPABASE){
+    const {data,error}=await sb.from(table).select("*").eq("product_id",prod).eq("market",MARKET).order(dateCol,{ascending:false}).limit(1000);
+    if(error)throw error;
+    return data.map(r=>({...r,date:r[dateCol]}));
+  }
+  return localDB()[key].filter(r=>r.product===prod).map(r=>({...r,date:r.date||r.from})).sort((a,b)=>b.date.localeCompare(a.date));
+}
+const change=(card,sel)=>{
+  const old=last[card.dataset.country], v=Number(card.querySelector(sel).value);
+  return old&&v>0&&Number(old.price)>0?(v-old.price)/old.price:null;
+};
+function mark(){
+  cards.forEach(c=>[".price",".forecast"].forEach(sel=>{
+    const d=change(c,sel);
+    c.querySelector(sel).classList.toggle("odd",d!==null&&Math.abs(d)>LIMIT);
+  }));
+}
+async function loadLast(){
+  const me=++seq; last={}; mark();
+  const rows=await records("price_records","observed_on","prices",$("product").value);
+  if(me!==seq)return;
+  rows.forEach(r=>last[r.country]=last[r.country]||r);
+  cards.forEach(c=>{
+    const links=(last[c.dataset.country]?.sources||[]).map(x=>x.url||x).filter(Boolean);
+    c.querySelector(".reuse")?.remove();
+    if(!links.length)return;
+    const b=document.createElement("button");
+    b.type="button"; b.className="reuse"; b.textContent="استخدم آخر مصدر";
+    b.onclick=()=>c.querySelectorAll(".source").forEach((i,j)=>{if(links[j]){i.value=links[j];i.dispatchEvent(new Event("input",{bubbles:true}))}});
+    c.querySelector(".sources").after(b);
+  });
+  mark();
+}
+
+function saveDraft(){
+  const rows={};
+  cards.forEach(c=>{
+    const p=c.querySelector(".price").value, f=c.querySelector(".forecast").value;
+    const src=[...c.querySelectorAll(".source")].map(x=>x.value);
+    if(p||f||src.some(Boolean))rows[c.dataset.country]={p,f,src};
+  });
+  try{
+    if(Object.keys(rows).length)localStorage.setItem(DRAFT,JSON.stringify({product:$("product").value,date:$("date").value,rows}));
+    else localStorage.removeItem(DRAFT);
+  }catch{}
+}
+function restore(){
+  let d; try{d=JSON.parse(localStorage.getItem(DRAFT))}catch{}
+  if(!d)return;
+  $("product").value=d.product; $("date").value=d.date;
+  cards.forEach(c=>{
+    const r=d.rows[c.dataset.country]; if(!r)return;
+    c.querySelector(".price").value=r.p; c.querySelector(".forecast").value=r.f;
+    c.querySelectorAll(".source").forEach((i,j)=>{i.value=r.src[j]||"";i.dispatchEvent(new Event("input",{bubbles:true}))});
+  });
+  $("product").dispatchEvent(new Event("change",{bubbles:true}));
+  refreshLast();
+  $("status").textContent="استُعيدت المسودة غير المنشورة. راجع الصنف والتاريخ.";
+}
+
+window.alwaReview=async()=>{
+  const prod=$("product").value, date=$("date").value;
+  if(!date){alert("اختر تاريخ رصد السعر");return false}
+  await loadLast();
+  const prices=await records("price_records","observed_on","prices",prod);
+  const forecasts=await records("price_forecasts","forecast_from","forecasts",prod);
+  const has=(list,c)=>list.some(r=>r.country===c&&r.date===date);
+  const dup=[], rows=[];
+  cards.forEach(card=>{
+    const c=card.dataset.country, p=card.querySelector(".price").value, f=card.querySelector(".forecast").value;
+    if(!p&&!f)return;
+    if(p&&has(prices,c))dup.push(c+" (السعر)");
+    if(f&&has(forecasts,c))dup.push(c+" (التوقع)");
+    const d=change(card,".price"), odd=card.querySelector("input.odd");
+    rows.push(`<tr class="${odd?"odd":""}"><td>${safe(c)}${odd?" ⚠️":""}</td><td>${last[c]?Number(last[c].price).toFixed(2):"—"}</td><td>${safe(p||"—")}</td><td dir="ltr">${d===null?"—":(d*100).toFixed(0)+"%"}</td><td>${safe(f||"—")}</td></tr>`);
+  });
+  if(dup.length){
+    alert("لن يتم النشر. توجد بيانات محفوظة بنفس التاريخ:\n"+dup.join("، ")+"\n\nامسح هذه الخانات، وعدّل القديمة من «المنشورات القديمة».");
+    return false;
+  }
+  const dlg=document.createElement("dialog");
+  dlg.innerHTML=`<h2>مراجعة قبل النشر: ${safe(productName(prod))} — ${safe(date)}</h2>
+  <p class="hint">⚠️ يعني فرقاً أكثر من 30% عن آخر سعر.</p>
+  <table><tr><th>الدولة</th><th>السابق</th><th>الجديد</th><th>التغير</th><th>المتوقع</th></tr>${rows.join("")}</table>
+  <form method="dialog" class="actions"><button class="primary" value="yes">تأكيد النشر</button><button value="no">رجوع للتعديل</button></form>`;
+  document.body.append(dlg);
+  return new Promise(done=>{
+    dlg.onclose=()=>{done(dlg.returnValue==="yes");dlg.remove()};
+    dlg.showModal();
+  });
+};
+
+const reload=()=>loadLast().catch(()=>{});
+document.addEventListener("input",e=>{if(e.target.closest(".country")||e.target.id==="date"){mark();saveDraft()}});
+$("product").addEventListener("change",()=>{reload();saveDraft()});
+document.addEventListener("click",e=>{if(e.target.closest("#hNew"))setTimeout(saveDraft)});
+const publish=$("save").onclick;
+$("save").onclick=async e=>{await publish(e);saveDraft();reload()};
+restore(); reload();
 })();
 </script></body></html>
