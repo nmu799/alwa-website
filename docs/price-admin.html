@@ -301,11 +301,17 @@ $("priceImportFile").addEventListener("change",async function(){
       }
       const value=input.value.trim();
       if(/^https?:\/\/[^\s]+$/i.test(value)){
+        if(preview.dataset.url===value)return;
+        preview.dataset.url=value;
         const a=document.createElement("a");
         a.href=value;a.target="_blank";a.rel="noopener noreferrer";
         a.textContent="فتح المصدر ↗";
         preview.replaceChildren(a);
-      }else preview.replaceChildren();
+      }else{
+        if(!preview.dataset.url)return;
+        delete preview.dataset.url;
+        preview.replaceChildren();
+      }
     });
   }
   document.addEventListener("input",e=>{
@@ -420,6 +426,8 @@ $("save").onclick=async()=>{
     $("status").textContent=`تم حفظ ${saved} سعراً محلياً.`;
   }
   document.querySelectorAll(".price,.forecast,.source").forEach(x=>x.value="");
+  $("importStatus").textContent="";
+  $("priceImportFile").value="";
   refreshLast();
 };
 
